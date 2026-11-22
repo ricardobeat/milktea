@@ -3,7 +3,7 @@
 @font-face {font-family:"Geist";src:url("./fonts/geist-italic.woff2") format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
 @font-face {font-family:"Geist Mono";src:url("./fonts/geist-mono.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 @font-face {font-family:"Geist Mono";src:url("./fonts/geist-mono-italic.woff2") format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
-:root { --font-sans:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; --font-mono:"Geist Mono",ui-monospace,SFMono-Regular,Consolas,monospace; color-scheme: light; --paper:#f1ede4; --ink:#14271c; --muted:#666a56; --line:#c9c0a9; --accent:#c44819; --mint:#d4dfad; --orange:#f96a24; --font-display:"Molot",Impact,sans-serif; font:16px/1.65 var(--font-sans); background:var(--paper); color:var(--ink); }
+:root { --font-sans:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; --font-mono:"Geist Mono",ui-monospace,SFMono-Regular,Consolas,monospace; color-scheme: light; --paper:#f1ede4; --ink:#14271c; --muted:#666a56; --line:#c9c0a9; --accent:#b82a4e; --mint:#d4dfad; --poster:#f56f8e; --hover:#ff9db3; --font-display:"Molot",Impact,sans-serif; font:16px/1.65 var(--font-sans); background:var(--paper); color:var(--ink); }
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; scroll-padding-top:90px; }
 body { margin:0; }
@@ -43,7 +43,7 @@ h2 { font-size:42px; }
 .code-heading { display:flex; align-items:center; gap:20px; padding:14px 20px; border-bottom:1px solid #ffffff10; font:11px/1.4 var(--font-mono); color:#737aa2; }
 .code-heading>span:first-child { display:flex; gap:5px; }.code-heading i { width:6px; height:6px; border-radius:50%; background:#3b4261; }.code-lang { margin-left:auto; color:#a9b1d6; }
 .code-window pre { margin:0; padding:24px 22px; overflow:auto; font:12px/1.75 var(--font-mono); tab-size:2; }
-/* Tokyo Night everywhere (showcase, source panels, editor): cool blues that sit against the orange poster. :root outranks the Monokai <style> inkfmt emits. */
+/* Tokyo Night everywhere (showcase, source panels, editor): cool blues that sit against the poster. :root outranks the Monokai <style> inkfmt emits. */
 :root .ink { background:#1a1b26; color:#c0caf5; }.code-window .ink { background:transparent; }:root .ink .ink-s0,:root .ink .ink-s1 {color:#565f89;font-style:italic;font-weight:400}:root .ink .ink-s2 {color:#bb9af7;font-weight:400}:root .ink .ink-s7 {color:#89ddff;font-weight:400}:root .ink .ink-s3 {color:#2ac3de;font-weight:400}:root .ink .ink-s6 {color:#7dcfff;font-weight:400}:root .ink .ink-s4,:root .ink .ink-s5 {color:#7aa2f7;font-weight:400}:root .ink .ink-s8,:root .ink .ink-s10 {color:#ff9e64;font-weight:400}:root .ink .ink-s9 {color:#9ece6a}:root .ink .ink-s11 {background:#292e42}
 .code-footer { padding:12px 20px; border-top:1px solid #ffffff10; color:#91a094; font-size:11px; display:flex; flex-wrap:wrap; gap:5px 16px; justify-content:space-between; }.code-footer a { color:#bfcfbe; }
 .section-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:30px; padding:30px 0; border-top:1px solid var(--line); }.section-heading .eyebrow { margin-bottom:12px; }.section-heading>p { margin:0 0 3px; font-size:14px; color:var(--muted); }
@@ -109,11 +109,11 @@ milktea-view::part(expand-button) { width:28px; height:28px; background:#171c21d
 .hero .lead {max-width:375px;margin:24px 0 0;color:var(--ink);font:14px/1.65 var(--font-mono)}
 .hero .hero-links {margin-top:26px;gap:10px;flex-wrap:wrap}
 .hero .button {padding:10px 14px;gap:16px;background:var(--ink);color:var(--paper);border:2px solid var(--ink);border-radius:0;font:11px/1.5 var(--font-mono);text-transform:uppercase;box-shadow:3px 3px 0 #14271c55;transition:background-color .1s,color .1s}
-/* Every hero button turns the same orange on hover. */
+/* Every hero button turns the same lighter poster colour on hover. */
 .hero .button:hover {text-decoration:none}
 .hero .button-start {background:var(--paper);color:var(--ink)}
 .hero .button-github {background:var(--mint);color:var(--ink)}
-.hero .button.button:hover {background:#ff8a3d;color:var(--ink)}
+.hero .button.button:hover {background:var(--hover);color:var(--ink)}
 .hero .text-link {font:12px/1.5 var(--font-mono);color:var(--ink);border-color:var(--ink);text-transform:uppercase}
 .cell-art {position:relative;width:min(100%,clamp(180px,min(27vw,34svh),340px));justify-self:center;transform:translateY(-90px) rotate(9deg);margin:6px 0 12px}
 .cell-art::before {content:"";position:absolute;inset:18% 2% 3% 6%;z-index:-1;border-radius:50%;background-color:#ffab48;background-image:radial-gradient(#14271c55 1px,transparent 1px);background-size:5px 5px;transform:rotate(-9deg)}
@@ -158,7 +158,7 @@ milktea-view::part(expand-button) { width:28px; height:28px; background:#171c21d
   .intro {padding-top:38px}
 }
 
-.site-nav {position:sticky;top:0;z-index:20;isolation:isolate;background:var(--orange);color:var(--ink)}
+.site-nav {position:sticky;top:0;z-index:20;isolation:isolate;background:var(--poster);color:var(--ink)}
 .skip-link {z-index:30}
 
 #counter-code {height:auto;overflow:visible}
