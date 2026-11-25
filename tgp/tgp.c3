@@ -71,6 +71,9 @@ struct GlyphDef {
 	sz fps;
 	// Shown when the terminal has no kitty-graphics support.
 	String fallback;
+	// Cells the image spans when drawn with placeholder cells; 0 is one.
+	sz cols;
+	sz rows;
 }
 
 // Glyph is a value handle bound to the session that registered it: render()
@@ -367,7 +370,8 @@ fn void Session.transmit_glyph(&self, sz idx) {
 			def.draw(scratch, f);
 			base64_emit_chunks(g.base_id + (uint)f, scratch[:bytes], def.width, def.height);
 		}
-		emit(string::tformat("\x1b_Ga=p,i=%d,U=1,q=2,c=1,r=1\x1b\\", g.base_id + (uint)f));
+		emit(string::tformat("\x1b_Ga=p,i=%d,U=1,q=2,c=%d,r=%d\x1b\\", g.base_id + (uint)f,
+			def.cols > 0 ? def.cols : 1, def.rows > 0 ? def.rows : 1));
 	}
 
 	self.transmitted[idx] = true;
