@@ -117,8 +117,27 @@ fn sz Node.content_height(&self, sz width) {
 			total += self.children[i].natural_height(inner_w);
 		}
 		if (self.child_count > 1) total += self.layout_gap() * (self.child_count - 1);
+	} else if (self.direction == NodeDirection.ROW) {
+		// Side by side: as tall as the tallest child, each measured at the
+		// width the row will give it, so wrapped text counts its real lines.
+		sz cc = self.child_count;
+		Constraint[] cs = mem::talloc_array(Constraint, cc);
+		Rect[] rs = mem::talloc_array(Rect, cc);
+		for (sz i = 0; i < cc; i++) {
+			cs[i] = self.children[i].layout_constraint(true);
+			if (cs[i].kind == ConstraintKind.CAUTO) {
+				cs[i].kind = ConstraintKind.CFIT;
+				cs[i].measure = &node_measure_w;
+				cs[i].ctx = self.children[i];
+			}
+		}
+		layout_h_gap({ 0, 0, inner_w, 0 }, cs, self.layout_gap(), rs);
+		for (sz i = 0; i < cc; i++) {
+			sz n = self.children[i].natural_height(rs[i].w);
+			if (n > total) total = n;
+		}
 	} else {
-		// Side by side or layered: as tall as the tallest child.
+		// Layered: as tall as the tallest child.
 		for (sz i = 0; i < self.child_count; i++) {
 			sz n = self.children[i].natural_height(inner_w);
 			if (n > total) total = n;
