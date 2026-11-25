@@ -21,6 +21,9 @@ struct ScreenBuffer {
 	sz paint_dx, paint_dy;
 	Rect paint_extent;
 	bool decorated_content;
+	// Corner radius of the node whose content is painting, so an image can
+	// follow its decoration's rounding.
+	float content_radius;
 	// Where the pointer is during paint(), in layout units, for hover styles.
 	// Set by the caller before paint(); pointer_on false means no pointer.
 	bool pointer_on;

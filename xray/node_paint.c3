@@ -32,6 +32,9 @@ struct PaintResult {
 // disables blending: those nodes paint opaque.
 fn PaintResult ScreenBuffer.paint(&self, Node* root, ScreenBuffer** scratch = null, sz now_ms = 0) {
 	self.record_begin();
+	bool images = !self.recording();
+	if (images && image_hooks.begin) image_hooks.begin(self);
+	defer if (images && image_hooks.end) image_hooks.end(self);
 	PaintResult res;
 	self.paint_metrics = root != null ? root.layout_metrics : (LayoutMetrics){};
 	self.paint_seq = 0;
@@ -165,6 +168,9 @@ fn void ScreenBuffer.paint_node(&self, Node* n, PaintResult* res, ScreenBuffer**
 	}
 
 	self.record_decoration(n, box.bg);
+	if (n.decoration.kind == DecorationKind.IMAGE && !self.recording() && image_hooks.decoration) {
+		image_hooks.decoration(n.decoration.image, n.decoration.fit, self, r);
+	}
 	self.decorated_content = n.decoration.kind != DecorationKind.NONE;
 	if (box_paints(box) && r.w > 0 && r.h > 0) {
 		Color bg = box.bg;
@@ -194,6 +200,7 @@ fn void ScreenBuffer.paint_node(&self, Node* n, PaintResult* res, ScreenBuffer**
 		sz shifted = 0;
 		sz shifted_x = 0;
 		if (&n.content.paint) {
+			self.content_radius = n.decoration.kind != DecorationKind.NONE ? n.decoration.radius : 0;
 			n.content.paint(self, inner);
 		} else if (&n.content.render) {
 			sz shift = uh > 0 ? n.scroll_shift_px % uh : 0;

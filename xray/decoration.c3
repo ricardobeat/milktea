@@ -23,6 +23,7 @@ enum DecorationKind : char {
 	SOLID,  // color fills the whole shape
 	LINEAR, // color -> color2 along (x1, y1)-(x2, y2)
 	RADIAL, // color at the focal point -> color2 at the outer circle
+	IMAGE,  // image fills the shape, placed as fit says
 }
 
 struct Decoration {
@@ -35,6 +36,10 @@ struct Decoration {
 	DecorationKind kind;
 	Color color;
 	Color color2;
+
+	// IMAGE: the picture and how it fills the shape.
+	Image* image;
+	ImageFit fit;
 
 	// Corner radius in points. 0 gives square corners.
 	float radius;
@@ -121,6 +126,17 @@ fn Decoration radial(Color a, Color b, float focal_x = 0.5f, float focal_y = 0.5
 	d.cy = 0.5f;
 	d.fx = focal_x;
 	d.fy = focal_y;
+	return d;
+}
+
+// image_fill fills the shape with img, the way CSS background-image does: a
+// picture behind the node's text and children. A terminal with kitty
+// graphics shows it under the cells (see xray::image_hooks); others skip it.
+fn Decoration image_fill(Image* img, ImageFit fit = COVER) {
+	Decoration d;
+	d.kind = DecorationKind.IMAGE;
+	d.image = img;
+	d.fit = fit;
 	return d;
 }
 
