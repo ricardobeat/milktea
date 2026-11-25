@@ -391,6 +391,21 @@
       "opt": "Os",
       "strip-unused": true
     },
+    "examples/images": {
+      "type": "executable",
+      "sources": ["examples/images/**", "examples/lib/stb_image.c3"],
+      "c-sources": ["examples/lib/stb_image_impl.c"],
+      "opt": "Os",
+      "strip-unused": true
+    },
+    "examples/images-gui": {
+      "type": "executable",
+      "sources": ["gui/**", "examples/images/images.c3", "examples/images-gui/**", "examples/lib/stb_image.c3"],
+      "opt": "Os",
+      "c-sources": ["gui/backend.m", "gui/platform_macos.m", "examples/lib/stb_image_impl.c"],
+      "strip-unused": true,
+      "c-include-dirs": ["vendor/sokol"]
+    },
     "examples/doom-fire-gui": {
       "type": "executable",
       "sources": ["gui/**", "examples/doom-fire-gui/**"],
