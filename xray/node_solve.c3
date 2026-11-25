@@ -95,8 +95,17 @@ fn sz Node.content_width(&self, sz height) {
 }
 
 // content_height measures what is inside this node, ignoring the node's own
-// height constraint.
+// height constraint. A node with a width of its own is measured at that
+// width, not the space around it, so wrapped text and images count the lines
+// they will really take.
 fn sz Node.content_height(&self, sz width) {
+	Constraint cw = self.layout_constraint(true);
+	switch (cw.kind) {
+		case ConstraintKind.CLEN:
+		case ConstraintKind.CMAX:
+			if (cw.value < width) width = cw.value;
+		default:
+	}
 	Insets f = self.frame();
 	sz pad_y   = f.top + f.bottom;
 	sz inner_w = width - f.left - f.right;
