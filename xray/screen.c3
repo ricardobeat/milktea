@@ -2,9 +2,9 @@ module xray;
 
 import num;
 
+import dye;
 import std::core::dstring;
 import std::math;
-import glaze;
 import xray::vec;
 import utf8;
 
@@ -1118,7 +1118,7 @@ fn Rect ScreenBuffer.draw_border(&self, Rect r, Border b, Style style) {
 // Gradient drawing
 // ============================================================
 
-// lerp_color blends a→b perceptually, in CIE LUV via glaze. A straight
+// lerp_color blends a→b perceptually, in CIE LUV via dye. A straight
 // per-channel sRGB lerp dips in lightness mid-ramp and reads as a seam;
 // LUV keeps the ramp even. Non-truecolor endpoints have no RGB to blend,
 // so fall back to picking the nearer end.
@@ -1127,10 +1127,7 @@ fn Color lerp_color(Color a, Color b, sz t, sz max_t) @local {
 	if (a.kind != ColorKind.TRUECOLOR || b.kind != ColorKind.TRUECOLOR) {
 		return t * 2 < max_t ? a : b;
 	}
-	glaze::Color ga = { .kind = glaze::ColorKind.TRUECOLOR, .r = a.r, .g = a.g, .b = a.b };
-	glaze::Color gb = { .kind = glaze::ColorKind.TRUECOLOR, .r = b.r, .g = b.g, .b = b.b };
-	glaze::Color m = glaze::blend_luv(ga, gb, (double)t / (double)max_t);
-	return color_rgb(m.r, m.g, m.b);
+	return dye::blend_luv(a, b, (double)t / (double)max_t);
 }
 
 // fill_gradient_v sets the background of every cell in r to a vertical

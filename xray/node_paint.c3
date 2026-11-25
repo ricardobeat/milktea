@@ -1,7 +1,5 @@
 module xray;
 
-import glaze;
-
 // PaintResult is what a tree walk reports back to the caller beyond the
 // pixels themselves.
 struct PaintResult {
@@ -154,7 +152,7 @@ fn void ScreenBuffer.paint_node(&self, Node* n, PaintResult* res, ScreenBuffer**
 	// The box and text colour this frame: the node's own, with its focus
 	// style and then its hover style over them when they apply. The colour
 	// passes down to the subtree and is put back for later siblings.
-	glaze::Style box = n.box;
+	Box box = n.box;
 	Color parent_fg = self.inherit_fg;
 	defer self.inherit_fg = parent_fg;
 	if (n.fg.kind != ColorKind.NONE) self.inherit_fg = n.fg;
@@ -176,14 +174,20 @@ fn void ScreenBuffer.paint_node(&self, Node* n, PaintResult* res, ScreenBuffer**
 		Color bg = box.bg;
 		if (bg.kind == ColorKind.TRUECOLOR && bg.effective_alpha() < 255) {
 			self.paint_translucent_box(r, box, n.alpha_value, scratch);
-		} else {
+		} else if (box_paint_hook != null) {
 			Style opaque = default_style();
-			String box_string = box.with_width(r.w).with_height(r.h).render("");
+			String box_string = box_paint_hook(box, r.w, r.h);
 			if (n.alpha_value < 255 && scratch != null) {
 				self.paint_blended(r, box_string, n.alpha_value, scratch);
 			} else {
 				self.render_ansi_string(r.x, r.y, box_string, opaque);
 			}
+		} else if (n.alpha_value < 255 && scratch != null) {
+			ScreenBuffer* tmp = scratch_for(scratch, r.w, r.h);
+			tmp.paint_box_native({ .w = r.w, .h = r.h }, box);
+			self.blend_from(r, tmp, n.alpha_value);
+		} else {
+			self.paint_box_native(r, box);
 		}
 	}
 
@@ -260,8 +264,8 @@ fn void ScreenBuffer.paint_node(&self, Node* n, PaintResult* res, ScreenBuffer**
 // The border is drawn over the tint at the node's alpha. A border_bg puts a
 // background of its own under the border cells in place of the tint, and a
 // TRANSPARENT one leaves them as they were.
-fn void ScreenBuffer.paint_translucent_box(&self, Rect r, glaze::Style box, char alpha, ScreenBuffer** scratch) {
-	glaze::Border b = box.border;
+fn void ScreenBuffer.paint_translucent_box(&self, Rect r, Box box, char alpha, ScreenBuffer** scratch) {
+	Border b = box.border;
 	bool bordered = b.top.len > 0 || b.bottom.len > 0 || b.left.len > 0 || b.right.len > 0;
 	// The cells inside the border, relative to r.
 	sz top = b.top.len > 0 ? 1 : 0;
@@ -297,20 +301,26 @@ fn void ScreenBuffer.paint_translucent_box(&self, Rect r, glaze::Style box, char
 	if (!bordered) return;
 	// The border's own background was painted above, so the glyphs go on
 	// without one and keep it.
-	glaze::Style edge = { .border = b, .border_color = box.border_color, .border_gradient = box.border_gradient,
+	Box edge = { .border = b, .border_color = box.border_color, .border_gradient = box.border_gradient,
 		.corner_color = box.corner_color, .border_animation = box.border_animation, .anim_speed_ms = box.anim_speed_ms };
-	String s = edge.with_width(r.w).with_height(r.h).render("");
-	if (alpha < 255 && scratch != null) {
-		self.paint_blended(r, s, alpha, scratch);
-		return;
-	}
+
 	ScreenBuffer* own = null;
 	defer if (own != null) {
 		own.destroy();
 		mem::free(own);
 	}
 	ScreenBuffer* tmp = scratch_for(scratch != null ? scratch : &own, r.w, r.h);
-	tmp.render_ansi_string(0, 0, s, default_style());
+	if (box_paint_hook != null) {
+		String s = box_paint_hook(edge, r.w, r.h);
+		tmp.render_ansi_string(0, 0, s, default_style());
+	} else {
+		tmp.paint_box_native({ .w = r.w, .h = r.h }, edge);
+	}
+
+	if (alpha < 255 && scratch != null) {
+		self.blend_from(r, tmp, alpha);
+		return;
+	}
 	for (sz y = 0; y < r.h; y++) {
 		for (sz x = 0; x < r.w; x++) {
 			if (y >= top && y < bottom && x >= left && x < right) continue;
@@ -499,7 +509,15 @@ fn void ScreenBuffer.paint_blended(&self, Rect r, String content, char alpha, Sc
 	Style base = default_style();
 	if (fg.kind != ColorKind.NONE) base.fg = fg;
 	tmp.render_ansi_string(0, 0, content, base);
+	self.blend_from(r, tmp, alpha);
+}
 
+// blend_from blends tmp's cells (already painted at 0,0, r.w by r.h) over
+// what is already at r, leaving the underlying characters in place. Shared
+// by paint_blended, whose tmp comes from rendering an ANSI string, and
+// paint_box_native's alpha path, whose tmp comes from painting a Box
+// directly.
+fn void ScreenBuffer.blend_from(&self, Rect r, ScreenBuffer* tmp, char alpha) {
 	for (sz cy = 0; cy < (sz)r.h; cy++) {
 		for (sz cx = 0; cx < (sz)r.w; cx++) {
 			sz dx = (sz)r.x + cx;

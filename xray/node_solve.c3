@@ -1,7 +1,5 @@
 module xray;
 
-import glaze;
-
 // Natural sizing.
 // 
 // A node's natural size is what it wants when nothing constrains it: for a
@@ -48,7 +46,7 @@ fn sz Node.natural_height(&self, sz width) {
 // frame is the space between a node's edge and what goes inside it: its
 // box's border and padding, plus the padding set with with_padding.
 fn Insets Node.frame(&self) {
-	glaze::Style b = self.box;
+	Box b = self.box;
 	return {
 		.top    = (self.pad_top    + b.pad_top    + (b.border.top.len > 0 ? 1 : 0)) * self.layout_metrics.unit_h()
 			+ (self.layout_metrics.pixels ? self.decoration.pad_top : 0),

@@ -1,7 +1,6 @@
 module xray;
 
 import std::core::mem;
-import glaze;
 
 // Content is anything that can fill a solved rect with text.
 //
@@ -201,18 +200,18 @@ struct Node {
 
 	sz pad_top, pad_right, pad_bottom, pad_left;
 
-	// The node's background, border and box padding, set by style(). Only
-	// those fields of the glaze style are kept.
-	glaze::Style box;
+	// The node's background, border and box padding, set by with_box() (or
+	// milktea's Node.style, which converts a glaze::Style to a Box).
+	Box box;
 
 	// Text colour for the node's own text and everything under it that does
 	// not set one (see style()). Unset inherits from the nearest ancestor
 	// that has one.
 	Color fg;
 
-	// What changes while the pointer is over the node (see style()'s hover).
-	// Only paint fields are kept, so hovering never moves anything.
-	glaze::Style hover_box;
+	// What changes while the pointer is over the node (see with_box()'s
+	// hover). Only paint fields are kept, so hovering never moves anything.
+	Box hover_box;
 	Color hover_fg;
 
 	// Layout units its content is drawn shifted up by, less than a row, for
@@ -228,7 +227,7 @@ struct Node {
 	// The node can take keyboard focus (see focusable()), and what changes
 	// while it has it — kept like hover_box.
 	bool can_focus;
-	glaze::Style focus_box;
+	Box focus_box;
 	Color focus_fg;
 
 	Content content;
@@ -499,63 +498,42 @@ fn Node* Node.with_padding(&self, sz top, sz right, sz bottom, sz left) {
 	return self;
 }
 
-// style gives this node a background, a border, padding and a text colour,
-// taken from a glaze style: bg, bg_gradient, border, border_color,
-// border_gradient, corner_color, border_bg, border_animation, anim_speed_ms,
-// pad_* and fg. The other fields are ignored, and the node is sized with
-// width() and height().
-//
-// fg is inherited: text in this node and below it that sets no colour of its
-// own is drawn in it, whether the text is the node's content or sits several
-// layout nodes down. Text that sets an fg, or an ANSI string with its own
-// colour codes, keeps its colour.
+// with_box gives this node a background, a border and padding, taken from a
+// Box: bg, bg_gradient, border, border_color, border_gradient, corner_color,
+// border_bg, border_animation, anim_speed_ms and pad_*. The node's text
+// colour is a separate field (fg) because it is not part of a Box — see
+// milktea's Node.style, which is what most views call and sets fg too; it
+// converts a glaze::Style to a Box and to fg/hover_fg/focus_fg, then calls
+// this. The node is sized with width() and height().
 //
 // A translucent bg tints what is beneath the node and keeps its glyphs.
 //
 // Content and children go inside the border and then inside the padding. The
-// style's padding adds to whatever with_padding sets. A field the style leaves
-// unset is kept from an earlier style() call, so two calls can build one box;
-// padding adds up across calls, so set it in only one of them.
+// box's padding adds to whatever with_padding sets. A field the box leaves
+// unset is kept from an earlier with_box() call, so two calls can build one
+// box; padding adds up across calls, so set it in only one of them.
 //
-// hover is laid over the style while the pointer is over the node, and not
+// hover is laid over the box while the pointer is over the node, and not
 // covered there by a node that blocks the pointer (see block_pointer). Only
 // its colours and border animation apply: padding, borders and sizes are
-// ignored, so a node keeps its shape under the pointer. Its fg is inherited
-// like the node's own, so `hover: { .bg = accent, .fg = white }` recolours a
-// whole row, label and shortcut alike, as long as they set no fg themselves.
-// A child with a bg of its own still covers the hover bg beneath it.
+// ignored, so a node keeps its shape under the pointer. A child with a bg of
+// its own still covers the hover bg beneath it.
 //
 // focus works the same way while the node has keyboard focus (see
 // focusable()). When a node is both focused and hovered, hover goes on top.
-fn Node* Node.style(&self, glaze::Style s, glaze::Style hover = {}, glaze::Style focus = {}) {
-	glaze::Style* b = &self.box;
-	merge_box_paint(b, s);
-	if (s.border.top.len > 0 || s.border.bottom.len > 0 || s.border.left.len > 0 || s.border.right.len > 0) {
-		b.border = s.border;
+fn Node* Node.with_box(&self, Box b, Box hover = {}, Box focus = {}) {
+	Box* box = &self.box;
+	merge_box_paint(box, b);
+	if (b.border.top.len > 0 || b.border.bottom.len > 0 || b.border.left.len > 0 || b.border.right.len > 0) {
+		box.border = b.border;
 	}
-	if (s.fg.kind != ColorKind.NONE) self.fg = s.fg;
-	b.pad_top    += s.pad_top;
-	b.pad_right  += s.pad_right;
-	b.pad_bottom += s.pad_bottom;
-	b.pad_left   += s.pad_left;
+	box.pad_top    += b.pad_top;
+	box.pad_right  += b.pad_right;
+	box.pad_bottom += b.pad_bottom;
+	box.pad_left   += b.pad_left;
 	merge_box_paint(&self.hover_box, hover);
-	if (hover.fg.kind != ColorKind.NONE) self.hover_fg = hover.fg;
 	merge_box_paint(&self.focus_box, focus);
-	if (focus.fg.kind != ColorKind.NONE) self.focus_fg = focus.fg;
 	return self;
-}
-
-// merge_box_paint copies the fields of s that only change how a box is
-// painted, not its size, into b — those s sets.
-fn void merge_box_paint(glaze::Style* b, glaze::Style s) @private {
-	if (s.bg.kind != ColorKind.NONE) b.bg = s.bg;
-	if (s.bg_gradient.kind != ColorKind.NONE) b.bg_gradient = s.bg_gradient;
-	if (s.border_color.kind != ColorKind.NONE) b.border_color = s.border_color;
-	if (s.corner_color.kind != ColorKind.NONE) b.corner_color = s.corner_color;
-	if (s.border_bg.kind != ColorKind.NONE) b.border_bg = s.border_bg;
-	if (s.border_gradient.kind != ColorKind.NONE) b.border_gradient = s.border_gradient;
-	if (s.border_animation != glaze::BorderAnimation.NONE) b.border_animation = s.border_animation;
-	if (s.anim_speed_ms != 0) b.anim_speed_ms = s.anim_speed_ms;
 }
 
 // scroll_shift draws the node's content px layout units higher than its
@@ -604,31 +582,25 @@ fn Node* Node.focusable(&self, bool on = true) {
 
 // has_focus_style reports whether the node changes anything while focused.
 fn bool Node.has_focus_style(&self) {
-	glaze::Style h = self.focus_box;
+	Box h = self.focus_box;
 	return self.focus_fg.kind != ColorKind.NONE || h.bg.kind != ColorKind.NONE
 		|| h.bg_gradient.kind != ColorKind.NONE || h.border_color.kind != ColorKind.NONE
 		|| h.corner_color.kind != ColorKind.NONE || h.border_bg.kind != ColorKind.NONE
-		|| h.border_gradient.kind != ColorKind.NONE || h.border_animation != glaze::BorderAnimation.NONE;
+		|| h.border_gradient.kind != ColorKind.NONE || h.border_animation != BorderAnimation.NONE;
 }
 
 // has_hover reports whether the node changes anything under the pointer.
 fn bool Node.has_hover(&self) {
-	glaze::Style h = self.hover_box;
+	Box h = self.hover_box;
 	return self.hover_fg.kind != ColorKind.NONE || h.bg.kind != ColorKind.NONE
 		|| h.bg_gradient.kind != ColorKind.NONE || h.border_color.kind != ColorKind.NONE
 		|| h.corner_color.kind != ColorKind.NONE || h.border_bg.kind != ColorKind.NONE
-		|| h.border_gradient.kind != ColorKind.NONE || h.border_animation != glaze::BorderAnimation.NONE;
+		|| h.border_gradient.kind != ColorKind.NONE || h.border_animation != BorderAnimation.NONE;
 }
 
 // has_box reports whether the node's box paints anything: a background or a
 // border. Box padding alone takes space but leaves it unpainted.
 fn bool Node.has_box(&self) => box_paints(self.box);
-
-fn bool box_paints(glaze::Style s) @private {
-	glaze::Border b = s.border;
-	return s.bg.kind != ColorKind.NONE || s.bg_gradient.kind != ColorKind.NONE
-		|| b.top.len > 0 || b.bottom.len > 0 || b.left.len > 0 || b.right.len > 0;
-}
 
 // place centres or aligns this node inside its parent's rect on both axes at
 // once, and sizes it to its content. It is meant for a child of a zstack —
