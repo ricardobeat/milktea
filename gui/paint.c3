@@ -231,6 +231,19 @@ fn void Painter.cell(&self, xray::Cell cell, sz col, sz row, bool ordered,
 	float s = self.scale;
 	float x = math::round((float)(px + fit.dx) * s);
 	float y = math::round((float)(py + fit.dy) * s);
+	if (rule) {
+		// Box drawing is meant to join across cells: stretch the glyph so its
+		// advance spans exactly one cell, the way a terminal fits it.
+		Glyph g = atlas_glyph(face, cp);
+		if (!g.missing && g.advance > 0) {
+			float k = (float)self.cell_w * s * (float)cell.width / g.advance;
+			float x0 = math::round((float)px * s) + g.off_x * k;
+			float gy = y + g.off_y;
+			self.push_quad(x0, gy, x0 + g.w * k, gy + g.h,
+				(float)g.x, (float)g.y, (float)(g.x + g.w), (float)(g.y + g.h), fg.pack());
+			return;
+		}
+	}
 	// A cell can hold a base character and the marks that combine with it.
 	sz i = 0;
 	while (i < text.len) {
