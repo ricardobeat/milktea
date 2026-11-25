@@ -21,6 +21,7 @@ struct MtCmd {
 	int quad_count;
 	int decor;
 	int[4] clip; // CMD_CLIP: device pixels; w <= 0 is the whole target
+	int image; // CMD_DECOR: id of the image the decoration samples, 0 for none
 }
 
 struct MtDecor {
@@ -85,6 +86,8 @@ alias MtVoidFn = fn void();
 alias MtEventFn = fn void(MtEvent* e);
 
 extern fn void mt_atlas_upload(char* pixels, int w, int h);
+extern fn void mt_image_upload(uint id, char* rgba, int w, int h);
+extern fn void mt_image_free(uint id);
 extern fn void mt_render(MtVertex* verts, int nquads, MtCmd* cmds, int ncmds, MtDecor* decors,
 	int fb_w, int fb_h, float* clear);
 extern fn void mt_present(float radius);

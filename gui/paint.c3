@@ -112,7 +112,7 @@ fn void Painter.free(&self) {
 fn int Painter.quads(&self) @inline => (int)(self.verts.len() / 4);
 
 fn void Painter.push_quad(&self, float x0, float y0, float x1, float y1,
-		float u0, float v0, float u1, float v1, uint color, int kind = CMD_QUADS, int decor = 0) {
+		float u0, float v0, float u1, float v1, uint color, int kind = CMD_QUADS, int decor = 0, int image = 0) {
 	int q = self.quads();
 	self.verts.push({ x0, y0, u0, v0, color });
 	self.verts.push({ x1, y0, u1, v0, color });
@@ -123,7 +123,7 @@ fn void Painter.push_quad(&self, float x0, float y0, float x1, float y1,
 		self.cmds.get_ref(n - 1).quad_count++;
 		return;
 	}
-	self.cmds.push({ .kind = kind, .first_quad = q, .quad_count = 1, .decor = decor });
+	self.cmds.push({ .kind = kind, .first_quad = q, .quad_count = 1, .decor = decor, .image = image });
 }
 
 // clip limits what follows to a rect given in layout units (points), or
@@ -162,6 +162,18 @@ fn float Painter.glyph(&self, Face face, uint cp, float x, float y, Rgba c) {
 // drawn at the cell's height rather than the text's (see rule_split). Block
 // elements are not listed: block_glyph paints them as rects, exact at any
 // size.
+// upload_image gives the GPU the image's current pixels, once per version.
+fn void upload_image(xray::Image* img) @private {
+	if (img.gpu_version == img.version) return;
+	if (!xray::gpu_image_release) xray::gpu_image_release = &release_image;
+	mt_image_upload(img.id, img.rgba.ptr, (int)img.width, (int)img.height);
+	img.gpu_version = img.version;
+}
+
+fn void release_image(xray::Image* img) @private {
+	mt_image_free(img.id);
+}
+
 fn bool is_rule_glyph(uint cp) @private => cp >= 0x2500 && cp <= 0x257F;
 
 // block_glyph paints U+2580 block elements as rects instead of glyphs. They
@@ -274,6 +286,7 @@ fn bool invisible(xray::Decoration d) @private {
 // the parameters the shader works its fill, border and shadows out from.
 fn void Painter.decoration(&self, xray::Decoration d) {
 	if (d.kind == xray::DecorationKind.NONE || invisible(d)) return;
+	if (d.kind == xray::DecorationKind.IMAGE && d.image == null) return;
 	float s = self.scale;
 	float x = d.rect.x * s;
 	float y = d.rect.y * s;
@@ -306,6 +319,12 @@ fn void Painter.decoration(&self, xray::Decoration d) {
 		case xray::DecorationKind.RADIAL:
 			m.grad = { x + d.cx * w, y + d.cy * h, x + d.fx * w, y + d.fy * h };
 			m.grad2 = { d.r > 0 ? d.r * short_side : short_side / 2, 0, 0, 0 };
+		case xray::DecorationKind.IMAGE:
+			// Where the image lands: the shader maps a pixel to (p - xy) / zw.
+			float ox, oy, dw, dh;
+			d.image.placement(d.fit, w, h, &ox, &oy, &dw, &dh);
+			m.grad = { x + ox, y + oy, dw, dh };
+			upload_image(d.image);
 		default:
 	}
 	// A CSS blur radius is a Gaussian with half its sigma.
@@ -325,7 +344,8 @@ fn void Painter.decoration(&self, xray::Decoration d) {
 	reach += 2;
 	int index = (int)self.decors.len();
 	self.decors.push(m);
-	self.push_quad(x - reach, y - reach, x + w + reach, y + h + reach, 0, 0, 0, 0, 0, CMD_DECOR, index);
+	int image = d.kind == xray::DecorationKind.IMAGE ? (int)d.image.id : 0;
+	self.push_quad(x - reach, y - reach, x + w + reach, y + h + reach, 0, 0, 0, 0, 0, CMD_DECOR, index, image);
 }
 
 // paint_view fills the painter from a drawn view: the paint stream in order

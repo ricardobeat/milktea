@@ -51,17 +51,18 @@ typedef struct {
 	int quad_count;
 	int decor; // index into the decor array, for MT_CMD_DECOR
 	int clip[4]; // MT_CMD_CLIP: x, y, w, h in device pixels; w <= 0 clips to the whole target
+	int image; // MT_CMD_DECOR: the image the decoration samples, 0 for none
 } MtCmd;
 
 // Per-decoration parameters, as the decor fragment shader reads them: eleven
 // float4s, all geometry in device pixels and colours straight RGBA 0..1.
 typedef struct {
 	float rect[4];   // x, y, w, h
-	float misc[4];   // radius, kind (1 solid, 2 linear, 3 radial), border width, flags (1 shadow, 2 inner)
+	float misc[4];   // radius, kind (1 solid, 2 linear, 3 radial, 4 image), border width, flags (1 shadow, 2 inner)
 	float c1[4];
 	float c2[4];
 	float bc[4];     // border colour
-	float grad[4];   // linear: x1 y1 x2 y2; radial: cx cy fx fy
+	float grad[4];   // linear: x1 y1 x2 y2; radial: cx cy fx fy; image: x y w h it is drawn at
 	float grad2[4];  // radial: outer radius
 	float sh[4];     // shadow dx dy sigma spread
 	float shc[4];
@@ -152,7 +153,8 @@ static const char *DECOR_FS =
 	"  return v;\n"
 	"}\n"
 	"static float4 over(float4 dst, float3 rgb, float a) { return float4(rgb * a, a) + dst * (1.0 - a); }\n"
-	"fragment float4 _main(vs_out in [[stage_in]], constant decor& d [[buffer(0)]]) {\n"
+	"fragment float4 _main(vs_out in [[stage_in]], constant decor& d [[buffer(0)]],\n"
+	"    texture2d<float> tex [[texture(0)]], sampler smp [[sampler(0)]]) {\n"
 	"  float2 p = in.px;\n"
 	"  float2 lo = d.rect.xy; float2 hi = d.rect.xy + d.rect.zw; float r = d.misc.x;\n"
 	"  int kind = int(d.misc.y + 0.5); int flags = int(d.misc.w + 0.5);\n"
@@ -177,6 +179,10 @@ static const char *DECOR_FS =
 	"    if (abs(qa) < 1e-4) t = qb > 0.0 ? qc / (2.0 * qb) : 1.0;\n"
 	"    else t = (qb - sqrt(max(qb * qb - qa * qc, 0.0))) / qa;\n"
 	"    f = mix(d.c1, d.c2, clamp(t, 0.0, 1.0));\n"
+	"  } else if (kind == 4) {\n"
+	"    float2 uv = (p - d.grad.xy) / max(d.grad.zw, float2(1e-3));\n"
+	"    bool inside = all(uv >= float2(0.0)) && all(uv <= float2(1.0));\n"
+	"    f = inside ? tex.sample(smp, uv) : float4(0.0);\n"
 	"  }\n"
 	"  if (kind > 0) o = over(o, f.rgb, f.a * body);\n"
 	"  if ((flags & 2) != 0) {\n"
@@ -229,6 +235,8 @@ static struct {
 	int quad_cap;
 	sg_image atlas;
 	sg_view atlas_view;
+	sg_image blank;
+	sg_view blank_view;
 	int atlas_w, atlas_h;
 	sg_image target;
 	sg_view target_att, target_tex;
@@ -288,7 +296,7 @@ static sg_pipeline make_quad_pipeline(sg_shader shd) {
 
 static void gfx_init(void) {
 	sg_shader quad = make_shader(QUAD_VS, QUAD_FS, 16, 0, true);
-	sg_shader decor = make_shader(QUAD_VS, DECOR_FS, 16, (int)sizeof(MtDecor), false);
+	sg_shader decor = make_shader(QUAD_VS, DECOR_FS, 16, (int)sizeof(MtDecor), true);
 	sg_shader comp = make_shader(COMP_VS, COMP_FS, 0, 16, true);
 	g.quad_pip = make_quad_pipeline(quad);
 	g.decor_pip = make_quad_pipeline(decor);
@@ -308,6 +316,11 @@ static void gfx_init(void) {
 		.min_filter = SG_FILTER_LINEAR, .mag_filter = SG_FILTER_LINEAR,
 		.wrap_u = SG_WRAP_CLAMP_TO_EDGE, .wrap_v = SG_WRAP_CLAMP_TO_EDGE,
 	});
+	// What a decoration that shows no image samples: one opaque white pixel.
+	static const uint8_t white[4] = { 255, 255, 255, 255 };
+	g.blank = sg_make_image(&(sg_image_desc){ .width = 1, .height = 1,
+		.pixel_format = SG_PIXELFORMAT_RGBA8, .data.mip_levels[0] = SG_RANGE(white) });
+	g.blank_view = sg_make_view(&(sg_view_desc){ .texture.image = g.blank });
 	g.ready = true;
 }
 
@@ -382,6 +395,56 @@ void mt_atlas_upload(const uint8_t *pixels, int w, int h) {
 	sg_update_image(g.atlas, &data);
 }
 
+// ---- images -----------------------------------------------------------------
+
+// Textures for the images decorations show, keyed by xray's image id. A view
+// shows a handful at a time, so a linear table is plenty.
+typedef struct { uint32_t id; sg_image img; sg_view view; int w, h; } MtTexture;
+static MtTexture *g_tex;
+static int g_tex_len, g_tex_cap;
+
+static MtTexture *find_texture(uint32_t id) {
+	for (int i = 0; i < g_tex_len; i++) if (g_tex[i].id == id) return &g_tex[i];
+	return NULL;
+}
+
+// mt_image_upload creates or refreshes the texture for image id from w*h RGBA8
+// pixels, straight alpha.
+void mt_image_upload(uint32_t id, const uint8_t *rgba, int w, int h) {
+	if (!g.ready || w < 1 || h < 1) return;
+	MtTexture *t = find_texture(id);
+	if (t && (t->w != w || t->h != h)) {
+		sg_destroy_view(t->view);
+		sg_destroy_image(t->img);
+		*t = g_tex[--g_tex_len];
+		t = NULL;
+	}
+	if (!t) {
+		if (g_tex_len == g_tex_cap) {
+			g_tex_cap = g_tex_cap ? g_tex_cap * 2 : 16;
+			g_tex = realloc(g_tex, (size_t)g_tex_cap * sizeof(MtTexture));
+		}
+		t = &g_tex[g_tex_len++];
+		t->id = id;
+		t->w = w;
+		t->h = h;
+		t->img = sg_make_image(&(sg_image_desc){ .usage = { .dynamic_update = true },
+			.width = w, .height = h, .pixel_format = SG_PIXELFORMAT_RGBA8 });
+		t->view = sg_make_view(&(sg_view_desc){ .texture.image = t->img });
+	}
+	sg_image_data data = {0};
+	data.mip_levels[0] = (sg_range){ rgba, (size_t)w * (size_t)h * 4 };
+	sg_update_image(t->img, &data);
+}
+
+void mt_image_free(uint32_t id) {
+	MtTexture *t = find_texture(id);
+	if (!t) return;
+	sg_destroy_view(t->view);
+	sg_destroy_image(t->img);
+	*t = g_tex[--g_tex_len];
+}
+
 // mt_render draws one frame into the offscreen target: clear, then each
 // command in order. Quads are uploaded once and every command draws a range
 // of them, so a decoration between two runs of cells costs a pipeline switch,
@@ -416,6 +479,7 @@ void mt_render(const MtVertex *verts, int nquads, const MtCmd *cmds, int ncmds,
 	// Texture coordinates arrive in atlas pixels; the shader divides by its size.
 	float size[4] = { (float)fb_w, (float)fb_h, (float)g.atlas_w, (float)g.atlas_h };
 	int bound = -1; // 0 quad, 1 decor
+	int bound_image = -1;
 	for (int i = 0; i < ncmds && nquads > 0; i++) {
 		const MtCmd *c = &cmds[i];
 		if (c->kind == MT_CMD_CLIP) {
@@ -441,9 +505,17 @@ void mt_render(const MtVertex *verts, int nquads, const MtCmd *cmds, int ncmds,
 		} else {
 			if (bound != 1) {
 				sg_apply_pipeline(g.decor_pip);
-				sg_apply_bindings(&(sg_bindings){ .vertex_buffers[0] = g.vbuf, .index_buffer = g.ibuf });
 				sg_apply_uniforms(0, &(sg_range){ size, sizeof(size) });
 				bound = 1;
+				bound_image = -1;
+			}
+			if (bound_image != c->image) {
+				MtTexture *t = c->image ? find_texture((uint32_t)c->image) : NULL;
+				sg_apply_bindings(&(sg_bindings){
+					.vertex_buffers[0] = g.vbuf, .index_buffer = g.ibuf,
+					.views[0] = t ? t->view : g.blank_view, .samplers[0] = g.linear,
+				});
+				bound_image = c->image;
 			}
 			sg_apply_uniforms(1, &(sg_range){ &decors[c->decor], sizeof(MtDecor) });
 		}
