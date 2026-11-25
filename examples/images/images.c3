@@ -52,13 +52,13 @@ fn milktea::Node* Model.view(&self) @dynamic {
 	String[3] names = { "cover", "contain", "stretch" };
 	for (int i = 0; i < 3; i++) {
 		row.add(milktea::vstack().fill(1)
-			.add(xray::image(self.pic, fits[i]).height(10)
+			.add(xray::image(self.pic, fits[i]).height(milktea::cells(10))
 				.decorate(xray::solid(xray::color_hex("#1c1f27")).round(10)))
 			.add(milktea::text(names[i], dim)));
 	}
 
 	// A picture behind text: the decoration fills the node, the text sits on it.
-	milktea::Node* hero = milktea::vstack().height(8).with_padding(1, 2, 1, 2)
+	milktea::Node* hero = milktea::vstack().height(milktea::cells(8)).with_padding(1, 2, 1, 2)
 		.decorate(xray::image_fill(self.pic).round(14))
 		.add(milktea::text("image_fill", bold))
 		.add(milktea::text("text over a picture", bold));
