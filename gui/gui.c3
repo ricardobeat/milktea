@@ -608,7 +608,9 @@ fn void update_pointer() @private {
 // shot_owed reports a screenshot run whose scheduled test events have all
 // fired, so the frame it has is the one to keep.
 fn bool shot_owed() @private {
-	return g.headless && g.drawn && !milktea::g_program.test_click_armed
+	// Settled: a frame that asked for another (request_redraw) is not final.
+	return g.headless && g.drawn && !milktea::g_program.redraw_wanted
+		&& !milktea::g_program.test_click_armed
 		&& !milktea::g_program.test_pointer_armed && !g.test_key_armed;
 }
 
