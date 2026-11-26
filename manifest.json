@@ -1,0 +1,31 @@
+{
+	"provides": "milktea",
+	"sources": [
+		"milktea/**",
+		"glaze/**",
+		"xray/**",
+		"dye/**",
+		"tgp/**",
+		"boba/**",
+		"src/utf8/**",
+		"src/num/**"
+	],
+	"c-sources": ["milktea/tty_winsize.c"],
+	"targets": {
+		"macos-aarch64": {
+			"cflags": "-mmacosx-version-min=14.0",
+			"sources": ["gui/**"],
+			"c-sources": ["gui/backend.m", "gui/platform_macos.m"],
+			"c-include-dirs": ["vendor/sokol"]
+		},
+		"macos-x64": {
+			"cflags": "-mmacosx-version-min=14.0",
+			"sources": ["gui/**"],
+			"c-sources": ["gui/backend.m", "gui/platform_macos.m"],
+			"c-include-dirs": ["vendor/sokol"]
+		},
+		"linux-x64": {},
+		"linux-aarch64": {},
+		"freebsd-x64": {}
+	}
+}
