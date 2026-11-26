@@ -1,0 +1,18 @@
+# Left out of source archives (and so of the c3.ricar.do package), which
+# need only the library: manifest.json and the folders it lists.
+*.glb export-ignore
+/bench export-ignore
+/devlog export-ignore
+/docs export-ignore
+/examples export-ignore
+/lib export-ignore
+/milktea-web export-ignore
+/scripts export-ignore
+/snapshots export-ignore
+/taro export-ignore
+/test export-ignore
+/web export-ignore
+/vendor/quickjs export-ignore
+/src/vendor export-ignore
+/justfile export-ignore
+/project.json export-ignore
