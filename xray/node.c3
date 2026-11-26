@@ -777,7 +777,9 @@ fn Node* Node.on_hover_out(&self, ClickFn handler) {
 // with the button held after a press landed on this node, until the button
 // comes up. col and row are local to the node, as on_click's are, and go
 // negative or past its size when the pointer leaves it: a drag that selects
-// text keeps going above, below and beside the view.
+// text keeps going above, below and beside the view. For finer positions
+// than cells (drawing, dragging in a window), read xray::event_px() and
+// event_py() in the handler.
 fn Node* Node.on_drag(&self, ClickFn handler) {
 	self.on_drag_fn = handler;
 	return self;

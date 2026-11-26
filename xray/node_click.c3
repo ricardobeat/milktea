@@ -119,10 +119,26 @@ fn PointerShape pointer_at(ClickTarget[] targets, sz col, sz row) {
 	return PointerShape.DEFAULT;
 }
 
-// local turns a point in layout units into a cell of the target's content.
+// The position of the event a mouse hook is handling, local to the
+// target's content in layout units, before local() rounds it to a cell.
+sz g_event_px @local;
+sz g_event_py @local;
+
+// event_px and event_py are, inside an on_click or on_drag handler, the
+// pointer's position local to the node's content in layout units: points in
+// a window, as MouseMsg's px and py are, where col and row are whole text
+// cells. In a terminal a layout unit is a cell, so they equal col and row.
+// Like col and row they go negative or past the node's size during a drag.
+fn sz event_px() => g_event_px;
+fn sz event_py() => g_event_py;
+
+// local turns a point in layout units into a cell of the target's content,
+// and records it unrounded for event_px and event_py.
 fn void ClickTarget.local(&self, sz col, sz row, sz* lc, sz* lr) {
-	*lc = floor_cell(col - self.rect.x - self.inset_x, self.metrics.unit_w());
-	*lr = floor_cell(row - self.rect.y - self.inset_y, self.metrics.unit_h());
+	g_event_px = col - self.rect.x - self.inset_x;
+	g_event_py = row - self.rect.y - self.inset_y;
+	*lc = floor_cell(g_event_px, self.metrics.unit_w());
+	*lr = floor_cell(g_event_py, self.metrics.unit_h());
 }
 
 // drag fires the target's on_drag for the pointer at (col, row), in local
