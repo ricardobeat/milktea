@@ -768,6 +768,12 @@ fn bool unchanged(milktea::View v) @private {
 	if (!g.drawn) return false;
 	sz count = v.cells.ptr != null ? v.cells_width * v.cells_height : 0;
 	if (g.prev_paint.len != v.paint_ops.len || !mem::equals(g.prev_paint, v.paint_ops)) return false;
+	// An op holds its image by pointer, so pixels changed in place
+	// (set_pixels, or rgba edited and version bumped) look the same.
+	foreach (&op : v.paint_ops) {
+		xray::Image* img = op.decoration.image;
+		if (img && img.gpu_version != img.version) return false;
+	}
 	if (count != g.prev_cells.len) return false;
 	return count == 0 || mem::equals(g.prev_cells, v.cells[:count]);
 }
