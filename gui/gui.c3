@@ -48,6 +48,9 @@ struct GuiOptions {
 	// for a window whose own top row offers its own. Only meaningful with
 	// chrome_rows set.
 	bool hide_window_buttons;
+	// Keeps the window above other apps' windows, as a dialog that waits for
+	// an answer should be. set_always_on_top changes it while running.
+	bool always_on_top;
 }
 
 fn GuiOptions default_options() {
@@ -178,6 +181,13 @@ fn void set_chrome_height(int points) {
 
 fn int chrome_row_height() @private {
 	return g.opts.chrome_height > 0 ? g.opts.chrome_height : g.opts.cell_h * g.opts.chrome_rows;
+}
+
+// set_always_on_top floats the window above other apps' windows, or puts it
+// back among them.
+fn void set_always_on_top(bool on) {
+	g.opts.always_on_top = on;
+	if (!g.headless) mt_window_set_on_top(on ? 1 : 0);
 }
 
 fn void minimize_window() {
@@ -814,6 +824,7 @@ fn bool start() @private {
 			int br = mt_window_inline_titlebar(chrome_row_height(), g.opts.hide_window_buttons ? 1 : 0);
 			if (br >= 0) g.buttons_right = br;
 		}
+		if (g.opts.always_on_top) mt_window_set_on_top(1);
 	}
 	load_fonts();
 	measure_window();

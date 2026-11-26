@@ -359,6 +359,19 @@ void mt_window_drag(void) {
 }
 
 void mt_window_minimize(void) { [window() miniaturize:nil]; }
+
+// mt_window_set_on_top floats the window above other apps' windows, and
+// over full-screen spaces, or puts it back among them.
+void mt_window_set_on_top(int on) {
+	NSWindow *w = window();
+	if (!w) return;
+	w.level = on ? NSFloatingWindowLevel : NSNormalWindowLevel;
+	if (on) {
+		w.collectionBehavior |= NSWindowCollectionBehaviorFullScreenAuxiliary;
+	} else {
+		w.collectionBehavior &= ~NSWindowCollectionBehaviorFullScreenAuxiliary;
+	}
+}
 void mt_window_zoom(void) { [window() zoom:nil]; }
 int mt_window_is_zoomed(void) { return window().isZoomed ? 1 : 0; }
 

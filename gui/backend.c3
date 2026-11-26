@@ -112,6 +112,7 @@ extern fn void mt_window_setup(int borderless, int transparent, int min_w, int m
 extern fn int mt_window_inline_titlebar(int row_height, int hide_buttons);
 extern fn void mt_window_drag();
 extern fn void mt_window_minimize();
+extern fn void mt_window_set_on_top(int on);
 extern fn void mt_window_zoom();
 extern fn int mt_window_is_zoomed();
 extern fn void mt_window_toggle_fullscreen();
