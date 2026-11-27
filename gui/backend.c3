@@ -1,5 +1,7 @@
-// Bindings for gui/backend.m (sokol, drawing) and gui/platform_macos.m
-// (fonts, window, clipboard). The structs mirror the C ones field for field.
+// Bindings for the C half of the GUI: gui/backend.m and gui/platform_macos.m
+// on macOS, gui/backend_linux.c and gui/platform_linux.c on Linux (sokol and
+// drawing; fonts, window, clipboard). The structs mirror the C ones field for
+// field.
 module milktea_gui @link(env::DARWIN, "Metal.framework", "QuartzCore.framework", "Cocoa.framework",
 	"CoreText.framework", "CoreGraphics.framework", "CoreFoundation.framework", "ImageIO.framework");
 

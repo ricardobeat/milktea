@@ -24,8 +24,20 @@
 			"c-sources": ["gui/backend.m", "gui/platform_macos.m"],
 			"c-include-dirs": ["vendor/sokol"]
 		},
-		"linux-x64": {},
-		"linux-aarch64": {},
+		"linux-x64": {
+			"sources": ["gui/**"],
+			"c-sources": ["gui/backend_linux.c", "gui/platform_linux.c"],
+			"c-include-dirs": ["vendor/sokol"],
+			"cflags": "-I/usr/include/freetype2",
+			"linked-libraries": ["X11", "Xi", "Xcursor", "Xext", "GL", "EGL", "freetype", "fontconfig", "dl", "pthread", "m"]
+		},
+		"linux-aarch64": {
+			"sources": ["gui/**"],
+			"c-sources": ["gui/backend_linux.c", "gui/platform_linux.c"],
+			"c-include-dirs": ["vendor/sokol"],
+			"cflags": "-I/usr/include/freetype2",
+			"linked-libraries": ["X11", "Xi", "Xcursor", "Xext", "GL", "EGL", "freetype", "fontconfig", "dl", "pthread", "m"]
+		},
 		"freebsd-x64": {}
 	}
 }
