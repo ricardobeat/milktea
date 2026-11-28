@@ -86,6 +86,11 @@ struct Painter {
 	int wide_x;
 	int wide_y;
 	bool wide_pending;
+	// Images this frame samples whose pixels the GPU does not have yet.
+	List{xray::Image*} uploads;
+	// Cells with no background of their own stay clear, not black: for a
+	// host that draws milktea over its own picture (embed.c3).
+	bool clear_bg;
 }
 
 Painter g_paint @private;
@@ -95,10 +100,12 @@ fn void Painter.begin(&self) {
 		self.verts.init(mem, 1 << 14);
 		self.cmds.init(mem, 64);
 		self.decors.init(mem, 16);
+		self.uploads.init(mem, 4);
 	}
 	self.verts.clear();
 	self.cmds.clear();
 	self.decors.clear();
+	self.uploads.clear();
 	self.wide_pending = false;
 }
 
@@ -107,6 +114,7 @@ fn void Painter.free(&self) {
 	self.verts.free();
 	self.cmds.free();
 	self.decors.free();
+	self.uploads.free();
 }
 
 fn int Painter.quads(&self) @inline => (int)(self.verts.len() / 4);
@@ -162,16 +170,13 @@ fn float Painter.glyph(&self, Face face, uint cp, float x, float y, Rgba c) {
 // drawn at the cell's height rather than the text's (see rule_split). Block
 // elements are not listed: block_glyph paints them as rects, exact at any
 // size.
-// upload_image gives the GPU the image's current pixels, once per version.
-fn void upload_image(xray::Image* img) @private {
+// want_image notes an image a decoration samples whose pixels the GPU does
+// not have yet (its gpu_version is behind). Whoever draws the frame uploads
+// them: gui/gpu.c3, or the host through embed.c3.
+fn void Painter.want_image(&self, xray::Image* img) {
 	if (img.gpu_version == img.version) return;
-	if (!xray::gpu_image_release) xray::gpu_image_release = &release_image;
-	mt_image_upload(img.id, img.rgba.ptr, (int)img.width, (int)img.height);
-	img.gpu_version = img.version;
-}
-
-fn void release_image(xray::Image* img) @private {
-	mt_image_free(img.id);
+	foreach (have : self.uploads) if (have == img) return;
+	self.uploads.push(img);
 }
 
 fn bool is_rule_glyph(uint cp) @private => cp >= 0x2500 && cp <= 0x257F;
@@ -221,7 +226,7 @@ fn void Painter.cell(&self, xray::Cell cell, sz col, sz row, bool ordered,
 	if (placeholder && cell.content_len == 1 && cell.content[0] == ' '
 		&& cell.style.bg.kind == xray::ColorKind.NONE) return;
 	Rgba bg = ordered && cell.style.bg.kind == xray::ColorKind.TRANSPARENT
-		? CLEAR : to_rgba(cell.style.bg, BLACK);
+		? CLEAR : to_rgba(cell.style.bg, self.clear_bg ? CLEAR : BLACK);
 	int bw = (int)(pixels && bg_w > 0 ? bg_w : self.cell_w);
 	if (cell.width == 2) {
 		// A wide cell covers its own column and the next one.
@@ -324,7 +329,7 @@ fn void Painter.decoration(&self, xray::Decoration d) {
 			float ox, oy, dw, dh;
 			d.image.placement(d.fit, w, h, &ox, &oy, &dw, &dh);
 			m.grad = { x + ox, y + oy, dw, dh };
-			upload_image(d.image);
+			self.want_image(d.image);
 		default:
 	}
 	// A CSS blur radius is a Gaussian with half its sigma.
@@ -369,12 +374,4 @@ fn void Painter.paint_view(&self, milktea::View v) {
 			self.cell(v.cells[row * v.cells_width + col], col, row, false);
 		}
 	}
-}
-
-// submit draws what the painter holds into the offscreen target.
-fn void Painter.submit(&self, int fb_w, int fb_h) {
-	atlas_upload();
-	float[4] clear = { 0, 0, 0, 1 };
-	mt_render(self.verts.array_view().ptr, self.quads(), self.cmds.array_view().ptr, (int)self.cmds.len(),
-		self.decors.array_view().ptr, fb_w, fb_h, &clear);
 }

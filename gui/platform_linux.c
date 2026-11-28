@@ -4,7 +4,7 @@
 // FreeType, found through fontconfig; the window's chrome, dragging,
 // stacking, minimise and zoom through X11 and the window manager's EWMH
 // hints; the clipboard through sokol_app. The counterpart of
-// platform_macos.m, bound from gui/backend.c3.
+// platform_macos.m, bound from gui/types.c3 (fonts) and gui/backend.c3.
 //
 // X11 without a compositor has no transparent windows, so rounded corners are
 // cut with the Shape extension: a one-bit mask, redone when the size changes.

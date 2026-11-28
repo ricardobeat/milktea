@@ -8,8 +8,11 @@ Five modules. Each has one job.
 - **tgp** — kitty-graphics images: glyphs, placeholders, placements
 - **milktea_gui** (`gui/`) — runs a model in a window: sokol on Metal, CoreText
   glyphs. All sokol use is in `gui/backend.m`; C3 sees only the flat API bound
-  in `gui/backend.c3`. Check it with `MILKTEA_GUI_SHOT=out.png` and
-  `scripts/gui-paint-test`.
+  in `gui/backend.c3` (window, GPU) and `gui/types.c3` (draw data, fonts).
+  Check it with `MILKTEA_GUI_SHOT=out.png` and `scripts/gui-paint-test`.
+  `gui/embed.c3` is the same painter for a program that draws milktea itself:
+  it returns the quads, decorations and glyph atlas instead of drawing them.
+  `lib/milktea_embed.c3l` builds just that, without `backend.m` or sokol.
 
 User-facing docs cover the API in depth — this file only adds what they don't:
 

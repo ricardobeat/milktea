@@ -1,6 +1,7 @@
 // The glyph atlas: one byte of coverage per pixel, filled the first time each
 // glyph is drawn. Glyphs come from the platform's rasteriser (CoreText on
 // macOS) at the window's device resolution, so they reach the screen 1:1.
+// gui/gpu.c3 uploads it to the window's GPU; embed.c3 hands it to a host.
 //
 // Rows are packed into shelves left to right. When the atlas fills it grows
 // downward; packed glyphs keep their pixel position, and texture coordinates
@@ -42,6 +43,9 @@ struct Atlas {
 	int shelf_y;
 	int shelf_h;
 	bool dirty;
+	// Goes up whenever the pixels change, for a host that uploads the atlas
+	// itself (embed.c3) and keeps its own idea of what it has.
+	uint version;
 	HashMap{ulong, Glyph} glyphs;
 	void*[2] faces;
 	char[] scratch;
@@ -63,6 +67,7 @@ fn void atlas_reset() @private {
 	if (!g_atlas.glyphs.is_initialized()) g_atlas.glyphs.init(mem);
 	g_atlas.glyphs.clear();
 	g_atlas.dirty = true;
+	g_atlas.version++;
 }
 
 // atlas_set_faces swaps the fonts in. Every glyph cached so far belongs to
@@ -149,16 +154,9 @@ fn Glyph atlas_glyph(Face face, uint cp) @private {
 			g.x = x;
 			g.y = y;
 			g_atlas.dirty = true;
+			g_atlas.version++;
 		}
 	}
 	g_atlas.glyphs.set(key, g);
 	return g;
-}
-
-// atlas_upload hands the atlas to the GPU if anything was added since the
-// last frame.
-fn void atlas_upload() @private {
-	if (!g_atlas.dirty) return;
-	mt_atlas_upload(g_atlas.pixels.ptr, g_atlas.w, g_atlas.h);
-	g_atlas.dirty = false;
 }

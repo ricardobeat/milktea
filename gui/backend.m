@@ -2,7 +2,7 @@
 //
 // The GPU half of milktea's GUI: sokol_app for the window and its events,
 // sokol_gfx on Metal for drawing. It is the only file that includes sokol,
-// and it keeps the API it offers C3 small and flat (gui/backend.c3 binds it),
+// and it keeps the API it offers C3 small and flat (gui/backend.c3 and gui/types.c3 bind it),
 // so no sokol struct has to be mirrored on the C3 side.
 //
 // A frame is drawn into an offscreen image at the window's device

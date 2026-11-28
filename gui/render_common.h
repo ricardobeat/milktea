@@ -1,7 +1,7 @@
 // render_common.h
 //
 // The drawing half of milktea's GUI that is the same on every platform: the
-// types gui/backend.c3 shares, sokol_gfx state, the three pipelines, the
+// types gui/types.c3 shares, sokol_gfx state, the three pipelines, the
 // glyph atlas, image textures and mt_render. A backend (backend.m on macOS,
 // backend_linux.c on Linux) includes sokol for its graphics API, defines
 // QUAD_VS, QUAD_FS, DECOR_FS, COMP_VS and COMP_FS in that API's shading
@@ -16,7 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-// ---- shared with gui/backend.c3 -------------------------------------------
+// ---- shared with gui/types.c3 ---------------------------------------------
 
 typedef struct {
 	float x, y; // device pixels
