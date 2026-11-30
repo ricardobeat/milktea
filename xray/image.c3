@@ -105,7 +105,7 @@ fn void Image.fit_into(&self, char[] out, sz w, sz h, ImageFit fit) {
 	}
 }
 
-fn void Image.sample(&self, float u, float v, char* o) @private {
+fn void Image.sample(&self, float u, float v, char* o) {
 	sz x0 = (sz)u;
 	sz y0 = (sz)v;
 	if (u < 0) x0 = -1;
