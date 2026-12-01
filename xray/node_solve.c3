@@ -314,6 +314,20 @@ fn Rect Node.stack_child_rect(&self, Rect area, Node* child) {
 	x += child.shift_x * self.layout_metrics.unit_w();
 	y += child.shift_y * self.layout_metrics.unit_h();
 
+	// A child with a shape of its own shrinks on one axis to keep it, and is
+	// centred on that axis.
+	if (child.aspect_w > 0 && child.aspect_h > 0 && w > 0 && h > 0) {
+		if (w * child.aspect_h > h * child.aspect_w) {
+			sz fw = h * child.aspect_w / child.aspect_h;
+			x += (w - fw) / 2;
+			w = fw;
+		} else {
+			sz fh = w * child.aspect_h / child.aspect_w;
+			y += (h - fh) / 2;
+			h = fh;
+		}
+	}
+
 	return { .x = area.x + x, .y = area.y + y, .w = w, .h = h };
 }
 

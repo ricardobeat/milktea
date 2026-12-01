@@ -249,6 +249,9 @@ struct Node {
 	// The pinned offset is in layout units (pixels in a window), not cells.
 	bool pinned_px;
 
+	// The shape a zstack child keeps, w:h, when nonzero (see aspect()).
+	sz aspect_w, aspect_h;
+
 	// Displacement applied *after* placement, whether that placement came
 	// from justify/align or from a pin (see offset()). Unlike padding it does
 	// not change the node's size, so shifting a node does not stretch its
@@ -642,6 +645,16 @@ fn Node* Node.at(&self, sz x, sz y, Unit unit = CELLS) {
 enum Unit : char {
 	CELLS,
 	PX,
+}
+
+// aspect keeps this node at the shape w:h when it is a child of a zstack: as
+// large as fits in the size its constraints settle on, centred in the rest.
+// Give it fill(1) to fit it to the whole stack, as CSS object-fit: contain
+// does; then what is stacked inside it lines up with, say, an image's edges.
+fn Node* Node.aspect(&self, sz w, sz h) {
+	self.aspect_w = w;
+	self.aspect_h = h;
+	return self;
 }
 
 // center places this node in the middle of its parent, sized to its content.
