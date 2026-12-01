@@ -37,9 +37,14 @@ struct Decoration {
 	Color color;
 	Color color2;
 
-	// IMAGE: the picture and how it fills the shape.
+	// IMAGE: the picture and how it fills the shape. zoom (0 = none) scales
+	// the image about where fit centred it, then pan_x and pan_y move it, in
+	// points: for showing part of a picture blown up, clipped to the shape.
 	Image* image;
 	ImageFit fit;
+	float zoom;
+	float pan_x;
+	float pan_y;
 
 	// Corner radius in points. 0 gives square corners.
 	float radius;
@@ -137,6 +142,16 @@ fn Decoration image_fill(Image* img, ImageFit fit = COVER) {
 	d.kind = DecorationKind.IMAGE;
 	d.image = img;
 	d.fit = fit;
+	return d;
+}
+
+// zoomed scales an IMAGE decoration's picture by zoom about its centre and
+// moves it by pan_x, pan_y points; what leaves the shape is clipped.
+fn Decoration Decoration.zoomed(self, float zoom, float pan_x, float pan_y) {
+	Decoration d = self;
+	d.zoom = zoom;
+	d.pan_x = pan_x;
+	d.pan_y = pan_y;
 	return d;
 }
 

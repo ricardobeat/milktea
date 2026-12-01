@@ -328,6 +328,14 @@ fn void Painter.decoration(&self, xray::Decoration d) {
 			// Where the image lands: the shader maps a pixel to (p - xy) / zw.
 			float ox, oy, dw, dh;
 			d.image.placement(d.fit, w, h, &ox, &oy, &dw, &dh);
+			if (d.zoom > 0) {
+				float zw = dw * d.zoom;
+				float zh = dh * d.zoom;
+				ox += (dw - zw) / 2 + d.pan_x * s;
+				oy += (dh - zh) / 2 + d.pan_y * s;
+				dw = zw;
+				dh = zh;
+			}
 			m.grad = { x + ox, y + oy, dw, dh };
 			self.want_image(d.image);
 		default:

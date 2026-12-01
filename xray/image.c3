@@ -162,6 +162,9 @@ ImageReleaseFn gpu_image_release;
 struct ImageView (Content) {
 	Image* img;
 	ImageFit fit;
+	float zoom; // see Decoration.zoomed; 0 for none
+	float pan_x;
+	float pan_y;
 }
 
 // image puts img in the tree. With no size of its own the node keeps the
@@ -171,6 +174,15 @@ struct ImageView (Content) {
 fn Node* image(Image* img, ImageFit fit = COVER) {
 	ImageView* v = mem::tnew(ImageView);
 	*v = { .img = img, .fit = fit };
+	return content_node_typed(v, "image").role(Role.IMAGE);
+}
+
+// image_zoomed is image() blown up: placed as fit says, then scaled by zoom
+// about its centre and moved by pan_x, pan_y points, clipped to the node. A
+// window draws it so; a terminal shows it unzoomed.
+fn Node* image_zoomed(Image* img, ImageFit fit, float zoom, float pan_x, float pan_y) {
+	ImageView* v = mem::tnew(ImageView);
+	*v = { .img = img, .fit = fit, .zoom = zoom, .pan_x = pan_x, .pan_y = pan_y };
 	return content_node_typed(v, "image").role(Role.IMAGE);
 }
 
@@ -187,7 +199,7 @@ fn sz ImageView.measure_width(&self, sz height) @dynamic {
 
 fn void ImageView.paint(&self, ScreenBuffer* dst, Rect r) @dynamic {
 	if (dst.recording()) {
-		Decoration d = image_fill(self.img, self.fit).round(dst.content_radius);
+		Decoration d = image_fill(self.img, self.fit).round(dst.content_radius).zoomed(self.zoom, self.pan_x, self.pan_y);
 		d.rect = dst.paint_extent;
 		d.pixel_rect = dst.paint_metrics.pixels;
 		dst.paint_ops.push({ .kind = PaintKind.DECORATION, .decoration = d });
