@@ -189,6 +189,14 @@ void mt_present(float radius) {
 	// transaction as the window's new size, so the two change together
 	// instead of the content trailing the frame. It costs a wait for the GPU
 	// to schedule the frame, which is why it is only on while resizing.
+	// Round the layers as well as the pixels, so the window server knows the
+	// window's shape: the screenshot tool's highlight follows it.
+	if (radius > 0) {
+		CGFloat r = radius / (CGFloat)sapp_dpi_scale();
+		for (CALayer *l in @[ _sapp.mtl.layer, win.contentView.layer ?: _sapp.mtl.layer ]) {
+			if (l.cornerRadius != r) { l.cornerRadius = r; l.masksToBounds = YES; }
+		}
+	}
 	bool sync = win.inLiveResize;
 	_sapp.mtl.layer.presentsWithTransaction = sync;
 	sg_begin_pass(&(sg_pass){
@@ -726,6 +734,9 @@ static void app_init(void) {
 	// was just made a regular app.
 	[NSApp activateIgnoringOtherApps:YES];
 	[_sapp.macos.window makeKeyAndOrderFront:nil];
+	// The system may refuse the activation, which leaves the window behind
+	// the app that launched it: put it above other apps' windows anyway.
+	[_sapp.macos.window orderFrontRegardless];
 	fake_start();
 }
 
