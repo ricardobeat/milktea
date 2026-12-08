@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Milktea is a native UI engine for terminals, Metal GPU windows, and WebAssembly with built-in transitions, layout trees, and mouse input in ~110 KB.">
-  <meta name="theme-color" content="#0d120f">
-  <title>milktea (Proposal B: Live Engine Console)</title>
+  <meta name="theme-color" content="#090d0b">
+  <title>milktea (Proposal B: Engine Atlas)</title>
   <link rel="preload" href="./fonts/molot.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="./fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
@@ -13,14 +13,14 @@
   <script type="module" src="./proposals.js"></script>
 </head>
 <body>
-<a class="skip-link" href="#console">Skip to live console</a>
+<a class="skip-link" href="#atlas">Skip to interactive studio</a>
 
-<header class="console-nav">
-  <div class="console-nav-inner wrap">
+<header class="atlas-nav">
+  <div class="atlas-nav-inner wrap">
     <a class="wordmark" href="./proposal-b.html" aria-label="milktea home">milktea<span class="brand-cell" aria-hidden="true"></span></a>
     <nav aria-label="Main navigation">
-      <a href="#compare">Why milktea</a>
-      <a href="#recipes">Code</a>
+      <a href="#pipeline">Architecture</a>
+      <a href="#reference">Comparison</a>
       <a href="#everywhere">Targets</a>
       <a href="./editor.html">Editor</a>
       <a href="https://github.com/ricardobeat/milktea">GitHub</a>
@@ -28,309 +28,332 @@
   </div>
 </header>
 
-<section id="console" class="console-shell" data-console aria-label="Interactive WebAssembly engine console">
-  <aside class="console-dock">
+<section id="atlas" class="atlas-shell" data-atlas aria-label="Interactive milktea feature studio">
+  <aside class="atlas-rail">
     <h1>MILKTEA</h1>
-    <p class="dock-pitch">Native terminal, GPU, and WebAssembly UI with built-in transitions, layout trees, and hit-tested mouse input in ~110 KB.</p>
-    <a class="cta-primary" href="./editor.html"><span>Open live editor</span><span aria-hidden="true">↗</span></a>
+    <p class="rail-pitch">Native terminal, Metal GPU, and WebAssembly UI with built-in transitions, layout trees, and mouse input in ~110 KB.</p>
+    <a class="btn-chroma" href="./editor.html"><span>Open live editor</span><span aria-hidden="true">↗</span></a>
 
-    <div class="demo-rail" role="tablist" aria-orientation="vertical" aria-label="Compiled WebAssembly demos">
+    <div class="feature-list" role="tablist" aria-orientation="vertical" aria-label="Engine features">
       <button type="button" role="tab" aria-selected="true" tabindex="0"
         data-demo-src="./build/nanobots.wasm"
-        data-demo-file="nanobots.c3"
+        data-demo-title="60fps cell buffer"
         data-demo-size="163 KB WASM"
-        data-demo-hint="Hold Space to speed up, press Tab to switch formations."
+        data-demo-explain="When a UI needs raw pixel throughput, view() can bypass strings and return a persistent xray::ScreenBuffer directly. The diff engine compares the new grid against the previous frame and emits only changed cells."
+        data-demo-facts="Zero string allocation · Cell-level diffing · 60fps"
+        data-demo-hint="Hold Space to speed up, press Tab to switch particle formations."
         data-demo-repo="https://github.com/ricardobeat/milktea/tree/HEAD/examples/nanobots"
-        data-demo-code="./code/nanobots.html"
+        data-demo-tpl="tpl-nanobots"
         data-demo-cols="140" data-demo-rows="32" data-demo-cell-w="9.6" data-demo-cell-h="19.2"
         data-demo-label="Animated particles assembling into text">
-        <span>Particles</span><span class="rail-kb">163 KB</span>
+        <span>60fps cell buffer</span><span class="rail-kb">163 KB</span>
       </button>
 
       <button type="button" role="tab" aria-selected="false" tabindex="-1"
         data-demo-src="./build/modal.wasm"
-        data-demo-file="modal.c3"
+        data-demo-title="Transitions and shadows"
         data-demo-size="110 KB WASM"
+        data-demo-explain="A Tween stores only where it started and where it is going. Aiming it in update() tells the runtime to drive 60fps frames until it arrives, while root() layers the centered dialog and blurred half-block shadow over the backdrop."
+        data-demo-facts="EASE_OUT_CUBIC tween · Blurred half-block shadow · Zero manual timers"
         data-demo-hint="Click the stage and press Space to slide and fade the modal."
         data-demo-repo="https://github.com/ricardobeat/milktea/tree/HEAD/examples/modal"
-        data-demo-inline="tpl-modal-code"
+        data-demo-tpl="tpl-modal"
         data-demo-cols="80" data-demo-rows="24" data-demo-cell-w="7.2" data-demo-cell-h="14.4" data-demo-font-size="12"
         data-demo-label="Animated modal with tween transition and blurred shadow">
-        <span>Animated Modal</span><span class="rail-kb">110 KB</span>
+        <span>Transitions &amp; shadows</span><span class="rail-kb">110 KB</span>
       </button>
 
       <button type="button" role="tab" aria-selected="false" tabindex="-1"
         data-demo-src="./build/spotlight.wasm"
-        data-demo-file="spotlight.c3"
+        data-demo-title="Springs and pointer tracking"
         data-demo-size="112 KB WASM"
-        data-demo-hint="Move pointer across the field and hold mouse button to bloom."
+        data-demo-explain="Unlike fixed-duration tweens, a Spring carries momentum across moving targets such as a mouse cursor or scroll position. Changing its target mid-flight blends into one continuous curve and sleeps at zero CPU once settled."
+        data-demo-facts="Analytical spring solver · Preserves velocity · Sleeps at rest"
+        data-demo-hint="Move your pointer across the field and hold the mouse button to bloom."
         data-demo-repo="https://github.com/ricardobeat/milktea/tree/HEAD/examples/spotlight"
-        data-demo-code="./code/spotlight.html"
+        data-demo-tpl="tpl-spotlight"
         data-demo-cols="100" data-demo-rows="30" data-demo-cell-w="9.6" data-demo-cell-h="19.2"
         data-demo-label="Interactive spring spotlight following cursor">
-        <span>Spotlight Springs</span><span class="rail-kb">112 KB</span>
+        <span>Springs &amp; cursor</span><span class="rail-kb">112 KB</span>
       </button>
 
       <button type="button" role="tab" aria-selected="false" tabindex="-1"
         data-demo-src="./build/mouse.wasm"
-        data-demo-file="mouse.c3"
+        data-demo-title="Full mouse events"
         data-demo-size="132 KB WASM"
+        data-demo-explain="Press, release, drag, hover motion, and scroll events arrive through the same Msg switch as keyboard input. Inside layout trees, clicks are hit-tested directly against solved node rectangles."
+        data-demo-facts="Press, release, drag, motion, scroll · Unified terminal, GPU, and WASM"
         data-demo-hint="Click, drag, and hover anywhere inside the stage. Press C to clear."
         data-demo-repo="https://github.com/ricardobeat/milktea/tree/HEAD/examples/mouse"
-        data-demo-inline="tpl-mouse-code"
+        data-demo-tpl="tpl-mouse"
         data-demo-cols="80" data-demo-rows="24" data-demo-cell-w="7.2" data-demo-cell-h="14.4" data-demo-font-size="12"
         data-demo-label="Mouse event tracker: click, drag, and hover">
-        <span>Mouse Tracker</span><span class="rail-kb">132 KB</span>
+        <span>Full mouse input</span><span class="rail-kb">132 KB</span>
       </button>
 
       <button type="button" role="tab" aria-selected="false" tabindex="-1"
         data-demo-src="./build/component-viewer.wasm"
-        data-demo-file="component-viewer.c3"
+        data-demo-title="Boba widget library"
         data-demo-size="191 KB WASM"
+        data-demo-explain="Milktea ships with boba, a built-in component suite written against the same layout tree and focus primitives. Tables, lists, text inputs, textareas, menubars, toasts, and filepickers share one styling system."
+        data-demo-facts="16 built-in widgets · Shared focus and keymaps · Zero external deps"
         data-demo-hint="Use arrow keys to browse built-in boba UI widgets."
         data-demo-repo="https://github.com/ricardobeat/milktea/tree/HEAD/boba"
+        data-demo-tpl="tpl-boba"
         data-demo-cols="100" data-demo-rows="30" data-demo-cell-w="7.2" data-demo-cell-h="14.4" data-demo-font-size="12"
         data-demo-label="Boba built-in component suite viewer">
-        <span>Boba Components</span><span class="rail-kb">191 KB</span>
+        <span>Boba widget kit</span><span class="rail-kb">191 KB</span>
       </button>
 
       <button type="button" role="tab" aria-selected="false" tabindex="-1"
         data-demo-src="./build/doom-fire-overlay.wasm"
-        data-demo-file="doom-fire-overlay.c3"
+        data-demo-title="Half-block compositing"
         data-demo-size="111 KB WASM"
+        data-demo-explain="Using the upper half-block glyph ▀ lets each terminal cell display two independent RGB pixels: foreground on top and background on bottom. Combining that with transparent cell backgrounds enables clean multi-layer masks."
+        data-demo-facts="2x vertical pixel resolution · Style.transparent_bg() · Direct grid()"
         data-demo-hint="Direct 60fps half-block cell grid blended behind a TEA watermark."
         data-demo-repo="https://github.com/ricardobeat/milktea/blob/HEAD/examples/doom-fire/doom-fire-overlay.c3"
-        data-demo-code="./code/doom-fire-tea.html"
+        data-demo-tpl="tpl-fire"
         data-demo-cols="120" data-demo-rows="36" data-demo-cell-w="9.6" data-demo-cell-h="19.2"
         data-demo-label="Doom fire half-block cell grid">
-        <span>Doom Fire</span><span class="rail-kb">111 KB</span>
-      </button>
-
-      <button type="button" role="tab" aria-selected="false" tabindex="-1"
-        data-demo-src="./build/color-swatches.wasm"
-        data-demo-file="color-swatches.c3"
-        data-demo-size="122 KB WASM"
-        data-demo-hint="Perceptually uniform LUV and HCL color blending in glaze."
-        data-demo-repo="https://github.com/ricardobeat/milktea/tree/HEAD/examples/color-swatches"
-        data-demo-code="./code/color-swatches.html"
-        data-demo-cols="100" data-demo-rows="30" data-demo-cell-w="9.6" data-demo-cell-h="19.2"
-        data-demo-label="Perceptual LUV color gradients">
-        <span>LUV Gradients</span><span class="rail-kb">122 KB</span>
+        <span>Half-block compositing</span><span class="rail-kb">111 KB</span>
       </button>
 
       <button type="button" role="tab" aria-selected="false" tabindex="-1"
         data-demo-src="./build/avian-assault.wasm"
-        data-demo-file="avian-assault.c3"
+        data-demo-title="Avian Assault (show-off demo)"
         data-demo-size="156 KB WASM"
-        data-demo-hint="Press Enter to start, drag or use arrows to aim, Space to launch."
+        data-demo-explain="A complete playable game built on the same engine: a full-screen cell canvas for gameplay, drag-to-aim mouse input, and layout-tree menus, all compiled to a single 156 KB WebAssembly binary."
+        data-demo-facts="156 KB total binary · Zero GC pauses · Full mouse drag aiming"
+        data-demo-hint="Click stage, press Enter to start, drag or use arrows to aim, Space to launch."
         data-demo-repo="https://github.com/ricardobeat/milktea/tree/HEAD/examples/avian-assault"
-        data-demo-code="./code/avian-assault.html"
+        data-demo-tpl="tpl-avian"
         data-demo-cols="160" data-demo-rows="48" data-demo-cell-w="9.6" data-demo-cell-h="19.2" data-demo-fit="contain"
         data-demo-label="Avian Assault game: press Enter to start">
-        <span>Avian Assault</span><span class="rail-kb">156 KB</span>
+        <span>Playable game demo</span><span class="rail-kb">156 KB</span>
       </button>
     </div>
   </aside>
 
-  <div class="console-stage">
-    <div class="stage-bar">
-      <div class="stage-meta">
-        <span id="console-file">nanobots.c3</span>
-        <span id="console-size" class="stage-size">163 KB WASM</span>
-      </div>
-      <div class="stage-controls">
-        <div class="mode-switch" role="tablist" aria-label="Stage view">
-          <button type="button" role="tab" aria-selected="true" data-console-mode="preview" tabindex="0">Preview</button>
-          <button type="button" role="tab" aria-selected="false" data-console-mode="code" tabindex="-1">Code</button>
+  <div class="atlas-main">
+    <div class="canvas-card">
+      <div class="canvas-bar">
+        <div class="canvas-title-group">
+          <strong id="atlas-title">60fps cell buffer</strong>
+          <span id="atlas-size" class="canvas-size">163 KB WASM</span>
         </div>
-        <button id="console-restart" class="icon-btn" type="button" aria-label="Restart active demo" title="Restart"><span aria-hidden="true">↻</span></button>
+        <button id="atlas-restart" class="icon-btn" type="button" aria-label="Restart active demo" title="Restart"><span aria-hidden="true">↻</span></button>
+      </div>
+      <div class="canvas-viewport">
+        <milktea-view id="atlas-view" font="'Geist Mono', ui-monospace, monospace" cell-width="9.6" cell-height="19.2" src="./build/nanobots.wasm" cols="140" rows="32" label="Animated particles assembling into text"></milktea-view>
+      </div>
+      <div class="canvas-hint-bar">
+        <span id="atlas-hint">Hold Space to speed up, press Tab to switch particle formations.</span>
+        <a id="atlas-repo" href="https://github.com/ricardobeat/milktea/tree/HEAD/examples/nanobots">Full example on GitHub ↗</a>
       </div>
     </div>
 
-    <div class="stage-viewport">
-      <div id="console-preview">
-        <milktea-view id="console-view" font="'Geist Mono', ui-monospace, monospace" cell-width="9.6" cell-height="19.2" src="./build/nanobots.wasm" cols="140" rows="32" label="Animated particles assembling into text"></milktea-view>
+    <div class="inspector-deck" aria-live="polite">
+      <div class="inspector-notes">
+        <p id="atlas-explain">When a UI needs raw pixel throughput, view() can bypass strings and return a persistent xray::ScreenBuffer directly. The diff engine compares the new grid against the previous frame and emits only changed cells.</p>
+        <div id="atlas-facts" class="inspector-facts">Zero string allocation · Cell-level diffing · 60fps</div>
       </div>
-      <div id="console-code" hidden></div>
-    </div>
-
-    <div class="stage-foot">
-      <span id="console-hint">Hold Space to speed up, press Tab to switch formations.</span>
-      <a id="console-source" href="https://github.com/ricardobeat/milktea/tree/HEAD/examples/nanobots">View source on GitHub ↗</a>
+      <div id="atlas-snippet" class="inspector-code">
+<pre><code><span class="tok-cm">// Draw straight into a persistent cell buffer</span>
+self.canvas.<span class="tok-fn">clear</span>();
+self.canvas.<span class="tok-fn">set_cell</span>(col, row, particle_cell);
+<span class="tok-kw">return</span> milktea::<span class="tok-fn">canvas</span>(self.canvas);</code></pre>
+      </div>
     </div>
   </div>
 </section>
 
-<template id="tpl-modal-code">
-<pre><code><span class="tok-cm">// examples/modal/modal.c3 — Tween + blurred half-block shadow + layout tree</span>
-<span class="tok-kw">if</span> (k.rune == <span class="tok-str">' '</span>) self.anim.<span class="tok-fn">update</span>(self.anim.target == <span class="tok-num">0</span> ? <span class="tok-num">1</span> : <span class="tok-num">0</span>);
-
-xray::<span class="tok-ty">Node</span>* dialog = <span class="tok-kw">null</span>;
-<span class="tok-kw">if</span> (self.anim.<span class="tok-fn">showing</span>()) {
-  dialog = milktea::<span class="tok-fn">text</span>(<span class="tok-str">"Animated Modal\n\nfade + slide, driven by a Tween"</span>, panel)
-    .<span class="tok-fn">center</span>()
-    .<span class="tok-fn">shadow</span>(milktea::<span class="tok-fn">shadow</span>(<span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">160</span>, blur: <span class="tok-num">2</span>, half_blocks: <span class="tok-kw">true</span>)
-      .<span class="tok-fn">with_color</span>(glaze::<span class="tok-fn">color_hex</span>(<span class="tok-str">"#05050c"</span>)))
-    .<span class="tok-fn">transition</span>(milktea::<span class="tok-fn">slide_down</span>(<span class="tok-num">5</span>).<span class="tok-fn">fade</span>(), self.anim);
-}
-
-<span class="tok-kw">return</span> milktea::<span class="tok-fn">root</span>()
-  .<span class="tok-fn">add</span>(milktea::<span class="tok-fn">vstack</span>()
-    .<span class="tok-fn">add</span>(milktea::<span class="tok-fn">text</span>(<span class="tok-str">""</span>, backdrop).<span class="tok-fn">fill</span>(<span class="tok-num">1</span>))
-    .<span class="tok-fn">add</span>(milktea::<span class="tok-fn">text</span>(<span class="tok-str">"space toggles · esc dismisses · q quits"</span>, hint).<span class="tok-fn">height</span>(xray::<span class="tok-fn">cells</span>(<span class="tok-num">1</span>))))
-  .<span class="tok-fn">add</span>(dialog);</code></pre>
+<!-- Focused educational snippets (6 to 9 lines each, never 300-line dumps) -->
+<template id="tpl-nanobots">
+<pre><code><span class="tok-cm">// Draw straight into a persistent cell buffer</span>
+self.canvas.<span class="tok-fn">clear</span>();
+self.canvas.<span class="tok-fn">set_cell</span>(col, row, particle_cell);
+<span class="tok-kw">return</span> milktea::<span class="tok-fn">canvas</span>(self.canvas);</code></pre>
 </template>
 
-<template id="tpl-mouse-code">
-<pre><code><span class="tok-cm">// examples/mouse/mouse.c3 — Press, release, drag, and motion events</span>
-<span class="tok-kw">if</span> (msg.kind == MOUSE) {
-  self.mouse_row   = msg.mouse.row;
-  self.mouse_col   = msg.mouse.col;
-  self.last_button = msg.mouse.button;
-  self.last_action = msg.mouse.action;
-  <span class="tok-kw">if</span> (msg.mouse.action == MOUSE_PRESS &amp;&amp; msg.mouse.button == MOUSE_LEFT) {
-    self.dragging = <span class="tok-kw">true</span>;
-  }
+<template id="tpl-modal">
+<pre><code><span class="tok-cm">// update(): aim the tween; runtime handles frames</span>
+self.anim.<span class="tok-fn">update</span>(self.anim.target == <span class="tok-num">0</span> ? <span class="tok-num">1</span> : <span class="tok-num">0</span>);
+
+<span class="tok-cm">// view(): overlay + blurred shadow + transition</span>
+dialog = milktea::<span class="tok-fn">text</span>(body, panel).<span class="tok-fn">center</span>()
+  .<span class="tok-fn">shadow</span>(milktea::<span class="tok-fn">shadow</span>(<span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">160</span>, blur: <span class="tok-num">2</span>, half_blocks: <span class="tok-kw">true</span>))
+  .<span class="tok-fn">transition</span>(milktea::<span class="tok-fn">slide_down</span>(<span class="tok-num">5</span>).<span class="tok-fn">fade</span>(), self.anim);</code></pre>
+</template>
+
+<template id="tpl-spotlight">
+<pre><code><span class="tok-cm">// init(): configure spring feel once</span>
+self.light_x = milktea::<span class="tok-fn">spring</span>(<span class="tok-num">0</span>, milktea::<span class="tok-fn">spring_feel</span>(<span class="tok-num">500</span>));
+
+<span class="tok-cm">// update(): retarget on pointer motion, no tick timer</span>
+<span class="tok-kw">if</span> (msg.kind == MOUSE) self.light_x.<span class="tok-fn">update</span>(msg.mouse.col);</code></pre>
+</template>
+
+<template id="tpl-mouse">
+<pre><code><span class="tok-kw">if</span> (msg.kind == MOUSE) {
+  self.col = msg.mouse.col;
+  self.row = msg.mouse.row;
+  <span class="tok-kw">if</span> (msg.mouse.action == MOUSE_PRESS)   self.dragging = <span class="tok-kw">true</span>;
   <span class="tok-kw">if</span> (msg.mouse.action == MOUSE_RELEASE) self.dragging = <span class="tok-kw">false</span>;
-  <span class="tok-kw">return</span> <span class="tok-kw">null</span>;
 }</code></pre>
 </template>
 
+<template id="tpl-boba">
+<pre><code><span class="tok-cm">// Compose built-in boba widgets inside any layout tree</span>
+<span class="tok-kw">return</span> milktea::<span class="tok-fn">root</span>()
+  .<span class="tok-fn">add</span>(milktea::<span class="tok-fn">hstack</span>()
+    .<span class="tok-fn">add</span>(self.sidebar.<span class="tok-fn">view</span>().<span class="tok-fn">width</span>(xray::<span class="tok-fn">cells</span>(<span class="tok-num">24</span>)))
+    .<span class="tok-fn">add</span>(self.table.<span class="tok-fn">view</span>().<span class="tok-fn">fill</span>(<span class="tok-num">1</span>)));</code></pre>
+</template>
+
+<template id="tpl-fire">
+<pre><code><span class="tok-cm">// Two vertical RGB pixels per ▀ cell, zero ANSI strings</span>
+xray::<span class="tok-ty">Cell</span> c = fire_cells[top_idx];
+c.style = c.style.<span class="tok-fn">set_bg</span>(xray::<span class="tok-fn">color_rgb</span>(bot.r, bot.g, bot.b));
+self.view_cells[vy * view_w + vx] = c;
+<span class="tok-kw">return</span> milktea::<span class="tok-fn">grid</span>(self.view_cells, view_w, view_h);</code></pre>
+</template>
+
+<template id="tpl-avian">
+<pre><code><span class="tok-cm">// Mix a 60fps cell canvas with layout-tree overlays</span>
+<span class="tok-kw">return</span> milktea::<span class="tok-fn">root</span>()
+  .<span class="tok-fn">add</span>(milktea::<span class="tok-fn">canvas</span>(self.world))
+  .<span class="tok-fn">add</span>(self.paused ? self.<span class="tok-fn">pause_menu</span>().<span class="tok-fn">center</span>() : <span class="tok-kw">null</span>);</code></pre>
+</template>
+
 <main>
-  <section id="compare" class="section-dark" aria-labelledby="compare-title">
+  <!-- BAND 1: WARM PAPER RELIEF (DIATAXIS EXPLANATION OF FRAME PIPELINE) -->
+  <section id="pipeline" class="band-paper" aria-labelledby="pipe-heading">
     <div class="wrap">
-      <div class="section-head">
-        <div>
-          <h2 id="compare-title">What milktea builds into the engine</h2>
-          <p>The Elm architecture you know, upgraded with a real layout solver, motion system, and cell compositor.</p>
-        </div>
+      <div class="band-head">
+        <h2 id="pipe-heading">How a milktea frame happens</h2>
+        <p>Every platform target shares one four-stage loop. Select a stage to see how input, motion, layout, and cell diffing fit together.</p>
       </div>
 
-      <table class="compare-table">
+      <div data-pipeline>
+        <div class="pipeline-steps" role="tablist" aria-label="Frame pipeline stages">
+          <button type="button" class="pipe-step" role="tab" aria-selected="true" tabindex="0"
+            data-stage-title="Input capture and node hit-testing"
+            data-stage-body="Terminal escape sequences, native Metal window events, and browser pointer events normalize into one Msg union. Because the layout tree retains every solved node rectangle from the previous frame, clicks and focus resolve against real regions rather than raw screen coordinates."
+            data-stage-note="KEY · MOUSE · WINDOW_SIZE · TICK · USER">
+            <strong>Input &amp; hit-test</strong>
+            <span>Unified event stream</span>
+          </button>
+
+          <button type="button" class="pipe-step" role="tab" aria-selected="false" tabindex="-1"
+            data-stage-title="Model.update() and automatic clocks"
+            data-stage-body="Your model mutates plain C3 fields and optionally returns a Cmd. Aiming a Tween or Spring registers its settle deadline with the runtime, so animations run at 60fps while moving and cost zero CPU at rest. Wall-clock timers use every() to stay locked to absolute second boundaries."
+            data-stage-note="tick(16) for frames · every(1000) for clocks">
+            <strong>Update &amp; motion</strong>
+            <span>Zero idle frame loops</span>
+          </button>
+
+          <button type="button" class="pipe-step" role="tab" aria-selected="false" tabindex="-1"
+            data-stage-title="Single-pass layout tree solve"
+            data-stage-body="view() returns a tree of vstack, hstack, zstack, text, image, or canvas nodes. The solver measures natural sizes, distributes weighted fill() space, applies active transition offsets, and orders overlays along z without ever concatenating padded strings."
+            data-stage-note="cells() · fill() · percent() · fit() · center()">
+            <strong>Layout solve</strong>
+            <span>Trees, z-order, shadows</span>
+          </button>
+
+          <button type="button" class="pipe-step" role="tab" aria-selected="false" tabindex="-1"
+            data-stage-title="Cell diffing and multi-target paint"
+            data-stage-body="Nodes paint into an xray::ScreenBuffer with transparent background inheritance and half-block shadows. On terminals, xray diffs against the prior buffer to emit minimal ANSI; on desktop or web, the same grid feeds sokol Metal quads or the WASM canvas."
+            data-stage-note="Terminal ANSI · Metal/Linux GPU · WebAssembly">
+            <strong>Cell diff &amp; paint</strong>
+            <span>Minimal output per frame</span>
+          </button>
+        </div>
+
+        <div class="pipe-detail" aria-live="polite">
+          <div>
+            <h3 id="pipe-title">Input capture and node hit-testing</h3>
+            <p id="pipe-body">Terminal escape sequences, native Metal window events, and browser pointer events normalize into one Msg union. Because the layout tree retains every solved node rectangle from the previous frame, clicks and focus resolve against real regions rather than raw screen coordinates.</p>
+          </div>
+          <div id="pipe-note" class="pipe-note">KEY · MOUSE · WINDOW_SIZE · TICK · USER</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BAND 2: DIATAXIS REFERENCE (ENGINE COMPARISON) -->
+  <section id="reference" class="band-dark" aria-labelledby="ref-title">
+    <div class="wrap">
+      <div class="band-head">
+        <h2 id="ref-title">Built into the engine</h2>
+        <p>Direct architectural comparison between string-joined TUI libraries and milktea.</p>
+      </div>
+
+      <table class="ref-table">
         <thead>
           <tr>
-            <th>Capability</th>
+            <th>Area</th>
             <th>String-based TUI frameworks</th>
             <th>Milktea</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>Transitions and springs</td>
-            <td>Wire up external physics crates and manual frame tick timers.</td>
-            <td>Built-in <span class="hl">Tween</span>, <span class="hl">Spring</span>, and <span class="hl">.transition(slide_down(5).fade(), anim)</span> with automatic frame pacing and zero idle CPU.</td>
+            <td>Motion</td>
+            <td>External physics crates plus manual frame tick loops.</td>
+            <td>Built-in <span class="hl">Tween</span>, <span class="hl">Spring</span>, and <span class="hl">.transition()</span> with automatic settle detection.</td>
           </tr>
           <tr>
             <td>Layout and overlays</td>
-            <td>Concatenate padded ANSI strings; modals require custom hacks.</td>
-            <td>Declarative <span class="hl">vstack / hstack / zstack</span> tree with <span class="hl">.at()</span>, <span class="hl">.alpha()</span>, and blurred half-block drop shadows.</td>
+            <td>Concatenated ANSI strings; modals require custom workarounds.</td>
+            <td>Declarative <span class="hl">vstack / hstack / zstack</span> with <span class="hl">.at()</span>, <span class="hl">.alpha()</span>, and blurred half-block shadows.</td>
           </tr>
           <tr>
             <td>Mouse and focus</td>
-            <td>Raw terminal (x, y) coordinates with manual bounding-box math.</td>
-            <td>Clicks, drags, hover, scroll, and focus management <span class="hl">hit-tested directly against layout nodes</span>.</td>
+            <td>Raw terminal (x, y) coordinates with manual hit-box tracking.</td>
+            <td>Press, drag, hover, scroll, and focus <span class="hl">hit-tested against layout nodes</span>.</td>
           </tr>
           <tr>
             <td>Graphics and images</td>
-            <td>Repaint full ANSI strings per frame.</td>
-            <td>Diffed 60fps <span class="hl">xray::ScreenBuffer</span>, transparent cell compositing, LUV gradients, and <span class="hl">Kitty graphics images (tgp)</span>.</td>
+            <td>Full string repaints with no native image primitive.</td>
+            <td>Diffed 60fps <span class="hl">xray::ScreenBuffer</span>, <span class="hl">transparent_bg()</span>, LUV gradients, and <span class="hl">Kitty graphics (tgp)</span>.</td>
           </tr>
           <tr>
-            <td>Components and system</td>
-            <td>Mix third-party widget packages with inconsistent styling.</td>
-            <td>Ships with <span class="hl">boba</span> (table, list, textinput, textarea, menubar, toast, filepicker, viewport) plus clipboard and custom cursors.</td>
+            <td>Widgets and system</td>
+            <td>Separate third-party widget repos and styling conventions.</td>
+            <td>Ships with <span class="hl">boba</span> (16 widgets), clipboard support, and drawn terminal cursors.</td>
           </tr>
           <tr>
-            <td>Binary size and targets</td>
-            <td>Multi-megabyte GC runtimes limited to a terminal emulator.</td>
-            <td><span class="hl">107 to 191 KB zero-GC binaries</span> running in terminals, native Metal/Linux GPU windows, embeddable engines, or WebAssembly.</td>
+            <td>Size and targets</td>
+            <td>Multi-megabyte GC runtimes limited to terminal emulators.</td>
+            <td><span class="hl">107 to 191 KB zero-GC binaries</span> targeting terminals, Metal/Linux GPU windows, embeddable renderers, and WebAssembly.</td>
           </tr>
         </tbody>
       </table>
     </div>
   </section>
 
-  <section id="recipes" class="section-dark" aria-labelledby="recipes-title">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <h2 id="recipes-title">Three ways to write a view</h2>
-          <p>Start with declarative nodes and transitions, add springs, or drop straight to a 60fps cell array.</p>
-        </div>
-      </div>
-
-      <div class="recipe-grid">
-        <article class="recipe-pane">
-          <div class="recipe-head">
-            <h3>Modal transition</h3>
-            <span>modal.c3</span>
-          </div>
-<pre><code><span class="tok-kw">if</span> (self.anim.<span class="tok-fn">showing</span>()) {
-  dialog = milktea::<span class="tok-fn">text</span>(body, panel)
-    .<span class="tok-fn">center</span>()
-    .<span class="tok-fn">shadow</span>(milktea::<span class="tok-fn">shadow</span>(<span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">160</span>,
-      blur: <span class="tok-num">2</span>, half_blocks: <span class="tok-kw">true</span>))
-    .<span class="tok-fn">transition</span>(
-      milktea::<span class="tok-fn">slide_down</span>(<span class="tok-num">5</span>).<span class="tok-fn">fade</span>(),
-      self.anim);
-}</code></pre>
-          <div class="recipe-note">Conditional overlay on root() with zero manual timers.</div>
-        </article>
-
-        <article class="recipe-pane">
-          <div class="recipe-head">
-            <h3>Mouse springs</h3>
-            <span>spotlight.c3</span>
-          </div>
-<pre><code><span class="tok-kw">fn</span> milktea::<span class="tok-ty">Cmd</span> <span class="tok-ty">Model</span>.<span class="tok-fn">update</span>(&amp;self, milktea::<span class="tok-ty">Msg</span> msg) <span class="tok-fn">@dynamic</span> {
-  <span class="tok-kw">if</span> (msg.kind == MOUSE) {
-    self.light_x.<span class="tok-fn">update</span>(msg.mouse.col);
-    self.light_y.<span class="tok-fn">update</span>(msg.mouse.row);
-  }
-  <span class="tok-kw">return</span> <span class="tok-kw">null</span>;
-}</code></pre>
-          <div class="recipe-note">Springs carry momentum across moving targets and rest at zero CPU.</div>
-        </article>
-
-        <article class="recipe-pane">
-          <div class="recipe-head">
-            <h3>Direct cell grid</h3>
-            <span>doom-fire-overlay.c3</span>
-          </div>
-<pre><code><span class="tok-kw">for</span> (<span class="tok-ty">sz</span> vy = <span class="tok-num">0</span>; vy &lt; view_h; vy++) {
-  <span class="tok-kw">for</span> (<span class="tok-ty">sz</span> vx = <span class="tok-num">0</span>; vx &lt; view_w; vx++) {
-    xray::<span class="tok-ty">Cell</span> c = fire_cells[top];
-    c.style = c.style.<span class="tok-fn">set_bg</span>(bot_rgb);
-    self.view_cells[vy * view_w + vx] = c;
-  }
-}
-<span class="tok-kw">return</span> milktea::<span class="tok-fn">grid</span>(self.view_cells, view_w, view_h);</code></pre>
-          <div class="recipe-note">Zero string building or ANSI parsing; xray diffs cells directly.</div>
-        </article>
-      </div>
-    </div>
-  </section>
-
+  <!-- BAND 3: LIVING POSTER TAKEOVER DISSOLVING INTO ALABASTER -->
   <section id="everywhere" class="poster" aria-labelledby="everywhere-title">
     <div class="wrap poster-takeover">
       <h2 id="everywhere-title">One model, every surface.</h2>
       <div class="targets-grid">
-        <div class="target-item">
+        <div class="target-col">
           <h3>Native terminal</h3>
-          <p>Diffed ANSI output, truecolor, full mouse tracking, clipboard, and Kitty graphics images via tgp.</p>
+          <p>Cell-diffed ANSI output, 24-bit color, mouse tracking, clipboard access, and Kitty graphics images via tgp.</p>
         </div>
-        <div class="target-item">
+        <div class="target-col">
           <h3>Native GPU window</h3>
-          <p>Run any model in a standalone sokol window on Metal or Linux with CoreText glyphs, or embed milktea_embed.c3l.</p>
+          <p>Standalone sokol window on Metal or Linux with CoreText glyphs via milktea_gui, or raw quads via milktea_embed.c3l.</p>
         </div>
-        <div class="target-item">
+        <div class="target-col">
           <h3>WebAssembly canvas</h3>
-          <p>Compile to ~110 KB of WASM and drop straight into HTML with the &lt;milktea-view&gt; custom element.</p>
+          <p>Compiled ~110 KB .wasm binaries embedded directly in HTML with the &lt;milktea-view&gt; custom element.</p>
         </div>
       </div>
       <div class="poster-cta-row">
         <div class="poster-bindings">Bindings: C3 · C · JavaScript · Python · Go · Ruby</div>
-        <a class="poster-btn" href="./editor.html">Open live editor <span aria-hidden="true">↗</span></a>
+        <a class="btn-ink" href="./editor.html">Open live editor <span aria-hidden="true">↗</span></a>
       </div>
     </div>
     <div class="poster-edge" aria-hidden="true"></div>
@@ -341,7 +364,7 @@ xray::<span class="tok-ty">Node</span>* dialog = <span class="tok-kw">null</span
   <div class="wrap site-footer-inner">
     <a class="wordmark" href="./proposal-b.html">milktea</a>
     <span>by <a href="https://github.com/ricardobeat">@ricardobeat</a> / <a href="https://tomasi.studio">tomasi.studio</a> · MIT licensed</span>
-    <a href="./proposal-a.html">← Compare Proposal A (Risograph Broadsheet)</a>
+    <a href="./proposal-a.html">← Compare Proposal A (Boba Studio)</a>
   </div>
 </footer>
 </body>

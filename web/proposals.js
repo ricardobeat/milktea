@@ -12,7 +12,7 @@ Promise.all([
 });
 
 // Sticky header surface separation once scrolled.
-const header = document.querySelector('.site-nav, .console-nav');
+const header = document.querySelector('.site-nav, .atlas-nav');
 if (header) {
   const updateScrolled = () => {
     header.dataset.scrolled = window.scrollY > 12 ? 'true' : 'false';
@@ -40,80 +40,6 @@ function nudgeViews(root) {
       if (view.engine) view.engine.repaint = true;
     }
   });
-}
-
-// Code / Preview tabs inside .code-window.
-for (const win of document.querySelectorAll('.code-window')) {
-  const tabs = [...win.querySelectorAll('[role="tab"]')];
-  if (!tabs.length) continue;
-  const view = win.querySelector('milktea-view');
-  const code = win.querySelector('[data-code-src]');
-  const preview = win.querySelector('.demo-preview');
-
-  if (code && preview) {
-    new ResizeObserver(() => {
-      if (!preview.hidden) {
-        const h = preview.getBoundingClientRect().height;
-        if (h > 0) code.style.height = `${h}px`;
-      }
-    }).observe(preview);
-  }
-
-  async function loadCode() {
-    if (!code || code.dataset.loaded) return;
-    code.dataset.loaded = 'loading';
-    code.setAttribute('aria-busy', 'true');
-    code.textContent = 'Loading source...';
-    try {
-      const response = await fetch(code.dataset.codeSrc, { cache: 'no-cache' });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      code.innerHTML = await response.text();
-      code.dataset.loaded = 'true';
-    } catch {
-      delete code.dataset.loaded;
-      code.textContent = 'Could not load source. Open Code again to retry.';
-    } finally {
-      code.removeAttribute('aria-busy');
-    }
-  }
-
-  function selectTab(tab) {
-    if (code && preview && !preview.hidden) {
-      const h = preview.getBoundingClientRect().height;
-      if (h > 0) code.style.height = `${h}px`;
-    }
-    for (const item of tabs) {
-      const selected = item === tab;
-      item.setAttribute('aria-selected', String(selected));
-      item.tabIndex = selected ? 0 : -1;
-      const panel = document.getElementById(item.getAttribute('aria-controls'));
-      if (panel) {
-        panel.hidden = !selected;
-        if (selected) nudgeViews(panel);
-      }
-    }
-    if (tab.getAttribute('aria-controls')?.endsWith('-code')) loadCode();
-  }
-
-  for (const [index, tab] of tabs.entries()) {
-    tab.addEventListener('click', () => {
-      selectTab(tab);
-      if (view?.engine && tab.getAttribute('aria-controls')?.endsWith('-preview')) {
-        view.canvas?.focus({ preventScroll: true });
-      }
-    });
-    tab.addEventListener('keydown', (event) => {
-      const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length
-        : event.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length
-        : event.key === 'Home' ? 0
-        : event.key === 'End' ? tabs.length - 1
-        : null;
-      if (next === null) return;
-      event.preventDefault();
-      selectTab(tabs[next]);
-      tabs[next].focus();
-    });
-  }
 }
 
 // Generic segmented switchers ([data-switcher]).
@@ -151,59 +77,212 @@ for (const switcher of document.querySelectorAll('[data-switcher]')) {
   }
 }
 
-// Proposal B: Full-viewport interactive Engine Console dock ([data-console]).
-for (const consoleEl of document.querySelectorAll('[data-console]')) {
-  const items = [...consoleEl.querySelectorAll('[data-demo-src]')];
-  const view = consoleEl.querySelector('#console-view');
-  const codePanel = consoleEl.querySelector('#console-code');
-  const previewPanel = consoleEl.querySelector('#console-preview');
-  const fileEl = consoleEl.querySelector('#console-file');
-  const sizeEl = consoleEl.querySelector('#console-size');
-  const hintEl = consoleEl.querySelector('#console-hint');
-  const sourceEl = consoleEl.querySelector('#console-source');
-  const modeTabs = [...consoleEl.querySelectorAll('[data-console-mode]')];
-  const restartBtn = consoleEl.querySelector('#console-restart');
+// Proposal A: Interactive Layout Tree Explorer ([data-tree-explorer]).
+for (const explorer of document.querySelectorAll('[data-tree-explorer]')) {
+  const nodes = [...explorer.querySelectorAll('[data-node-lines]')];
+  const lines = [...explorer.querySelectorAll('[data-line]')];
+  const titleEl = explorer.querySelector('#tree-explain-title');
+  const bodyEl = explorer.querySelector('#tree-explain-body');
 
-  let currentCodeSrc = '';
-  let currentInlineId = '';
+  function selectNode(node) {
+    for (const item of nodes) {
+      const active = item === node;
+      item.setAttribute('aria-selected', String(active));
+      item.tabIndex = active ? 0 : -1;
+    }
+    const activeLines = new Set((node.dataset.nodeLines || '').split(','));
+    for (const line of lines) {
+      line.classList.toggle('is-active', activeLines.has(line.dataset.line));
+    }
+    if (titleEl) titleEl.textContent = node.dataset.nodeTitle || '';
+    if (bodyEl) bodyEl.textContent = node.dataset.nodeBody || '';
+  }
 
-  async function renderCode() {
-    if (!codePanel) return;
-    if (currentInlineId) {
-      const tpl = document.getElementById(currentInlineId);
-      codePanel.innerHTML = tpl ? tpl.innerHTML : '';
-      return;
+  for (const [index, node] of nodes.entries()) {
+    node.addEventListener('click', () => selectNode(node));
+    node.addEventListener('mouseenter', () => selectNode(node));
+    node.addEventListener('keydown', (event) => {
+      const next = event.key === 'ArrowDown' ? (index + 1) % nodes.length
+        : event.key === 'ArrowUp' ? (index + nodes.length - 1) % nodes.length
+        : null;
+      if (next === null) return;
+      event.preventDefault();
+      selectNode(nodes[next]);
+      nodes[next].focus();
+    });
+  }
+}
+
+// Proposal A: Interactive Tween & Spring Motion Curve Lab ([data-motion-lab]).
+const motionLab = document.querySelector('[data-motion-lab]');
+if (motionLab) {
+  const canvas = motionLab.querySelector('#motion-canvas');
+  const ctx = canvas?.getContext('2d');
+  const tabs = [...motionLab.querySelectorAll('[data-curve]')];
+  const replayBtn = motionLab.querySelector('#motion-replay');
+  const snippetEl = motionLab.querySelector('#motion-snippet');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const SNIPPETS = {
+    tween: `<pre><code><span class="tok-cm">// Fixed-duration easing for panels and fades</span>
+self.anim = milktea::<span class="tok-fn">tween</span>(<span class="tok-num">0</span>, <span class="tok-num">180</span>, EASE_OUT_CUBIC);
+self.anim.<span class="tok-fn">update</span>(<span class="tok-num">1</span>); <span class="tok-cm">// paces frames for 180ms</span></code></pre>`,
+    critical: `<pre><code><span class="tok-cm">// Critically damped spring: zero overshoot</span>
+self.light_x = milktea::<span class="tok-fn">spring</span>(<span class="tok-num">0</span>, milktea::<span class="tok-fn">spring_feel</span>(<span class="tok-num">500</span>));
+self.light_x.<span class="tok-fn">update</span>(msg.mouse.col);</code></pre>`,
+    bouncy: `<pre><code><span class="tok-cm">// Under-damped spring: snappy controlled bounce</span>
+self.radius = milktea::<span class="tok-fn">spring</span>(<span class="tok-num">34</span>, milktea::<span class="tok-fn">spring_feel</span>(<span class="tok-num">650</span>, <span class="tok-num">0.2</span>));
+self.radius.<span class="tok-fn">update</span>(target_radius);</code></pre>`,
+  };
+
+  // Sample curve values at normalized time u in [0, 1] (representing 0..650ms).
+  function sampleCurve(kind, u) {
+    if (kind === 'tween') {
+      const t = Math.min(1, u / 0.42);
+      return 1 - Math.pow(1 - t, 3);
     }
-    if (!currentCodeSrc) {
-      codePanel.innerHTML = '<pre><code>// Full source available on GitHub via the link below.</code></pre>';
-      return;
+    if (kind === 'critical') {
+      const w = 12.5;
+      return 1 - (1 + w * u) * Math.exp(-w * u);
     }
-    codePanel.textContent = 'Loading source...';
-    try {
-      const response = await fetch(currentCodeSrc, { cache: 'no-cache' });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      codePanel.innerHTML = await response.text();
-    } catch {
-      codePanel.textContent = 'Could not load source.';
+    // Under-damped bouncy spring
+    const zeta = 0.34;
+    const wn = 15.0;
+    const wd = wn * Math.sqrt(1 - zeta * zeta);
+    return 1 - Math.exp(-zeta * wn * u) * (Math.cos(wd * u) + (zeta / Math.sqrt(1 - zeta * zeta)) * Math.sin(wd * u));
+  }
+
+  let currentCurve = 'tween';
+  let startAt = performance.now();
+  let rafId = 0;
+
+  function drawLab(now) {
+    if (!ctx || !canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = canvas.clientWidth || 520;
+    const h = canvas.clientHeight || 170;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const padX = 24;
+    const baseY = h - 30;
+    const targetY = 48;
+    const plotW = w - padX * 2 - 44;
+
+    // Target and baseline hairlines
+    ctx.strokeStyle = 'rgba(212, 223, 173, 0.16)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(padX, targetY);
+    ctx.lineTo(padX + plotW, targetY);
+    ctx.moveTo(padX, baseY);
+    ctx.lineTo(padX + plotW, baseY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Full curve path
+    ctx.strokeStyle = 'rgba(245, 111, 142, 0.32)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const u = i / 120;
+      const x = padX + u * plotW;
+      const y = baseY - sampleCurve(currentCurve, u) * (baseY - targetY);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const progress = reduced ? 1 : Math.min(1, (now - startAt) / 900);
+
+    // Active traced path
+    ctx.strokeStyle = '#f56f8e';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    const steps = Math.max(1, Math.round(progress * 120));
+    for (let i = 0; i <= steps; i++) {
+      const u = i / 120;
+      const x = padX + u * plotW;
+      const y = baseY - sampleCurve(currentCurve, u) * (baseY - targetY);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Moving point + vertical slider puck on the right
+    const val = sampleCurve(currentCurve, progress);
+    const px = padX + progress * plotW;
+    const py = baseY - val * (baseY - targetY);
+    ctx.fillStyle = '#d4dfad';
+    ctx.beginPath();
+    ctx.arc(px, py, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Right-side live puck track showing vertical travel
+    const trackX = padX + plotW + 24;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(trackX, targetY);
+    ctx.lineTo(trackX, baseY);
+    ctx.stroke();
+
+    ctx.fillStyle = '#f56f8e';
+    ctx.beginPath();
+    ctx.arc(trackX, py, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (progress < 1) {
+      rafId = requestAnimationFrame(drawLab);
     }
   }
 
-  function setMode(mode) {
-    for (const tab of modeTabs) {
-      const active = tab.dataset.consoleMode === mode;
-      tab.setAttribute('aria-selected', String(active));
-      tab.tabIndex = active ? 0 : -1;
-    }
-    if (previewPanel) previewPanel.hidden = mode !== 'preview';
-    if (codePanel) codePanel.hidden = mode !== 'code';
-    if (mode === 'code') {
-      void renderCode();
-    } else if (view?.engine) {
-      requestAnimationFrame(() => { view.engine.repaint = true; });
+  function trigger(kind, instant = false) {
+    if (kind) currentCurve = kind;
+    if (snippetEl && SNIPPETS[currentCurve]) snippetEl.innerHTML = SNIPPETS[currentCurve];
+    cancelAnimationFrame(rafId);
+    startAt = performance.now();
+    if (instant || reduced) {
+      drawLab(startAt + 900);
+    } else {
+      drawLab(startAt);
+      rafId = requestAnimationFrame(drawLab);
     }
   }
 
-  function selectDemo(btn) {
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => {
+      for (const item of tabs) {
+        const active = item === tab;
+        item.setAttribute('aria-selected', String(active));
+        item.tabIndex = active ? 0 : -1;
+      }
+      trigger(tab.dataset.curve);
+    });
+  }
+  replayBtn?.addEventListener('click', () => trigger());
+  trigger('tween', true);
+}
+
+// Proposal B: Engine Atlas Studio ([data-atlas]).
+for (const atlas of document.querySelectorAll('[data-atlas]')) {
+  const items = [...atlas.querySelectorAll('[data-demo-src]')];
+  const view = atlas.querySelector('#atlas-view');
+  const titleEl = atlas.querySelector('#atlas-title');
+  const sizeEl = atlas.querySelector('#atlas-size');
+  const explainEl = atlas.querySelector('#atlas-explain');
+  const snippetEl = atlas.querySelector('#atlas-snippet');
+  const hintEl = atlas.querySelector('#atlas-hint');
+  const factsEl = atlas.querySelector('#atlas-facts');
+  const repoEl = atlas.querySelector('#atlas-repo');
+  const restartBtn = atlas.querySelector('#atlas-restart');
+
+  function selectFeature(btn) {
     for (const item of items) {
       const active = item === btn;
       item.setAttribute('aria-selected', String(active));
@@ -211,12 +290,17 @@ for (const consoleEl of document.querySelectorAll('[data-console]')) {
     }
 
     const d = btn.dataset;
-    if (fileEl) fileEl.textContent = d.demoFile || '';
+    if (titleEl) titleEl.textContent = d.demoTitle || '';
     if (sizeEl) sizeEl.textContent = d.demoSize || '';
+    if (explainEl) explainEl.textContent = d.demoExplain || '';
     if (hintEl) hintEl.textContent = d.demoHint || '';
-    if (sourceEl && d.demoRepo) sourceEl.href = d.demoRepo;
-    currentCodeSrc = d.demoCode || '';
-    currentInlineId = d.demoInline || '';
+    if (factsEl) factsEl.textContent = d.demoFacts || '';
+    if (repoEl && d.demoRepo) repoEl.href = d.demoRepo;
+
+    if (snippetEl && d.demoTpl) {
+      const tpl = document.getElementById(d.demoTpl);
+      if (tpl) snippetEl.innerHTML = tpl.innerHTML;
+    }
 
     if (view) {
       const attrs = [
@@ -234,12 +318,10 @@ for (const consoleEl of document.querySelectorAll('[data-console]')) {
       }
       view.setAttribute('src', d.demoSrc);
     }
-
-    setMode('preview');
   }
 
   for (const [index, btn] of items.entries()) {
-    btn.addEventListener('click', () => selectDemo(btn));
+    btn.addEventListener('click', () => selectFeature(btn));
     btn.addEventListener('keydown', (event) => {
       const next = event.key === 'ArrowDown' || event.key === 'ArrowRight' ? (index + 1) % items.length
         : event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? (index + items.length - 1) % items.length
@@ -248,13 +330,9 @@ for (const consoleEl of document.querySelectorAll('[data-console]')) {
         : null;
       if (next === null) return;
       event.preventDefault();
-      selectDemo(items[next]);
+      selectFeature(items[next]);
       items[next].focus();
     });
-  }
-
-  for (const tab of modeTabs) {
-    tab.addEventListener('click', () => setMode(tab.dataset.consoleMode));
   }
 
   if (restartBtn && view) {
@@ -264,5 +342,37 @@ for (const consoleEl of document.querySelectorAll('[data-console]')) {
     });
     view.addEventListener('ready', () => { restartBtn.disabled = false; });
     view.addEventListener('error', () => { restartBtn.disabled = false; });
+  }
+}
+
+// Proposal B: Interactive 4-stage Frame Pipeline ([data-pipeline]).
+for (const pipe of document.querySelectorAll('[data-pipeline]')) {
+  const steps = [...pipe.querySelectorAll('[data-stage-title]')];
+  const titleEl = pipe.querySelector('#pipe-title');
+  const bodyEl = pipe.querySelector('#pipe-body');
+  const noteEl = pipe.querySelector('#pipe-note');
+
+  function selectStage(step) {
+    for (const s of steps) {
+      const active = s === step;
+      s.setAttribute('aria-selected', String(active));
+      s.tabIndex = active ? 0 : -1;
+    }
+    if (titleEl) titleEl.textContent = step.dataset.stageTitle || '';
+    if (bodyEl) bodyEl.textContent = step.dataset.stageBody || '';
+    if (noteEl) noteEl.textContent = step.dataset.stageNote || '';
+  }
+
+  for (const [index, step] of steps.entries()) {
+    step.addEventListener('click', () => selectStage(step));
+    step.addEventListener('keydown', (event) => {
+      const next = event.key === 'ArrowRight' ? (index + 1) % steps.length
+        : event.key === 'ArrowLeft' ? (index + steps.length - 1) % steps.length
+        : null;
+      if (next === null) return;
+      event.preventDefault();
+      selectStage(steps[next]);
+      steps[next].focus();
+    });
   }
 }
