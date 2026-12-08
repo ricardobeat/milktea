@@ -11,6 +11,7 @@ alias ColorProfile = dye::ColorProfile;
 
 alias color_none = dye::color_none;
 alias color_transparent = dye::color_transparent;
+const Color TRANSPARENT = { .kind = ColorKind.TRANSPARENT };
 alias color_ansi = dye::color_ansi;
 alias color_256 = dye::color_256;
 alias color_rgb = dye::color_rgb;

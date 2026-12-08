@@ -58,6 +58,12 @@ fn Style Style.set_bg(self, Color c) {
 	return s;
 }
 
+fn Style Style.transparent_bg(self) {
+	Style s = self;
+	s.bg = TRANSPARENT;
+	return s;
+}
+
 fn Style Style.set_underline_color(self, Color c) {
 	Style s = self;
 	s.underline_color = c;
