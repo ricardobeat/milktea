@@ -426,7 +426,7 @@ p { margin: 0; max-width: 62ch; }
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: var(--poster);
+  background: var(--paper);
   color: var(--ink);
   padding-top: clamp(64px, 8vw, 108px);
 }

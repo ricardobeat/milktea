@@ -121,7 +121,6 @@ button { font: inherit; }
   isolation: isolate;
   overflow: hidden;
   color: var(--ink);
-  background: var(--poster);
 }
 .block-field {
   position: absolute;
