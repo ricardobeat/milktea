@@ -316,6 +316,9 @@ for (const atlas of document.querySelectorAll('[data-atlas]')) {
         if (val) view.setAttribute(attr, val);
         else view.removeAttribute(attr);
       }
+      if (d.demoCols && d.demoRows) {
+        view.style.aspectRatio = `${Number(d.demoCols)} / ${Number(d.demoRows) * 2}`;
+      }
       view.setAttribute('src', d.demoSrc);
     }
   }

@@ -32,12 +32,12 @@
 <div class="poster">
   <section class="hero wrap" aria-labelledby="hero-title">
     <h1 id="hero-title">MILKTEA</h1>
-    <p class="hero-sub">Native terminal, GPU, and WebAssembly UI with declarative layout trees, transitions, and mouse input in ~110 KB.</p>
-    <div class="hero-cta-wrap">
-      <a class="btn-solid" href="./editor.html">Try live editor <span aria-hidden="true">↗</span></a>
+    <div class="hero-bar">
+      <p class="hero-sub">Native terminal, Metal GPU, and WebAssembly UI with layout trees, transitions, and mouse input in ~110 KB.</p>
+      <a class="btn-poster" href="./editor.html">TRY LIVE EDITOR <span aria-hidden="true">↗</span></a>
     </div>
     <div class="hero-stage">
-      <div class="stage-bezel">
+      <div class="stage-frame">
         <milktea-view font="'Geist Mono', ui-monospace, monospace" cell-width="9.6" cell-height="19.2" src="./build/splash.wasm" cols="140" rows="28" expandable="false" label="Live 60fps milktea splash screen compiled to 107 KB WebAssembly"></milktea-view>
       </div>
     </div>
@@ -52,47 +52,29 @@
       <div class="chapter-head">
         <div>
           <h2 id="tree-title">Why a layout tree beats gluing strings</h2>
-          <p>Traditional TUI libraries solve coordinates and then throw them away when joining ANSI strings. Milktea keeps the tree alive through solving, hit-testing, and painting.</p>
+          <p>String-joined TUI libraries solve coordinates and immediately discard them when concatenating ANSI text. Milktea keeps the tree alive through layout, hit-testing, and painting.</p>
         </div>
       </div>
 
-      <div class="tree-explorer" data-tree-explorer>
-        <div>
-          <div class="tree-diagram" role="tablist" aria-orientation="vertical" aria-label="Layout tree nodes">
-            <button type="button" class="tree-node" role="tab" aria-selected="true" data-node-lines="1" data-node-title="Why root() is always a z-stack" data-node-body="String-joined layouts treat overlapping boxes as an afterthought, so modals usually mean bypassing layout altogether. Because root() is always a z-stack, overlays sit on the same coordinate system as the page underneath.">
-              <code>milktea::root()</code>
-              <span>z-ordered layers</span>
-            </button>
-            <button type="button" class="tree-node indent-1" role="tab" aria-selected="false" data-node-lines="2,3,4" data-node-title="One solver for size and clicks" data-node-body="Stacks solve fixed cells(1), percentage, fit(), and weighted fill(1) constraints on real width and height axes. Because the solved rectangles stay attached to the tree, mouse hit-testing and focus rings work automatically.">
-              <code>.add(vstack())</code>
-              <span>fill(1) + cells(1)</span>
-            </button>
-            <button type="button" class="tree-node indent-1" role="tab" aria-selected="false" data-node-lines="6,7" data-node-title="Conditional nodes without wrappers" data-node-body="Every .add() mutates and returns the same node, and null children are ignored. Showing or hiding a dialog is a plain if statement rather than a special template helper.">
-              <code>.add(dialog.center())</code>
-              <span>plain conditional</span>
-            </button>
-            <button type="button" class="tree-node indent-2" role="tab" aria-selected="false" data-node-lines="8" data-node-title="Composited half-block shadows" data-node-body="Because milktea paints into a cell buffer rather than concatenating strings, decorations can read and tint the cells behind a dialog with Gaussian blur and alpha.">
-              <code>.shadow(blur: 2, half_blocks: true)</code>
-              <span>composited shadow</span>
-            </button>
-            <button type="button" class="tree-node indent-2" role="tab" aria-selected="false" data-node-lines="9" data-node-title="Transitions as plain node fields" data-node-body="transition() reads a Tween at the current frame clock and writes offset and alpha into the node. The layout solver still owns the resting position, while the tween drives the travel onto it.">
-              <code>.transition(slide_down(5).fade(), anim)</code>
-              <span>zero manual timers</span>
-            </button>
-          </div>
-
-          <div class="tree-explain" aria-live="polite">
-            <h3 id="tree-explain-title">Why root() is always a z-stack</h3>
-            <p id="tree-explain-body">String-joined layouts treat overlapping boxes as an afterthought, so modals usually mean bypassing layout altogether. Because root() is always a z-stack, overlays sit on the same coordinate system as the page underneath.</p>
+      <div class="tree-layout">
+        <div class="tree-prose">
+          <div class="tree-points">
+            <div class="tree-point">
+              <h3>Overlays share the same tree</h3>
+              <p>Every view begins with root(), which is a z-stack. Adding a modal or toast is a plain if statement rather than bypassing layout to patch cells by hand.</p>
+            </div>
+            <div class="tree-point">
+              <h3>Solved bounds power mouse clicks</h3>
+              <p>Because each vstack, hstack, and child keeps its solved rectangle, clicks, drags, and focus rings hit-test directly against nodes.</p>
+            </div>
+            <div class="tree-point">
+              <h3>Shadows and transitions compose cleanly</h3>
+              <p>Decorations read and tint the cells underneath with half-block Gaussian blur, while transition() animates offset and alpha on top of the solved resting position.</p>
+            </div>
           </div>
         </div>
 
-        <div class="tree-live-stack">
-          <div class="mini-code">
-<pre><code><span class="code-line is-active" data-line="1"><span class="tok-kw">return</span> milktea::<span class="tok-fn">root</span>()</span><span class="code-line" data-line="2">  .<span class="tok-fn">add</span>(milktea::<span class="tok-fn">vstack</span>()</span><span class="code-line" data-line="3">    .<span class="tok-fn">add</span>(milktea::<span class="tok-fn">text</span>(<span class="tok-str">""</span>, backdrop).<span class="tok-fn">fill</span>(<span class="tok-num">1</span>))</span><span class="code-line" data-line="4">    .<span class="tok-fn">add</span>(milktea::<span class="tok-fn">text</span>(hint_str, hint).<span class="tok-fn">height</span>(xray::<span class="tok-fn">cells</span>(<span class="tok-num">1</span>))))</span><span class="code-line" data-line="5">  .<span class="tok-fn">add</span>(self.anim.<span class="tok-fn">showing</span>() ?</span><span class="code-line" data-line="6">    milktea::<span class="tok-fn">text</span>(<span class="tok-str">"Animated Modal"</span>, panel)</span><span class="code-line" data-line="7">      .<span class="tok-fn">center</span>()</span><span class="code-line" data-line="8">      .<span class="tok-fn">shadow</span>(milktea::<span class="tok-fn">shadow</span>(<span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">160</span>,
-        blur: <span class="tok-num">2</span>, half_blocks: <span class="tok-kw">true</span>))</span><span class="code-line" data-line="9">      .<span class="tok-fn">transition</span>(milktea::<span class="tok-fn">slide_down</span>(<span class="tok-num">5</span>).<span class="tok-fn">fade</span>(),
-        self.anim) : <span class="tok-kw">null</span>);</span></code></pre>
-          </div>
+        <div class="tree-visual">
           <div class="live-box demo-surface">
             <milktea-view font="'Geist Mono', ui-monospace, monospace" cell-width="7.2" cell-height="14.4" src="./build/modal.wasm" font-size="12" cols="80" rows="24" label="Animated modal: click canvas and press Space to toggle"></milktea-view>
             <button class="restart" type="button" aria-label="Restart modal demo" title="Restart"><span aria-hidden="true">↻</span></button>
@@ -100,6 +82,22 @@
           <div class="live-caption">
             <span>Click the preview and press Space to trigger the slide and fade.</span>
             <span>modal.wasm · 110 KB</span>
+          </div>
+          <div class="mini-code">
+<pre><code><span class="tok-kw">if</span> (self.anim.<span class="tok-fn">showing</span>()) {
+  dialog = milktea::<span class="tok-fn">text</span>(<span class="tok-str">"Animated Modal"</span>, panel)
+    .<span class="tok-fn">center</span>()
+    .<span class="tok-fn">shadow</span>(milktea::<span class="tok-fn">shadow</span>(<span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">160</span>,
+      blur: <span class="tok-num">2</span>, half_blocks: <span class="tok-kw">true</span>))
+    .<span class="tok-fn">transition</span>(milktea::<span class="tok-fn">slide_down</span>(<span class="tok-num">5</span>).<span class="tok-fn">fade</span>(), self.anim);
+}
+
+<span class="tok-kw">return</span> milktea::<span class="tok-fn">root</span>()
+  .<span class="tok-fn">add</span>(milktea::<span class="tok-fn">vstack</span>()
+    .<span class="tok-fn">add</span>(milktea::<span class="tok-fn">text</span>(<span class="tok-str">""</span>, backdrop).<span class="tok-fn">fill</span>(<span class="tok-num">1</span>))
+    .<span class="tok-fn">add</span>(milktea::<span class="tok-fn">text</span>(hint_str, hint)
+      .<span class="tok-fn">height</span>(xray::<span class="tok-fn">cells</span>(<span class="tok-num">1</span>))))
+  .<span class="tok-fn">add</span>(dialog);</code></pre>
           </div>
         </div>
       </div>
@@ -124,7 +122,7 @@
               <button type="button" role="tab" aria-selected="false" data-curve="critical">Spring (snappy)</button>
               <button type="button" role="tab" aria-selected="false" data-curve="bouncy">Spring (bouncy)</button>
             </div>
-            <button type="button" class="btn-trigger" id="motion-replay">Trigger target ↻</button>
+            <button type="button" class="btn-trigger" id="motion-replay">Trigger ↻</button>
           </div>
 
           <canvas id="motion-canvas" width="600" height="170" aria-label="Live motion curve visualization"></canvas>
@@ -337,7 +335,7 @@ self.anim.<span class="tok-fn">update</span>(<span class="tok-num">1</span>); <s
         <h2 id="close-title">Run it in your browser now</h2>
         <p>Write code against the live WASM engine with zero local setup.</p>
       </div>
-      <a class="btn-solid" href="./editor.html">Open live editor <span aria-hidden="true">↗</span></a>
+      <a class="btn-poster" href="./editor.html">OPEN LIVE EDITOR <span aria-hidden="true">↗</span></a>
     </div>
   </section>
 </main>
