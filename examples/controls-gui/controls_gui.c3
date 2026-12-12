@@ -211,7 +211,7 @@ fn xray::Node* Model.gallery(&self) {
 	self.menu.apply_theme();
 	self.menu = self.menu.with_shapes(
 		xray::solid().with_inner_shadow(0, -1, 0, t.edge).padding(TITLE_PAD_Y, 8, TITLE_PAD_Y, 8),
-		xray::solid().round(4), xray::solid().round(4).padding(4, 0, 4, 0),
+		xray::solid().round(4), xray::solid().round(4).padding(4, 9, 4, 9),
 		xray::solid().round(t.popup_radius).with_border(1, t.edge).padding(5, 5, 5, 5)
 			.with_shadow(0, 5, 16, dye::color_rgba(0,0,0,110)));
 	String title = self.page < PAGES.len ? PAGES[self.page] : "Keyboard shortcuts";
