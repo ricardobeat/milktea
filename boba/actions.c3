@@ -206,7 +206,9 @@ fn xray::Node* ActionMenu.list(&self, Theme t) {
 				hover: { .bg = active ? t.accent : t.face })
 			.with_padding(0, 1, 0, 0).decorate(xray::solid().round(t.button.radius).padding(5, 9, 5, 0))
 			.add(milktea::text(label, { .nowrap = true }).width(xray::fill(1)))
-			.add(milktea::text(a.children.len ? "›" : a.shortcut, { .fg = active ? t.ink : t.muted }).fit_width());
+			.add(a.children.len && milktea::layout_metrics().pixels
+				? chevron(CHEVRON_RIGHT, active ? t.ink : t.muted).height(xray::cells(1))
+				: milktea::text(a.children.len ? "›" : a.shortcut, { .fg = active ? t.ink : t.muted }).fit_width());
 		if (!a.disabled) row.pointer(HAND).ref(self).with_index(i).on_hover_in(&menu_hover).on_click(&menu_click);
 		list.add(row);
 	}
@@ -227,7 +229,10 @@ fn void ActionMenu.present(&self, Theme t = current_theme(), xray::Node* layer =
 }
 
 fn xray::Node* ActionMenu.dropdown(&self, String title, Theme t = current_theme(), xray::Node* layer = null) {
-	xray::Node* trigger = button(string::tformat("%s  ▾", title), t: t).id(title).ref(self).with_index(-3).on_activate(&menu_click);
+	xray::Node* trigger = milktea::layout_metrics().pixels
+		? button_face(title, t.face, t.text, t: t, trailing: chevron(self.popup.open ? CHEVRON_UP : CHEVRON_DOWN, t.text))
+		: button(string::tformat("%s  ▾", title), t: t);
+	trigger.id(title).ref(self).with_index(-3).on_activate(&menu_click);
 	self.present(t, layer, trigger);
 	return trigger;
 }
@@ -236,7 +241,8 @@ fn xray::Node* ActionMenu.split_button(&self, String title, sz primary, Theme t 
 	self.primary = primary;
 	xray::Node* row = xray::hstack().fit_width().fit_height().role(GROUP)
 		.add(button_face(title, t.accent, t.ink, join_right: true, t: t).ref(self).with_index(-4).on_activate(&menu_click))
-		.add(button_face("▾", t.face, t.text, icon: true, join_left: true, t: t)
+		.add(button_face(milktea::layout_metrics().pixels ? "" : "▾", t.face, t.text, icon: true, join_left: true, t: t,
+			trailing: milktea::layout_metrics().pixels ? chevron(self.popup.open ? CHEVRON_UP : CHEVRON_DOWN, t.text) : null)
 			.key("More actions").ref(self).with_index(-3).on_activate(&menu_click));
 	self.present(t, layer, row);
 	return row;

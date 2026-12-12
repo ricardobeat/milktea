@@ -305,6 +305,15 @@ fn void Painter.decoration(&self, xray::Decoration d) {
 	}
 	if (w <= 0 || h <= 0) return;
 	float short_side = w < h ? w : h;
+	if (d.kind == SYMBOL) {
+		Glyph g = atlas_symbol(d.shape, (int)math::round(short_side));
+		if (g.missing) return;
+		float left = math::round(x + (w - short_side) / 2);
+		float top = math::round(y + (h - short_side) / 2);
+		self.push_quad(left, top, left + short_side, top + short_side, (float)g.x, (float)g.y,
+			(float)(g.x + g.w), (float)(g.y + g.h), to_rgba(d.color, WHITE).pack());
+		return;
+	}
 	float r = d.radius * s;
 	if (r > short_side / 2) r = short_side / 2;
 	if (r < 0) r = 0;

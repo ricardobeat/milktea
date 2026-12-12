@@ -44,7 +44,7 @@ fn xray::Decoration highlight(xray::Decoration face) @local {
 
 // Joined buttons share one shadow. Only the two outside ends are rounded.
 fn xray::Node* button_face(String label, glaze::Color face, glaze::Color fg,
-		bool down = false, bool icon = false, bool join_left = false, bool join_right = false, Theme t = current_theme()) @private {
+		bool down = false, bool icon = false, bool join_left = false, bool join_right = false, Theme t = current_theme(), xray::Node* trailing = null) @private {
 	if (face.kind == NONE) face = t.face;
 	if (fg.kind == NONE) fg = t.text;
 	glaze::Color lit = dye::color_rgba(255, 255, 255, 36).blend_over(face);
@@ -59,8 +59,13 @@ fn xray::Node* button_face(String label, glaze::Color face, glaze::Color fg,
 	if (!join_left || !join_right) d = d.round(t.button.radius);
 	if (down && !milktea::layout_metrics().pixels) face = lit = dye::color_rgba(0, 0, 0, 65).blend_over(face);
 	String title = string::tformat(icon || !milktea::layout_metrics().pixels ? " %s " : "  %s  ", label);
-	xray::Node* item = milktea::text(title, { .fg = fg })
-		.style({ .fg = fg, .bg = face }, hover: { .bg = lit }, focus: { .bg = lit },
+	xray::Node* item = milktea::text(title, { .fg = fg });
+	if (trailing) {
+		item = xray::hstack().with_align(ALIGN_CENTER)
+			.add(label.len ? item.fit_width() : null).add(trailing);
+		d = d.padding(t.button.top, 9, t.button.bottom, label.len ? 0 : 9);
+	}
+	item.style({ .fg = fg, .bg = face }, hover: { .bg = lit }, focus: { .bg = lit },
 			pressed: { .bg = dye::color_rgba(0, 0, 0, 60).blend_over(face) })
 		.fit_width().height(milktea::cells(1)).pointer(HAND).decorate(d);
 	if (join_left != join_right && milktea::layout_metrics().pixels) {

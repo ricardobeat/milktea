@@ -11,6 +11,8 @@ module milktea_gui;
 import std::collections::map;
 import std::core::mem;
 import std::io;
+import std::math;
+import xray;
 
 const int ATLAS_WIDTH = 1024;
 const int ATLAS_MAX_HEIGHT = 8192;
@@ -157,6 +159,58 @@ fn Glyph atlas_glyph(Face face, uint cp) @private {
 			g_atlas.version++;
 		}
 	}
+	g_atlas.glyphs.set(key, g);
+	return g;
+}
+
+// Control symbols are cached by shape and device size alongside font glyphs.
+// Sample a normalized path with rounded stroke ends, independently of the font.
+fn Glyph atlas_symbol(xray::Symbol shape, int size) @private {
+	size = math::clamp(size, 1, 128);
+	ulong key = (2UL << 32) | (ulong)shape.ordinal << 16 | (ulong)size;
+	if (try cached = g_atlas.glyphs.get(key)) return cached;
+	Glyph g = { .w = size, .h = size };
+	if (!atlas_place(size, size, &g.x, &g.y)) return { .missing = true };
+	bool star = shape == STAR || shape == STAR_OUTLINE;
+	float[11] xs = { [0] = -0.32f, [2] = 0.32f };
+	float[11] ys = { [0] = -0.16f, [1] = 0.16f, [2] = -0.16f };
+	int edges = star ? 10 : 2;
+	if (star) {
+		for (int i = 0; i <= 10; i++) {
+			float radius = i % 2 == 0 ? 0.44f : 0.22f;
+			float a = (float)i * 0.62831853f;
+			xs[i] = math::sin(a) * radius;
+			ys[i] = 0.04f - math::cos(a) * radius;
+		}
+	}
+	float stroke = star ? 0.039f : 0.061f;
+	for (int y = 0; y < size; y++) {
+		for (int x = 0; x < size; x++) {
+			float u = ((float)x + 0.5f) / (float)size - 0.5f;
+			float v = ((float)y + 0.5f) / (float)size - 0.5f;
+			if (shape == CHEVRON_LEFT || shape == CHEVRON_RIGHT) {
+				float tmp = u;
+				u = v;
+				v = tmp;
+			}
+			if (shape == CHEVRON_UP || shape == CHEVRON_LEFT) v = -v;
+			bool inside = false;
+			float distance = 1;
+			for (int i = 0; i < edges; i++) {
+				float dx = xs[i + 1] - xs[i]; float dy = ys[i + 1] - ys[i];
+				float px = u - xs[i]; float py = v - ys[i];
+				if ((ys[i] > v) != (ys[i + 1] > v) && px < py * dx / dy) inside = !inside;
+				float t = math::clamp((px * dx + py * dy) / (dx * dx + dy * dy), 0.0f, 1.0f);
+				px -= dx * t;
+				py -= dy * t;
+				distance = math::min(distance, px * px + py * py);
+			}
+			float coverage = inside && shape == STAR ? 1.0f : math::clamp(0.5f + (stroke - math::sqrt(distance)) * (float)size, 0.0f, 1.0f);
+			g_atlas.pixels[(sz)(g.y + y) * g_atlas.w + g.x + x] = (char)(coverage * 255);
+		}
+	}
+	g_atlas.dirty = true;
+	g_atlas.version++;
 	g_atlas.glyphs.set(key, g);
 	return g;
 }

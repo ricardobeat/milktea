@@ -18,12 +18,17 @@ import std::math;
 //
 // Gradient geometry is normalised to the node's rect (0..1 on each axis), so
 // one Decoration survives the node being laid out at a different size.
+enum Symbol : char { CHEVRON_DOWN, CHEVRON_UP, CHEVRON_RIGHT, CHEVRON_LEFT, STAR, STAR_OUTLINE }
+
+fn Decoration symbol(Symbol shape, Color color) => { .kind = SYMBOL, .shape = shape, .color = color };
+
 enum DecorationKind : char {
 	NONE,   // nothing to draw
 	SOLID,  // color fills the whole shape
 	LINEAR, // color -> color2 along (x1, y1)-(x2, y2)
 	RADIAL, // color at the focal point -> color2 at the outer circle
 	IMAGE,  // image fills the shape, placed as fit says
+	SYMBOL, // a scalable, centered control icon
 }
 
 struct Decoration {
@@ -36,6 +41,7 @@ struct Decoration {
 	sz gap_px, width_px, height_px;
 
 	DecorationKind kind;
+	Symbol shape;
 	Color color;
 	Color color2;
 

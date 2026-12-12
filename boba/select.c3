@@ -163,7 +163,9 @@ fn xray::Node* Select.node(&self, xray::Node* layer = null, Theme t = current_th
 	xray::Node* field = xray::hstack().height(xray::cells(1)).ref(self).focusable()
 		.role(BUTTON).pointer(HAND).on_click(&open_list);
 	field_box(field, milktea::is_focused(self), t).add(value)
-		.add(milktea::text(self.open ? " ▴" : " ▾", { .fg = t.accent }).fit_width());
+		.add(milktea::layout_metrics().pixels
+			? chevron(self.open ? CHEVRON_UP : CHEVRON_DOWN, t.text).height(xray::cells(1))
+			: milktea::text(self.open ? " ▴" : " ▾", { .fg = t.accent }).fit_width());
 	if (!self.open) return field;
 
 	xray::Node* list = popup_box(xray::vstack().style({ .bg = t.panel }), t, list: true).role(LIST).block_pointer().focusable()

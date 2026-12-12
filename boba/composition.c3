@@ -86,12 +86,21 @@ fn xray::Node* CheckGroup.node(&self, String title, Theme t = current_theme()) {
 		.role(CHECKBOX).key(title).ref(self).on_activate(&check_all).disabled(!self.flags.len);
 }
 
+fn xray::Node* chevron(xray::Symbol direction, glaze::Color color) @private {
+	return xray::vstack().width(xray::pixels(14)).height(xray::pixels(14)).decorate(xray::symbol(direction, color));
+}
+
 fn xray::Node* rating(sz* value, sz maximum = 5, Theme t = current_theme()) {
 	xray::Node* row = xray::hstack().role(GROUP).fit_width().fit_height();
 	for (sz i = 1; i <= maximum; i++) {
-		row.add(milktea::text(i <= *value ? " ★ " : " ☆ ")
-			.style({ .fg = i <= *value ? t.accent : t.muted }, hover: { .bg = t.face }, focus: { .bg = t.face })
-			.fit_width().height(xray::cells(1)).ref(value).with_index(i).pointer(HAND).role(BUTTON)
+		xray::Node* star = milktea::text(i <= *value ? " ★ " : " ☆ ").fit_width().height(xray::cells(1));
+		if (milktea::layout_metrics().pixels) {
+			star = xray::zstack().width(xray::pixels(28)).height(xray::pixels(24)).decorate(xray::solid().round(t.button.radius))
+				.add(xray::vstack().width(xray::pixels(20)).height(xray::pixels(20)).center()
+					.decorate(xray::symbol(i <= *value ? STAR : STAR_OUTLINE, i <= *value ? t.accent : t.muted)));
+		}
+		row.add(star.style({ .fg = i <= *value ? t.accent : t.muted }, hover: { .bg = t.face }, focus: { .bg = t.face })
+			.ref(value).with_index(i).pointer(HAND).role(BUTTON)
 			.on_activate(&choose));
 	}
 	return row;
