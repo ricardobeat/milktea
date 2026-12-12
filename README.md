@@ -321,6 +321,10 @@ Each page owns its values. Pass their addresses to the controls, forward message
 to the active page, and build just that page in `view()`. Two instances of the
 same form can keep independent state.
 
+The [additional gallery pages](examples/controls-gui/showcase.c3) show how to
+combine the controls. Try **Inputs** (7), **Values** (8), **Commands** (9),
+**Explorer** (x), **Media** (m) and **Arrange** (r).
+
 ```c3
 import boba;
 import boba::controls;
@@ -372,6 +376,16 @@ option index even when filtering. An unselected combobox starts at `-1`.
 | `table`, `viewport`, `split` | Wrap a Boba table or viewport, routing messages through `update_table` or `update_viewport`. A `controls::Split` places two nodes at its draggable ratio. Call `.free()` on the viewport when done. |
 | `tooltip`, `popover` | Pass the overlay stack, a visibility flag by address, the trigger and the hint or content node. |
 | `label`, `badge`, `avatar`, `chat_bubble` | Compose a field with its caption, a status badge, initials or a message. |
+| `otp_input`, `tags_input` | Keep each returned value and call its `.update(msg)` and `.node()`. OTP accepts 1–12 digits. Enter or comma adds a tag, Backspace in an empty draft removes the last one. Read up to 16 tags of 128 bytes each with `.count` and `.tag(i)`. |
+| `tri_checkbox`, `CheckGroup` | Pass a `CheckState*` for `UNCHECKED`, `MIXED` or `CHECKED`. A group computes its state from a borrowed `.flags` slice and toggles all flags together. |
+| `range_slider`, `rating` | Store the range and forward messages to `.update(msg)`. Both endpoints are fractions. Pass a `sz*` to `rating` for the star count. |
+| `fieldset`, `separator`, `spacer`, `status_bar` | Group fields under a title, draw a line, allocate flexible space or align two nodes at opposite ends of a bar. `milktea::wrap()` flows children onto new lines. |
+| `keycap`, `shortcut` | Show a platform shortcut with `keycap('k')` or a literal label with `shortcut("Esc")`. Match the key in update with `controls::shortcut_pressed(msg, 'k')`. |
+
+Inputs, text areas and filters support drag selection, Shift with movement
+keys, and Cmd or Ctrl with A, C, X and V. Terminal modifier and clipboard
+support depends on the terminal and host. Code blocks support selection and
+copying without line numbers.
 
 In the control gallery, wheel and trackpad gestures move table rows and option
 lists independently of the selection. The table header stays fixed. The
@@ -401,6 +415,95 @@ with other flexible columns. Integer widths still specify fixed columns.
 Use `glaze::hline(glaze::THICK, color)` or `glaze::vline()` for a line node
 that fills its allocated span. Standalone Glaze offers `glaze::THICK.line(8)`
 for a string of a known length.
+
+### Actions, dialogs and notifications
+
+Use one model-owned `controls::Action[]` for several menus. Give each trigger
+its own `controls::ActionMenu` so its cursor, filter and open state are local.
+Actions borrow their labels, `.children` and `.checked` flags. A row can also
+be `.disabled` or a `.separator`. The shortcut string is a hint. Bind the key
+in your update function.
+
+```c3
+// Initialize once, after filling self.actions.
+self.menu = controls::action_menu(self.actions[..]);
+self.palette = controls::command_palette(self.actions[..]);
+
+// In update, let open menus handle keys before the page.
+if (self.menu.update(msg) || self.palette.update(msg)) return true;
+if (controls::shortcut_pressed(msg, 'k')) self.palette.show();
+
+// In view, queue the palette overlay and return a trigger.
+self.palette.present();
+return self.menu.dropdown("File");
+```
+
+Other triggers include `.context(child)` for a right-click and
+`.split_button("Save", primary_id)` for a default action plus a menu.
+Read `.take()` for the chosen ID (`-1` when empty), or set `.ctx` and
+`.on_pick` for a callback. The palette searches nested actions by label.
+
+A zero-initialized `controls::Dialog` or `controls::Toasts` works immediately.
+To animate entry and exit, choose a motion and duration during initialization.
+
+```c3
+self.confirm = controls::dialog(milktea::slide_up(1).fade(), 160);
+self.notices = controls::toasts(milktea::slide_up(2).fade(), 160);
+```
+
+Call `self.confirm.show()` to save focus and open the dialog. Route input to
+the dialog's fields and `self.confirm.update(msg)` before the underlying page.
+Read `.take()` for `ACCEPTED`, `CANCELLED` or `PENDING`. Use `.showing()` in
+the view so that a closing dialog can finish animating after `.open` clears.
+
+```c3
+if (self.confirm.showing()) {
+    self.confirm.present("Save changes?", milktea::text("Update this draft?").fit_height(), "Save");
+}
+milktea::overlay(self.notices.node());
+```
+
+Push a notification with `self.notices.push("Saved", SUCCESS, 3000)`. The last
+argument is its lifetime in milliseconds. Use zero for manual dismissal.
+The stack retains four messages of up to 256 bytes each. The active view
+requests frames for transitions and schedules the next expiration itself.
+
+### Lists and media
+
+* `controls::virtual_list(count, &row, ctx)` formats visible rows on demand.
+  The callback `fn String row(void* ctx, sz index)` can return a frame-local
+  string. Scrolling moves the viewport independently of the keyboard cursor.
+* `controls::tree_view(branches)` borrows a preorder slice of `Branch` values
+  with depth and expansion state. Call `.rebuild()` after external edits.
+  `.selected()` returns the original index, or `-1` for an empty tree.
+* `controls::code_block(source)` borrows the source. Its optional `highlight`
+  callback receives a plain line and a theme and returns Glaze-styled text.
+  `.selected_text()` returns the corresponding source slice.
+* `controls::image_view(image)` borrows an `xray::Image*`. Scroll to zoom
+  around the pointer, drag to pan, or use +, −, the arrows and 0 to reset.
+
+Forward messages with `.update(msg)` and build each view with `.node()`.
+Call `.free()` on the tree and code block when done. The image owner remains
+responsible for destroying the image.
+
+### Drag and drop
+
+For a column of equal-height rows, initialize
+`self.order = controls::reorder_list(self, &move_row)`. Build the row nodes
+in model order each frame and return `self.order.node(rows[..])`. The list
+moves a placeholder between rows during the drag. On a changed drop it calls
+`fn void move_row(void* ctx, sz from, sz to)` once. Remove the item at
+`from` and insert it at final index `to`. Escape and dropping outside cancel.
+
+For custom in-app drops, attach `.drag_source(&item)` and
+`.ref(&destination).on_drop(&receive)` to the source and destination.
+Keep the payload alive for the gesture. The callback receives
+`(void* ctx, any payload, sz x, sz y)`. Check `payload.type` before using
+`payload.ptr`. Use `milktea::drag_info()` and `milktea::drop_hovered(&destination)`
+for feedback. The default preview copies the full solved subtree above the
+view, outside hit testing. Supply a custom preview as the second argument to
+`.drag_source()` or use `.drag_placeholder(slot)` to paint a replacement in
+the space left behind.
 
 ### Themes
 
@@ -470,6 +573,13 @@ controls on other platforms and in screenshots. Filtered lists and multi-selects
 always use the drawn controls. Native views sit above the canvas. The
 [Native page](examples/controls-gui/pages.c3) switches to drawn fields while
 an in-window menu is open.
+
+`controls::file_input(native: true)` requests a native open panel where
+available (macOS). The default and fallback use Boba's file picker. Pass
+messages to `.update(msg)`, render `.node()`, read `.path()` and call
+`.free()` on teardown. The built-in picker skips hidden files and limits
+each listing to 64 entries with names of at most 63 bytes. The browser build
+has no filesystem listing.
 
 ### Menu bar
 
