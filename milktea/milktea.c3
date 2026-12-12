@@ -259,7 +259,8 @@ struct Program {
 	// and the target asked for drags (see xray::Node.on_drag).
 	xray::ClickTarget drag_target;
 	bool pressing;
-	sz press_x, press_y;
+	sz press_x, press_y, drag_x, drag_y;
+	bool previewing;
 	MouseMsg scroll_event;
 	Node* frame_overlays;
 	bool dragging;
@@ -603,6 +604,10 @@ fn void dispatch_click(sz col, sz row) {
 // keeps its target's explicit pointer until release, even off the target.
 fn xray::PointerShape pointer_at(sz col, sz row) {
 	if (g_program == null) return xray::PointerShape.DEFAULT;
+	if (g_program.dragging && g_program.drag_target.payload.ptr) {
+		return xray::drop_target(g_program.click_targets.array_view(), col, row) ? GRABBING : NOT_ALLOWED;
+	}
+	if (g_program.dragging && g_program.drag_target.pointer == GRAB) return GRABBING;
 	if (g_program.dragging && g_program.drag_target.pointer != DEFAULT) return g_program.drag_target.pointer;
 	return xray::pointer_at(g_program.click_targets.array_view(), col, row);
 }
@@ -613,6 +618,14 @@ fn xray::PointerShape pointer_at(sz col, sz row) {
 // calls dispatch_click. Returns whether a target took the move.
 fn bool dispatch_drag(sz col, sz row) {
 	if (g_program == null || !g_program.dragging) return false;
+	if (g_program.drag_target.payload.ptr) {
+		g_program.drag_x = col;
+		g_program.drag_y = row;
+		sz threshold = g_program.layout_metrics.pixels ? 3 : 1;
+		sz dx = col - g_program.press_x;
+		sz dy = row - g_program.press_y;
+		if (dx * dx + dy * dy >= threshold * threshold) g_program.previewing = true;
+	}
 	g_program.drag_target.drag(col, row, col - g_program.press_x, row - g_program.press_y);
 	return true;
 }
@@ -620,7 +633,7 @@ fn bool dispatch_drag(sz col, sz row) {
 fn void Program.cancel_press(&self) {
 	if (self.pressing && self.drag_target.id_str.len) mem::free(self.drag_target.id_str.ptr);
 	self.drag_target = {};
-	self.dragging = self.pressing = false;
+	self.previewing = self.dragging = self.pressing = false;
 }
 
 fn void end_drag() {
@@ -646,11 +659,16 @@ fn void dispatch_release(sz x, sz y) {
 	if (!g_program) return;
 	sz i = g_program.press_target();
 	any payload = g_program.drag_target.payload;
-	bool moved = x != g_program.press_x || y != g_program.press_y;
+	sz dx = x - g_program.press_x;
+	sz dy = y - g_program.press_y;
+	bool moved = g_program.previewing || dx * dx + dy * dy >= (g_program.layout_metrics.pixels ? 9 : 1);
 	end_drag();
 	if (i < 0) return;
 	xray::ClickTarget[] targets = g_program.click_targets.array_view();
-	if (payload.ptr && moved && xray::dispatch_drop(targets, payload, x, y)) return;
+	if (payload.ptr && moved) {
+		xray::dispatch_drop(targets, payload, x, y);
+		return;
+	}
 	xray::ClickTarget target = targets[i];
 	bool inside = xray::hit_target(targets, x, y) == i;
 	target.fire(target.on_release, x, y);
@@ -729,7 +747,13 @@ fn bool has_focus() => xray::focus_any();
 // anything focusable. Returns true when it took the key, which then does not
 // reach update().
 fn bool dispatch_focus_key(KeyMsg k) {
-	if (!xray::g_focus_runtime || k.action == KEY_RELEASE || k.ctrl || k.alt || k.super) return false;
+	if (k.action == KEY_RELEASE || k.ctrl || k.alt || k.super) return false;
+	if (k.code == ESC && g_program && g_program.previewing) {
+		end_drag();
+		request_redraw();
+		return true;
+	}
+	if (!xray::g_focus_runtime) return false;
 	if (k.code == TAB) return xray::g_focus_runtime.step(k.shift);
 	if (k.action == KEY_PRESS && (k.code == ENTER || (k.code == RUNE && k.rune == ' '))) return xray::activate_focus();
 	return false;

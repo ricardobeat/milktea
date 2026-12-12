@@ -256,17 +256,21 @@ fn void dispatch_context(ClickTarget[] targets, sz x, sz y) {
 	}
 }
 
-fn bool dispatch_drop(ClickTarget[] targets, any payload, sz x, sz y) {
+fn ClickTarget* drop_target(ClickTarget[] targets, sz x, sz y) {
 	for (sz i = targets.len - 1; i >= 0; i--) {
 		ClickTarget* t = &targets[i];
 		if (!t.rect.contains(x, y)) continue;
-		if (t.drop) {
-			sz col, row;
-			t.local(x, y, &col, &row);
-			t.drop(t.id_ptr, payload, col, row);
-			return true;
-		}
+		if (t.drop) return t;
 		if (t.blocks) break;
 	}
-	return false;
+	return null;
+}
+
+fn bool dispatch_drop(ClickTarget[] targets, any payload, sz x, sz y) {
+	ClickTarget* t = drop_target(targets, x, y);
+	if (!t) return false;
+	sz col, row;
+	t.local(x, y, &col, &row);
+	t.drop(t.id_ptr, payload, col, row);
+	return true;
 }

@@ -217,6 +217,6 @@ fn bool ImageView.update(&self, milktea::Msg msg) {
 
 fn xray::Node* ImageView.node(&self) {
 	return xray::image_zoomed(self.image, self.fit, self.zoom, self.x, self.y)
-		.ref(self).focusable().track(&self.bounds).pointer(HAND)
+		.ref(self).focusable().track(&self.bounds).pointer(GRAB)
 		.on_click(&grab_image).on_drag(&drag_image).on_scroll(&zoom_image);
 }

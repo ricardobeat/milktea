@@ -515,6 +515,7 @@ fn void on_event(MtEvent* e) @private {
 			// click reaches its target against the last frame's layout, and
 			// then the model gets the raw message.
 			milktea::dispatch_click(layout_x(g.ptr_x), layout_y(g.ptr_y));
+			update_pointer();
 			milktea::dispatch_hover(layout_x(g.ptr_x), layout_y(g.ptr_y));
 			send({ .kind = milktea::MsgKind.MOUSE, .mouse = mouse_at(MOUSE_LEFT, MOUSE_PRESS) });
 			if (!g.quit && !g.headless && !g.controlled && is_drag_point(g.ptr_x, g.ptr_y)) {
@@ -523,6 +524,7 @@ fn void on_event(MtEvent* e) @private {
 				mt_window_drag();
 				g.button_down = false;
 				milktea::dispatch_release(layout_x(g.ptr_x), layout_y(g.ptr_y));
+				update_pointer();
 				send({ .kind = milktea::MsgKind.MOUSE, .mouse = mouse_at(MOUSE_LEFT, MOUSE_RELEASE) });
 			}
 		case MOUSE_UP:
@@ -530,6 +532,7 @@ fn void on_event(MtEvent* e) @private {
 			if (e.button == 0) {
 				g.button_down = false;
 				milktea::dispatch_release(layout_x(g.ptr_x), layout_y(g.ptr_y));
+				update_pointer();
 			}
 			if (e.button == 0) send({ .kind = milktea::MsgKind.MOUSE, .mouse = mouse_at(MOUSE_LEFT, MOUSE_RELEASE) });
 		case SCROLL:

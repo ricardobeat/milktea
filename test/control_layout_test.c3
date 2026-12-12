@@ -40,6 +40,16 @@ fn void test_context_and_drop_use_topmost_target() @test {
 	xray::collect_click_targets(root, &p.click_targets);
 	milktea::dispatch_context(6, 0);
 	assert(result == 6);
+	assert(milktea::pointer_at(1, 0) == GRAB);
+	milktea::dispatch_click(1, 0);
+	assert(milktea::dispatch_drag(6, 0));
+	assert(milktea::drag_payload().ptr == &payload && milktea::drop_hovered(&result));
+	assert(milktea::pointer_at(6, 0) == GRABBING && milktea::pointer_at(10, 0) == NOT_ALLOWED);
+	xray::Node* preview = p.preview_node(root, { .w = 16, .h = 5 });
+	assert(preview.child_rect(0).x == 5 && root.child_rect(0).x == 0);
+	assert(milktea::dispatch_focus_key({ .code = ESC }));
+	milktea::dispatch_release(6, 0);
+	assert(!milktea::drag_payload().ptr && result == 6);
 	milktea::dispatch_click(1, 0);
 	milktea::dispatch_release(6, 0);
 	assert(result == 14);

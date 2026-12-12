@@ -3,6 +3,7 @@ module controls_gui;
 import milktea;
 import xray;
 import glaze;
+import dye;
 import boba;
 import boba::controls;
 import std::core::string;
@@ -258,9 +259,16 @@ fn xray::Node* Arrange.view(&self) {
 	xray::Node* tracks = xray::vstack().fit_height();
 	foreach (i, &track : self.tracks) {
 		if (i) tracks.add(gap(8));
-		tracks.add(milktea::text(string::tformat(" ⠿  %02d    %s", i + 1, track.name))
-			.height(xray::cells(1)).pointer(HAND).ref(track).drag_source(track).on_drop(&swap_tracks)
-			.style({ .fg = t.text, .bg = t.face }, hover: { .bg = t.edge }, pressed: { .fg = t.ink, .bg = t.accent })
+		bool moving = milktea::drag_payload().ptr == track;
+		bool target = !moving && milktea::drop_hovered(track);
+		xray::Node* preview = milktea::text(string::tformat(" ⠿  %s ", track.name), { .fg = t.ink, .bg = t.accent })
+			.fit_width().height(xray::cells(1)).shadow(milktea::shadow(1, 1, 115, half_blocks: true))
+			.decorate(xray::solid().round(t.button.radius).with_shadow(0, 4, 12, dye::color_rgba(0,0,0,104)).padding(6, 6, 6, 6));
+		String prefix = target ? "⇄" : "⠿";
+		tracks.add(milktea::text(string::tformat(" %s  %02d    %s", prefix, i + 1, track.name))
+			.height(xray::cells(1)).ref(track).drag_source(track, preview).on_drop(&swap_tracks)
+			.style({ .fg = moving ? t.muted : target ? t.ink : t.text, .bg = moving ? t.ink : target ? t.accent : t.face },
+				hover: { .bg = target ? t.accent : moving ? t.ink : t.edge })
 			.decorate(xray::solid().round(t.button.radius).padding(8, 8, 8, 8)));
 	}
 	if (self.dialog.open) {
@@ -269,7 +277,7 @@ fn xray::Node* Arrange.view(&self) {
 	xray::Node* tags = milktea::wrap().fit_height();
 	String[5] labels = { "Instrumental", "Ambient", "Studio", "2026", "Favorites" };
 	foreach (label : labels) tags.add(controls::badge(label));
-	return xray::vstack().fill(1).add(hint("Drag a track onto another to swap them."))
+	return xray::vstack().fill(1).add(hint(milktea::drag_payload().ptr ? "Release to swap · Esc to cancel" : "Drag a track onto another to swap them."))
 		.add(gap(16)).add(tracks).add(gap(22)).add(tags).add(gap(24))
 		.add(xray::hstack().fit_height().with_align(ALIGN_CENTER)
 			.add(hint(self.dialog.result == ACCEPTED ? "Order saved" : "4 tracks").width(xray::fill(1)))

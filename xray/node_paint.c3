@@ -28,7 +28,7 @@ struct PaintResult {
 // is grown as needed and reused across nodes and frames, so callers should
 // hang one off something long-lived and pass its address. Passing null
 // disables blending: those nodes paint opaque.
-fn PaintResult ScreenBuffer.paint(&self, Node* root, ScreenBuffer** scratch = null, sz now_ms = 0) {
+fn PaintResult ScreenBuffer.paint(&self, Node* root, ScreenBuffer** scratch = null, sz now_ms = 0, Node* preview = null) {
 	self.record_begin();
 	bool images = !self.recording();
 	if (images && image_hooks.begin) image_hooks.begin(self);
@@ -41,6 +41,15 @@ fn PaintResult ScreenBuffer.paint(&self, Node* root, ScreenBuffer** scratch = nu
 	self.paint_seq = 0;
 	self.inherit_fg = {};
 	self.paint_node(root, &res, scratch);
+	// A drag preview paints last and participates in neither hit testing nor focus.
+	if (preview) {
+		bool pointer = self.pointer_on;
+		self.pointer_on = false;
+		PaintResult ignored;
+		self.paint_node(preview, &ignored, scratch);
+		self.pointer_on = pointer;
+		res.cursor.has_cursor = false;
+	}
 	self.paint_dx = res.cursor_dx;
 	self.paint_dy = res.cursor_dy;
 	self.paint_extent = {};

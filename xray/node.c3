@@ -305,6 +305,7 @@ struct Node {
 	ClickFn on_drag_fn;
 	ClickFn on_release_fn, on_activate_fn, on_scroll_fn, context_fn;
 	any drag_payload;
+	Node* drag_preview;
 	DropFn drop_fn;
 	StatePaint* pressed_paint;
 	StatePaint* disabled_paint;
@@ -836,8 +837,10 @@ fn Node* Node.on_context(&self, ClickFn handler) {
 }
 
 // The model owns the payload throughout the gesture.
-fn Node* Node.drag_source(&self, any payload) {
+fn Node* Node.drag_source(&self, any payload, Node* preview = null) {
 	self.drag_payload = payload;
+	self.drag_preview = preview;
+	if (self.pointer_shape == DEFAULT) self.pointer_shape = GRAB;
 	return self;
 }
 
@@ -906,6 +909,9 @@ enum PointerShape : char {
 	HAND,  // over a link or something else to press
 	RESIZE_EW, // left-right arrows, for a horizontal slider or divider
 	RESIZE_NS,
+	GRAB,
+	GRABBING,
+	NOT_ALLOWED,
 }
 
 // pointer sets the mouse pointer's look over this node. The topmost node

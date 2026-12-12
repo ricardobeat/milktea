@@ -840,6 +840,12 @@ void mt_set_pointer(int shape) {
 		case 3: sapp_set_mouse_cursor(SAPP_MOUSECURSOR_POINTING_HAND); break;
 		case 4: sapp_set_mouse_cursor(SAPP_MOUSECURSOR_RESIZE_EW); break;
 		case 5: sapp_set_mouse_cursor(SAPP_MOUSECURSOR_RESIZE_NS); break;
+		case 6:
+			sapp_set_mouse_cursor(SAPP_MOUSECURSOR_POINTING_HAND);
+			[[NSCursor openHandCursor] set];
+			break;
+		case 7: sapp_set_mouse_cursor(SAPP_MOUSECURSOR_RESIZE_ALL); break;
+		case 8: sapp_set_mouse_cursor(SAPP_MOUSECURSOR_NOT_ALLOWED); break;
 		default: sapp_set_mouse_cursor(SAPP_MOUSECURSOR_DEFAULT); break;
 	}
 }
