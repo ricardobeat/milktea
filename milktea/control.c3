@@ -15,6 +15,8 @@ import utf8;
 //   screen          the text on screen, a line a row
 //   click T         move to T, press and release
 //   move T          move to T, which hovers it
+//   press T         move to T and hold the button down
+//   release T       move to T and release the button
 //   drag T1 T2      press at T1, move to T2 and release there
 //   scroll T N      N rows at T; positive scrolls towards the end
 //   key SPEC...     ctrl+b, enter, shift+tab, a, ...
@@ -308,7 +310,7 @@ fn void ctl_handle(String line) @local {
 		if (!g_ctl.failed && !g_ctl.owed) ctl_last("ok");
 		return;
 	}
-	ctl_err(ctl_cat("unknown command \"", t[0], "\": tree screen click move drag scroll key type quit"));
+	ctl_err(ctl_cat("unknown command \"", t[0], "\": tree screen click move press release drag scroll key type quit"));
 }
 
 // ctl_tokens splits a line into words at spaces outside quotes. Returns how

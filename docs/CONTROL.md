@@ -57,7 +57,9 @@ allowed, a white dot on red sits in the bottom left corner.
 | `tree` | the nodes on screen, one a line, indented by depth |
 | `screen` | the text on screen, one line a row |
 | `click T` | moves to T, presses and releases |
-| `move T` | moves to T, which hovers it |
+| `move T` | moves to T, dragging if the button is down |
+| `press T` | moves to T and holds the button down across frames |
+| `release T` | moves to T and releases the button |
 | `drag T1 T2` | presses at T1, moves to T2 and releases there |
 | `scroll T N` | scrolls N rows at T; positive scrolls towards the end |
 | `key SPEC...` | sends keys: `ctrl+b`, `enter`, `shift+tab`, `a`, `space`, `f5` |
