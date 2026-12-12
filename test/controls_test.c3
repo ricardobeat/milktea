@@ -543,6 +543,11 @@ fn void test_image_view_zoom_pan_and_reset() @test {
 	xray::Image* image = xray::new_image(&pixels, 2, 1);
 	defer image.destroy();
 	controls::ImageView view = controls::image_view(image);
+	view.bounds = { .w = 100, .h = 25 };
+	view.zoom_at(2, 75, 12.5f);
+	assert(view.x == -25 && view.y == 0);
+	view.reset();
+	view.fit = STRETCH;
 	view.bounds = { .w = 2, .h = 1 };
 	view.magnify(2);
 	view.pan(8, 0);
@@ -579,4 +584,18 @@ fn void test_check_group_is_derived_from_children() @test {
 	assert(group.state() == CHECKED && enabled[1] && enabled[2]);
 	assert(milktea::dispatch_focus_key({ .code = ENTER }));
 	assert(group.state() == UNCHECKED);
+}
+
+fn void test_tag_enter_goes_to_editor_instead_of_first_chip() @test {
+	controls::TagsInput tags = controls::tags_input();
+	tags.add("Keep");
+	milktea::focus(&tags.draft);
+	defer xray::g_focus_runtime.free();
+	xray::Node* row = tags.node();
+	row.solve({ .w = 40, .h = 6 });
+	xray::g_focus_runtime.update(row);
+	tags.update({ .kind = PASTE, .paste = "New" });
+	assert(!milktea::dispatch_focus_key({ .code = ENTER }));
+	tags.update(key(ENTER));
+	assert(tags.count == 2 && tags.tag(0) == "Keep" && tags.tag(1) == "New");
 }

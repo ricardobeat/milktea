@@ -77,23 +77,38 @@ fn void ImageView.reset(&self) {
 }
 
 fn void ImageView.pan(&self, float x, float y) {
-	float max_x = (float)self.bounds.w * (self.zoom - 1) / 2;
-	float max_y = (float)self.bounds.h * (self.zoom - 1) / 2;
+	float w = (float)self.bounds.w;
+	float unit = milktea::layout_metrics().pixels ? 1.0f : 2.0f;
+	float h = (float)self.bounds.h * unit;
+	float ox, oy, dw, dh;
+	self.image.placement(self.fit, w, h, &ox, &oy, &dw, &dh);
+	float max_x = math::max(0.0f, (dw * self.zoom - w) / 2);
+	float max_y = math::max(0.0f, (dh * self.zoom - h) / (2 * unit));
 	self.x = math::clamp(x, -max_x, max_x);
 	self.y = math::clamp(y, -max_y, max_y);
 }
 
-fn void ImageView.magnify(&self, float factor) {
+// Keep the same source pixel underneath the pointer until an edge meets the viewport.
+fn void ImageView.zoom_at(&self, float factor, float x, float y) {
 	float old = self.zoom;
 	self.zoom = math::clamp(old * factor, 1.0f, 16.0f);
-	self.pan(self.x * self.zoom / old, self.y * self.zoom / old);
+	float ratio = self.zoom / old;
+	float dx = x - (float)self.bounds.w / 2;
+	float dy = y - (float)self.bounds.h / 2;
+	self.pan(dx + (self.x - dx) * ratio, dy + (self.y - dy) * ratio);
+}
+
+fn void ImageView.magnify(&self, float factor) {
+	self.zoom_at(factor, (float)self.bounds.w / 2, (float)self.bounds.h / 2);
 }
 
 fn void zoom_image(void* ctx, String id, sz x, sz y) @local {
 	ImageView* view = ctx;
 	milktea::MouseMsg mouse = milktea::scroll_event();
-	float factor = mouse.scroll_precise ? 1.03f : 1.2f;
-	view.magnify(wheel_step() < 0 ? factor : 1 / factor);
+	if (mouse.button != MOUSE_WHEEL_UP && mouse.button != MOUSE_WHEEL_DOWN) return;
+	float factor = mouse.scroll_precise && mouse.scroll_dy != 0
+		? math::exp(mouse.scroll_dy * 0.005f) : (mouse.button == MOUSE_WHEEL_UP ? 1.25f : 0.8f);
+	view.zoom_at(factor, (float)mouse.px, (float)mouse.py);
 }
 
 fn void grab_image(void* ctx, String id, sz x, sz y) @local {

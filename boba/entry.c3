@@ -106,7 +106,7 @@ fn bool TagsInput.update(&self, milktea::Msg msg) {
 	if (!milktea::is_focused(&self.draft)) return false;
 	if (msg.kind == KEY && msg.key.action != KEY_RELEASE) {
 		if (msg.key.code == ENTER || (msg.key.code == RUNE && msg.key.rune == ',')) {
-			if (self.add(self.draft.text())) self.draft.clear();
+			if (self.add(self.draft.text()) || !self.draft.text().trim().len) self.draft.clear();
 			return true;
 		}
 		if (msg.key.code == BACKSPACE && !self.draft.len) {
@@ -119,7 +119,7 @@ fn bool TagsInput.update(&self, milktea::Msg msg) {
 
 fn void remove_tag(void* ctx, String id, sz col, sz row) @local {
 	TagsInput* tags = ctx;
-	tags.remove(xray::event_index());
+	tags.remove(xray::event_index() - 1);
 	milktea::focus(&tags.draft);
 }
 
@@ -127,7 +127,7 @@ fn xray::Node* TagsInput.node(&self, Theme t = current_theme()) {
 	xray::Node* tags = xray::wrap().fit_height();
 	for (sz i = 0; i < self.count; i++) {
 		tags.add(button(string::tformat("%s ×", self.tag(i)), t: t)
-			.id("tag").ref(self).with_index(i).on_activate(&remove_tag));
+			.id("tag").ref(self).with_index(i + 1).on_activate(&remove_tag));
 	}
 	return xray::vstack().fit_height().add(self.count ? tags : null).add(gap(6))
 		.add(input(&self.draft, t: t));
