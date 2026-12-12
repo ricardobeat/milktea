@@ -646,3 +646,16 @@ fn void test_shared_selection_and_clipboard_commands() @test {
 	area.handle_key({ .code = RUNE, .rune = 'x' });
 	assert(area.text() == "x" && area.cursor_row == 0 && area.cursor_col == 1);
 }
+
+fn void test_code_selection_uses_source_offsets_not_line_numbers() @test {
+	controls::CodeBlock code = controls::code_block("left\n\tαβ right");
+	defer code.free();
+	code.node();
+	code.selection.anchor = code.offset_at(1, 12);
+	code.selection.end = code.offset_at(0, 8);
+	assert(code.selected_text() == "ft\n\tαβ");
+	milktea::focus(&code.list);
+	defer milktea::blur();
+	assert(code.update({ .kind = KEY, .key = { .code = RUNE, .rune = 'a', .super = true } }));
+	assert(code.selected_text() == code.source);
+}

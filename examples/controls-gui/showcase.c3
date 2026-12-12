@@ -179,7 +179,7 @@ fn bool Explorer.update(&self, milktea::Msg msg) => self.tree.update(msg) || sel
 
 fn xray::Node* Explorer.view(&self) {
 	xray::Node* left = xray::vstack().add(hint("Files")).add(gap(10)).add(self.tree.node().fill(1));
-	xray::Node* right = xray::vstack().add(hint("100,000 events")).add(gap(10)).add(self.list.node().fill(1));
+	xray::Node* right = xray::vstack().add(hint(string::tformat("%d / 100,000", self.list.scroll.top_row() + 1))).add(gap(10)).add(self.list.node().fill(1));
 	return xray::vstack().fill(1).add(self.split.node(left, right).fill(1))
 		.add(gap(16)).add(controls::separator()).add(gap(10))
 		.add(hint(string::tformat("%s   ·   Event %d", self.files[self.tree.selected()].label, self.list.cursor + 1)));

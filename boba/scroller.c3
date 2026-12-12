@@ -62,7 +62,7 @@ struct ScrollbarStyle {
 	sz min_thumb;
 	sz hit_width;
 	void* ref;
-	xray::ClickFn on_thumb;
+	xray::ClickFn on_thumb, on_drag;
 	xray::ClickFn on_track;
 }
 
@@ -173,7 +173,8 @@ fn xray::Node* Scroller.scrollbar(&self, sz height, ScrollbarStyle style) {
 		.at(0, (sz)math::round(y), xray::Unit.PX);
 	t.add(xray::vstack().width(xray::pixels(style.width)).height(xray::pixels(len))
 		.at(inset, 0, xray::Unit.PX).decorate(xray::solid(style.thumb).round(radius)));
-	if (style.on_thumb) t.id("scrollbar-thumb").ref(style.ref).on_click(style.on_thumb);
+	if (style.on_thumb) t.id("scrollbar-thumb").ref(style.ref).on_click(style.on_thumb).pointer(HAND);
+	if (style.on_drag) t.on_drag(style.on_drag);
 	bar.add(t);
 	return bar;
 }

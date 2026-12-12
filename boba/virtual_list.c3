@@ -22,6 +22,7 @@ struct VirtualList (xray::Content) {
 	boba::Scroller scroll;
 	Theme theme;
 	bool read_only;
+	float drag_from;
 }
 
 fn VirtualList virtual_list(sz count, RowFn row, void* ctx = null) {
@@ -59,6 +60,7 @@ fn bool VirtualList.update(&self, milktea::Msg msg) {
 fn String VirtualList.render(&self, xray::Rect r) @dynamic {
 	if (r.w <= 0 || r.h <= 0) return "";
 	sz page = r.h - (self.scroll.shift() > 0 ? 1 : 0);
+	if (milktea::layout_metrics().pixels && self.scroll.visible != page) milktea::request_redraw();
 	self.scroll.set_content(self.count, page);
 	if (self.scroll.pos_px > self.scroll.max_px()) self.scroll.scroll_to_row(self.count);
 	if (self.cursor >= self.count) self.cursor = math::max((sz)0, self.count - 1);
@@ -67,7 +69,7 @@ fn String VirtualList.render(&self, xray::Rect r) @dynamic {
 	bool guide = self.count > page && r.w > 1;
 	sz width = r.w - (guide ? 1 : 0);
 	sz thumb = guide ? math::max((sz)1, page * page / self.count) : 0;
-	sz top = guide ? first * (page - thumb) / (self.count - page) : 0;
+	sz top = guide ? (first * (page - thumb) + (self.count - page) / 2) / (self.count - page) : 0;
 	DString out = dstring::temp();
 	for (sz i = first; i < last; i++) {
 		if (i != first) out.append_char('\n');
@@ -76,7 +78,7 @@ fn String VirtualList.render(&self, xray::Rect r) @dynamic {
 		if (active) style.bg = self.theme.accent;
 		String line = glaze::truncate_to_width(self.row(self.ctx, i), width);
 		out.append_string(style.with_width(width).render(line));
-		if (guide) {
+		if (guide && !milktea::layout_metrics().pixels) {
 			bool on = i - first >= top && i - first < top + thumb;
 			out.append_string(glaze::style().foreground(on ? self.theme.accent : self.theme.edge).render(on ? "┃" : "│"));
 		}
@@ -95,13 +97,43 @@ fn void list_click(void* ctx, String id, sz x, sz y) @local {
 
 fn void list_scroll(void* ctx, String id, sz x, sz y) @local {
 	VirtualList* list = ctx;
-	if (!list.scroll.handle(milktea::scroll_event())) list.scroll.scroll_to_row(list.scroll.top_row() + wheel_step());
+	milktea::MouseMsg mouse = milktea::scroll_event();
+	if (!list.scroll.handle(mouse) && mouse.action != MOUSE_SCROLL_PHASE) list.scroll.scroll_to_row(list.scroll.top_row() + wheel_step());
+}
+
+fn boba::ScrollbarStyle VirtualList.bar_style(&self) {
+	return { .width = 5, .hit_width = 10, .min_thumb = 24, .track = self.theme.edge, .thumb = self.theme.accent,
+		.ref = self, .on_thumb = &hold_thumb, .on_drag = &slide_thumb, .on_track = &jump_track };
+}
+
+fn void hold_thumb(void* ctx, String id, sz x, sz y) @local {
+	VirtualList* list = ctx;
+	list.drag_from = list.scroll.pos_px;
+}
+
+fn void slide_thumb(void* ctx, String id, sz x, sz y) @local {
+	VirtualList* list = ctx;
+	sz h = list.scroll.visible * milktea::layout_metrics().unit_h();
+	list.scroll.drag_thumb(list.drag_from, (float)xray::drag_dy(), h, list.bar_style());
+}
+
+fn void jump_track(void* ctx, String id, sz x, sz y) @local {
+	VirtualList* list = ctx;
+	sz h = list.scroll.visible * milktea::layout_metrics().unit_h();
+	float dy = (float)xray::event_py() - list.scroll.thumb_mid(h, list.bar_style());
+	list.scroll.drag_thumb(list.scroll.pos_px, dy, h, list.bar_style());
 }
 
 fn xray::Node* VirtualList.node(&self, Theme t = current_theme()) {
 	self.theme = t;
-	return xray::content_node(self).role(LIST).ref(self).focusable().on_click(&list_click)
-		.on_scroll(&list_scroll).pointer(self.read_only ? DEFAULT : HAND).scroll_shift(self.scroll.shift());
+	self.scroll.set_content(self.count, self.scroll.visible);
+	if (self.scroll.pos_px > self.scroll.max_px()) self.scroll.scroll_to_row(self.count);
+	xray::Node* rows = xray::content_node(self).scroll_shift(self.scroll.shift());
+	sz height = self.scroll.visible * milktea::layout_metrics().unit_h();
+	xray::Node* bar = self.scroll.scrollbar(height, self.bar_style());
+	xray::Node* frame = bar ? xray::zstack().add(rows).add(bar.with_justify(JUSTIFY_END)) : rows;
+	return frame.role(LIST).ref(self).focusable().on_click(&list_click)
+		.on_scroll(&list_scroll).pointer(self.read_only ? DEFAULT : HAND);
 }
 
 // A preorder slice represents the hierarchy. The visible index is rebuilt
