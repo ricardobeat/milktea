@@ -17,8 +17,9 @@ struct Theme {
 	// Optional overrides for light surfaces with pastel accents.
 	glaze::Color recessed, accent_text, depth_shadow;
 	bool flat;
-	// Additional points on each side of a rounded text label in a window.
-	sz extra_pad_x;
+	// Absolute points per side. -1 uses the preset's per-control widths.
+	sz padding_x;
+	LabelPadding labels;
 }
 
 fn glaze::Color Theme.well(self) => self.recessed.kind != NONE ? self.recessed : self.ink;
@@ -34,8 +35,18 @@ fn xray::Decoration Theme.control_face(self, xray::Decoration shape) {
 	return shape;
 }
 
+struct LabelPadding {
+	sz button, wide, regular, compact, row, title;
+}
+
+const LabelPadding STANDARD_LABELS = {
+	.button = 16, .wide = 14, .regular = 10, .compact = 9, .row = 8, .title = 0,
+};
+
+fn sz Theme.label_pad_x(self, sz preset) => self.padding_x < 0 ? preset : self.padding_x;
+
 fn xray::Decoration xray::Decoration.label_padding(self, Theme t, sz vertical, sz horizontal) {
-	sz pad = horizontal + t.extra_pad_x;
+	sz pad = t.label_pad_x(horizontal);
 	return self.padding(vertical, pad, vertical, pad);
 }
 
@@ -73,6 +84,7 @@ const Theme DARK = {
 	.button = { .radius = 5, .top = 4, .bottom = 3 },
 	.field = { .radius = 6, .pad_x = 10, .pad_y = 7 },
 	.panel_radius = 8, .popup_radius = 7, .label_gap = 7,
+	.padding_x = -1, .labels = STANDARD_LABELS,
 };
 
 const Theme PAPER = {
@@ -89,6 +101,7 @@ const Theme PAPER = {
 	.button = { .radius = 4, .top = 4, .bottom = 3 },
 	.field = { .radius = 5, .pad_x = 10, .pad_y = 7 },
 	.panel_radius = 7, .popup_radius = 6, .label_gap = 7,
+	.padding_x = -1, .labels = STANDARD_LABELS,
 };
 
 const Theme PINE = {
@@ -105,6 +118,7 @@ const Theme PINE = {
 	.button = { .radius = 2, .top = 4, .bottom = 3 },
 	.field = { .radius = 3, .pad_x = 10, .pad_y = 7 },
 	.panel_radius = 5, .popup_radius = 4, .label_gap = 7,
+	.padding_x = -1, .labels = STANDARD_LABELS,
 };
 
 const Theme PLUM = {
@@ -121,6 +135,7 @@ const Theme PLUM = {
 	.button = { .radius = 8, .top = 4, .bottom = 3 },
 	.field = { .radius = 9, .pad_x = 10, .pad_y = 7 },
 	.panel_radius = 11, .popup_radius = 10, .label_gap = 7,
+	.padding_x = -1, .labels = STANDARD_LABELS,
 };
 
 const Theme NEO = {
@@ -140,5 +155,6 @@ const Theme NEO = {
 	.recessed = { .kind = TRUECOLOR, .r = 0xf1, .g = 0xee, .b = 0xfa },
 	.accent_text = { .kind = TRUECOLOR, .r = 0x60, .g = 0x47, .b = 0xa2 },
 	.depth_shadow = { .kind = TRUECOLOR, .r = 0x44, .g = 0x2c, .b = 0x84, .a = 32 },
-	.flat = true, .extra_pad_x = 4,
+	.flat = true, .padding_x = -1,
+	.labels = { .button = 20, .wide = 18, .regular = 14, .compact = 13, .row = 12, .title = 4 },
 };

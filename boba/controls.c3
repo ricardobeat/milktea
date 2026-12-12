@@ -74,7 +74,7 @@ fn xray::Node* tabs(String[] titles, sz* choice, Theme t = current_theme(), TabM
 			.style({ .fg = active ? t.emphasis() : t.muted, .bg = active && !metrics.pixels ? t.face : t.panel },
 				hover: { .bg = dye::color_rgba(255,255,255,24).blend_over(t.panel) })
 			.fit_width().height(xray::cells(1)).key(title).role(TAB).pointer(HAND)
-			.ref(choice).with_index(i).on_click(&choose).decorate(shape.label_padding(t, 6, 9)));
+			.ref(choice).with_index(i).on_click(&choose).decorate(shape.label_padding(t, 6, t.labels.compact)));
 	}
 	if (!slide) return row;
 
@@ -100,7 +100,7 @@ fn xray::Node* tabs(String[] titles, sz* choice, Theme t = current_theme(), TabM
 
 fn xray::Node* badge(String value, Theme t = current_theme()) {
 	return milktea::text(value, { .fg = t.emphasis(), .bg = t.face, .bold = true })
-		.with_padding(0, 1, 0, 1).fit_width().height(xray::cells(1)).decorate(xray::solid().round(16).label_padding(t, 2, 10));
+		.with_padding(0, 1, 0, 1).fit_width().height(xray::cells(1)).decorate(xray::solid().round(16).label_padding(t, 2, t.labels.regular));
 }
 
 fn xray::Node* avatar(String initials, Theme t = current_theme()) {
@@ -117,7 +117,7 @@ fn xray::Node* avatar(String initials, Theme t = current_theme()) {
 fn xray::Node* chat_bubble(String message, bool outgoing = false, Theme t = current_theme()) {
 	xray::Node* bubble = milktea::text(message, { .fg = outgoing ? t.ink : t.text,
 			.bg = outgoing ? t.accent : t.face })
-		.fit_width().fit_height().decorate(xray::solid().round(t.flat ? t.panel_radius : 12).label_padding(t, 9, 14));
+		.fit_width().fit_height().decorate(xray::solid().round(t.flat ? t.panel_radius : 12).label_padding(t, 9, t.labels.wide));
 	xray::Node* row = xray::hstack().fit_height().with_justify(outgoing ? JUSTIFY_END : JUSTIFY_START);
 	if (milktea::layout_metrics().pixels) return row.add(bubble);
 	bubble.with_padding(0, 1, 0, 1);
@@ -142,7 +142,7 @@ fn xray::Decoration popup_shape(Theme t) @private {
 }
 
 fn xray::Node* popup_box(xray::Node* box, Theme t, bool list = false) @private {
-	if (milktea::layout_metrics().pixels) return box.decorate(list ? popup_shape(t) : popup_shape(t).label_padding(t, 6, 10));
+	if (milktea::layout_metrics().pixels) return box.decorate(list ? popup_shape(t) : popup_shape(t).label_padding(t, 6, t.labels.regular));
 	// List rows carry their own padding and highlight all the way to the frame.
 	glaze::Color bg = list ? t.panel : t.face;
 	sz pad = list ? 0 : 1;

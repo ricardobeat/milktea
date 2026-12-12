@@ -299,7 +299,7 @@ fn xray::Node* Arrange.view(&self) {
 		rows[i] = milktea::text(string::tformat(" ⠿  %02d    %s", i + 1, track.name))
 			.height(xray::cells(1))
 			.style({ .fg = t.text, .bg = t.face }, hover: { .bg = t.edge })
-			.decorate(xray::solid().round(t.button.radius).label_padding(t, 8, 8));
+			.decorate(xray::solid().round(t.button.radius).label_padding(t, 8, t.labels.row));
 	}
 	xray::Node* tracks = self.order.node(rows[..]);
 	if (self.dialog.showing()) {

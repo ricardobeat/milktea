@@ -18,7 +18,7 @@ fn xray::Node* separator(bool vertical = false, Theme t = current_theme()) {
 fn xray::Node* shortcut(String keys, Theme t = current_theme()) {
 	return milktea::text(keys, { .fg = t.text, .bg = t.face, .nowrap = true })
 		.with_padding(0, 1, 0, 1).fit_width().height(xray::cells(1))
-		.decorate(xray::solid().round(t.button.radius).with_border(1, t.edge).label_padding(t, 2, 9));
+		.decorate(xray::solid().round(t.button.radius).with_border(1, t.edge).label_padding(t, 2, t.labels.compact));
 }
 
 // Match the primary modifier used by the platform menu.

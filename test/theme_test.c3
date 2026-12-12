@@ -78,17 +78,21 @@ fn void test_label_spacing_is_theme_owned_and_keeps_cell_widths() @test {
 	milktea::Program* previous = milktea::g_program;
 	milktea::g_program = &p;
 	defer milktea::g_program = previous;
-	controls::Theme custom = controls::DARK;
-	custom.extra_pad_x = 3;
-	foreach (sz pad : { 0, 3, 4 }) {
-		controls::Theme t = pad == 0 ? controls::DARK : pad == 3 ? custom : controls::NEO;
+	assert(controls::button("Save", t: controls::DARK).decoration.pad_left == 16);
+	assert(controls::button("Save", t: controls::NEO).decoration.pad_left == 20);
+	assert(controls::badge("Draft", controls::NEO).decoration.pad_right == 14);
+	controls::Theme t = controls::NEO;
+	t.labels.button = 18;
+	assert(controls::button("Save", t: t).decoration.pad_right == 18);
+	foreach (sz pad : { 0, 3, 12 }) {
+		t.padding_x = pad;
 		p.layout_metrics = xray::pixel_metrics(8, 18);
 		xray::Node* button = controls::button("Save", t: t);
 		xray::Node* badge = controls::badge("Draft", t);
 		xray::Node* row = xray::hstack().add(button).add(badge);
 		row.solve({ .w = 300, .h = 25 }, p.layout_metrics);
-		assert(button.rect().w == 64 + 2 * pad && button.rect().h == 25);
-		assert(badge.rect().w == 60 + 2 * pad);
+		assert(button.rect().w == 32 + 2 * pad && button.rect().h == 25);
+		assert(badge.rect().w == 40 + 2 * pad);
 		row.solve({ .w = 40, .h = 1 });
 		assert(button.rect().w == 6 && badge.rect().w == 7);
 	}

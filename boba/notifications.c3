@@ -88,7 +88,7 @@ fn xray::Node* Toasts.node(&self, Theme t = current_theme()) {
 		if (i) stack.add(gap(6));
 		xray::Symbol shape = n.kind == SUCCESS ? CHECKMARK : n.kind == ERROR ? EXCLAMATION : DOT;
 		xray::Node* item = popup_box(xray::hstack().fit_height().with_gap(1).with_align(ALIGN_CENTER), t)
-			.with_padding(0, 1, 0, 1).decorate(popup_shape(t).label_padding(t, 7, 14).gap(10))
+			.with_padding(0, 1, 0, 1).decorate(popup_shape(t).label_padding(t, 7, t.labels.wide).gap(10))
 			.add(notice_icon(shape, n.kind == SUCCESS ? "✓" : n.kind == ERROR ? "!" : "●", color, 18))
 			.add(milktea::text((String)n.message[:n.len], { .fg = t.text }).fit_width())
 			.add(notice_icon(CROSS, "×", t.muted, 15))
