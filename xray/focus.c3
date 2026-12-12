@@ -190,3 +190,20 @@ fn void focus_free() @private {
 	if (g_focus.targets.is_initialized()) g_focus.targets.free();
 	g_focus.trapped = false;
 }
+
+// A value snapshot, safe across view rebuilds. The next focus_update checks
+// whether a restored target still exists.
+struct FocusBookmark {
+	void* ptr;
+	sz index;
+	char[64] name;
+	usz len;
+}
+
+fn FocusBookmark save_focus() => { g_focus.ptr, g_focus.index, g_focus.buf, g_focus.len };
+
+fn void FocusBookmark.restore(&self) {
+	if (self.ptr) { focus_set(self.ptr); }
+	else { focus_set_named((String)self.name[:self.len]); }
+	g_focus.index = self.index;
+}

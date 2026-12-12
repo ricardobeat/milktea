@@ -111,6 +111,7 @@ fn sz Node.content_height(&self, sz width) {
 	sz pad_y   = f.top + f.bottom;
 	sz inner_w = width - f.left - f.right;
 	if (inner_w < 0) inner_w = 0;
+	if (self.wraps) return pad_y + self.flow({ .w = inner_w }, false);
 
 	if (self.child_count == 0) {
 		sz n = 0;
@@ -184,6 +185,7 @@ fn void Node.solve_layout(&self, Rect area) {
 	// A stack gives each child the full inner rect, subject to that child's
 	// own constraints and its own justify/align — which is how a centered
 	// modal ends up sized to its content in the middle of the screen.
+	if (self.wraps) { self.flow(inner, true); return; }
 	if (self.direction == NodeDirection.STACK) {
 		for (sz i = 0; i < self.child_count; i++) {
 			self.children[i].solve_layout(self.stack_child_rect(inner, self.children[i]));
@@ -314,6 +316,14 @@ fn Rect Node.stack_child_rect(&self, Rect area, Node* child) {
 		? child.offset_y * (child.pinned_px ? 1 : self.layout_metrics.unit_h())
 		: align_offset(child.align, area.h - h);
 
+	if (child.keep_inside) {
+		x -= area.x;
+		y -= area.y;
+		if (x > area.w - w) x = area.w - w;
+		if (y > area.h - h) y = area.h - h;
+		if (x < 0) x = 0;
+		if (y < 0) y = 0;
+	}
 	if (child.anchor) {
 		Rect a = child.anchor.computed_rect;
 		x = a.x - area.x;
@@ -394,4 +404,27 @@ fn sz align_offset(AlignItems a, sz spare) @local {
 		default:
 			return 0;
 	}
+}
+// Measurement and placement share the same line breaks.
+fn sz Node.flow(&self, Rect area, bool place) @private {
+	sz x, y, line;
+	for (sz i = 0; i < self.child_count; i++) {
+		Node* child = self.children[i];
+		sz w = child.natural_width(0);
+		if (w > area.w) w = area.w;
+		if (x > 0 && x + w > area.w) {
+			x = 0;
+			y += line + self.line_gap * self.layout_metrics.unit_h();
+			line = 0;
+		}
+		sz h = child.natural_height(w);
+		if (place) {
+			sz height = h;
+			if (y + height > area.h) height = y < area.h ? area.h - y : 0;
+			child.solve_layout({ area.x + x, area.y + y, w, height });
+		}
+		if (h > line) line = h;
+		x += w + self.layout_gap();
+	}
+	return y + line;
 }

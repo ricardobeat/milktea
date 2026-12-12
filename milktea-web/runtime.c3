@@ -166,6 +166,8 @@ fn void web_mouse(int button, int action, sz col, sz row, sz px, sz py, int mods
 	// Click handlers work without requiring raw mouse messages.
 	if (mode == MOUSE_MODE_NONE) {
 		@pool() {
+			if (action == 0 && button == 2) { dispatch_context(col, row); web_dirty = true; }
+			if (action == 2 && button == 0 && dispatch_drag(col, row)) web_dirty = true;
 			if (action == 0 && button == 0) { dispatch_click(col, row); web_dirty = true; }
 			if (action == 1 && button == 0) { dispatch_release(col, row); web_dirty = true; }
 			if (button >= 4 && dispatch_scroll({ .button = (MouseButton)button, .col = col, .row = row })) web_dirty = true;

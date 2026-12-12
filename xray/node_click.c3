@@ -22,7 +22,9 @@ struct ClickTarget {
 	ClickFn on_hover_in;
 	ClickFn on_hover_out;
 	ClickFn on_drag;
-	ClickFn on_release, on_activate, on_scroll;
+	ClickFn on_release, on_activate, on_scroll, context;
+	any payload;
+	DropFn drop;
 	bool press_style;
 	PointerShape pointer;
 	// The node blocks the pointer for everything collected before it.
@@ -44,7 +46,7 @@ fn void collect_click_targets(Node* n, Vec{ClickTarget}* out) {
 		out.push({ .rect = n.computed_rect, .blocks = true });
 		return;
 	}
-	if (n.on_activate_fn || n.on_release_fn || n.on_scroll_fn || n.pressed_paint || n.on_click_fn != null || n.on_click_outside_fn != null
+	if (n.context_fn || n.drag_payload.ptr || n.drop_fn || n.on_activate_fn || n.on_release_fn || n.on_scroll_fn || n.pressed_paint || n.on_click_fn != null || n.on_click_outside_fn != null
 		|| n.on_hover_in_fn != null || n.on_hover_out_fn != null || n.on_drag_fn != null
 		|| n.pointer_shape != PointerShape.DEFAULT || n.blocks_pointer || n.has_hover()) {
 		out.push({
@@ -63,6 +65,9 @@ fn void collect_click_targets(Node* n, Vec{ClickTarget}* out) {
 			.on_release = n.on_release_fn,
 			.on_activate = n.on_activate_fn,
 			.on_scroll = n.on_scroll_fn,
+			.context = n.context_fn,
+			.payload = n.drag_payload,
+			.drop = n.drop_fn,
 			.press_style = n.pressed_paint != null,
 			.pointer = n.pointer_shape,
 			.blocks = n.blocks_pointer,
@@ -113,7 +118,7 @@ fn sz hit_target(ClickTarget[] targets, sz col, sz row, bool wheel = false) {
 	for (sz i = targets.len - 1; i >= 0; i--) {
 		ClickTarget* t = &targets[i];
 		if (!t.rect.contains(col, row)) continue;
-		if (wheel ? t.on_scroll != null : (t.on_click || t.on_drag || t.on_activate || t.on_release)) return i;
+		if (wheel ? t.on_scroll != null : (t.payload.ptr || t.on_click || t.on_drag || t.on_activate || t.on_release)) return i;
 		if (t.blocks) break;
 	}
 	return -1;
@@ -233,4 +238,32 @@ fn void collect_drag_regions(Node* n, Vec{Rect}* out) {
 	for (sz i = 0; i < n.child_count; i++) {
 		collect_drag_regions(n.children[i], out);
 	}
+}
+
+fn void dispatch_context(ClickTarget[] targets, sz x, sz y) {
+	for (sz i = targets.len - 1; i >= 0; i--) {
+		ClickTarget* t = &targets[i];
+		if (!t.rect.contains(x, y)) continue;
+		if (t.context) {
+			g_event_index = t.item_index;
+			t.context(t.id_ptr, t.id_str, x, y);
+			return;
+		}
+		if (t.blocks) return;
+	}
+}
+
+fn bool dispatch_drop(ClickTarget[] targets, any payload, sz x, sz y) {
+	for (sz i = targets.len - 1; i >= 0; i--) {
+		ClickTarget* t = &targets[i];
+		if (!t.rect.contains(x, y)) continue;
+		if (t.drop) {
+			sz col, row;
+			t.local(x, y, &col, &row);
+			t.drop(t.id_ptr, payload, col, row);
+			return true;
+		}
+		if (t.blocks) break;
+	}
+	return false;
 }

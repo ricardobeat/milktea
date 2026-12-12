@@ -502,6 +502,11 @@ fn void on_event(MtEvent* e) @private {
 		case MOUSE_DOWN:
 			blur_fields();
 			pointer_to(e.x, e.y);
+			if (e.button == 1) {
+				milktea::dispatch_context(layout_x(g.ptr_x), layout_y(g.ptr_y));
+				send({ .kind = MOUSE, .mouse = mouse_at(MOUSE_RIGHT, MOUSE_PRESS) });
+				return;
+			}
 			if (e.button != 0) return;
 			g.button_down = true;
 			g.motion_col = cell_of(g.ptr_x, g.opts.cell_w);

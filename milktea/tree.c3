@@ -38,6 +38,7 @@ alias root    = xray::root;
 alias vstack  = xray::vstack;
 alias hstack  = xray::hstack;
 alias zstack  = xray::zstack;
+alias wrap = xray::wrap;
 alias shadow  = xray::shadow;
 alias inner_shadow = xray::inner_shadow;
 

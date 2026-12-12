@@ -587,14 +587,14 @@ fn void dispatch_click(sz col, sz row) {
 	end_drag();
 	if (hit < 0) return;
 	xray::ClickTarget t = targs[hit];
-	if (!t.on_drag && !t.on_activate && !t.on_release && !t.press_style) return;
+	if (!t.payload.ptr && !t.on_drag && !t.on_activate && !t.on_release && !t.press_style) return;
 	// Keep the original bounds throughout a drag, even if the handle moves.
 	// A target name may belong to a frame arena that is about to be reset.
 	if (t.id_str.len) t.id_str = t.id_str.copy(mem);
 	g_program.drag_target = t;
 	g_program.press_x = col;
 	g_program.press_y = row;
-	g_program.dragging = t.on_drag != null;
+	g_program.dragging = t.on_drag != null || t.payload.ptr != null;
 	g_program.pressing = true;
 }
 
@@ -633,7 +633,7 @@ fn sz Program.press_target(&self) {
 	if (!self.pressing) return -1;
 	xray::ClickTarget* p = &self.drag_target;
 	foreach (i, t : self.click_targets.array_view()) {
-		if (p.id_ptr != t.id_ptr || p.item_index != t.item_index || p.id_str != t.id_str || p.on_drag != t.on_drag
+		if (p.id_ptr != t.id_ptr || p.item_index != t.item_index || p.id_str != t.id_str || p.on_drag != t.on_drag || p.payload.ptr != t.payload.ptr
 			|| p.on_activate != t.on_activate || p.on_release != t.on_release || p.press_style != t.press_style) continue;
 		if (!t.id_ptr && !t.id_str.len && (t.rect.x != p.rect.x || t.rect.y != p.rect.y)) continue;
 		return i;
@@ -645,13 +645,20 @@ fn sz Program.press_target(&self) {
 fn void dispatch_release(sz x, sz y) {
 	if (!g_program) return;
 	sz i = g_program.press_target();
+	any payload = g_program.drag_target.payload;
+	bool moved = x != g_program.press_x || y != g_program.press_y;
 	end_drag();
 	if (i < 0) return;
 	xray::ClickTarget[] targets = g_program.click_targets.array_view();
+	if (payload.ptr && moved && xray::dispatch_drop(targets, payload, x, y)) return;
 	xray::ClickTarget target = targets[i];
 	bool inside = xray::hit_target(targets, x, y) == i;
 	target.fire(target.on_release, x, y);
 	if (inside) target.fire(target.on_activate, x, y);
+}
+
+fn void dispatch_context(sz x, sz y) {
+	if (g_program) xray::dispatch_context(g_program.click_targets.array_view(), x, y);
 }
 
 // A registered wheel handler consumes the event. Without one it still
@@ -1069,14 +1076,15 @@ fn bool dispatch(Program* self, Model model, Msg m) @private {
 	if (m.kind == MOUSE && dispatch_scroll(m.mouse)) return false;
 	// A wheel notch arrives as a press, but it scrolls; it clicks nothing.
 	if (m.kind == MsgKind.MOUSE && m.mouse.action == MouseAction.MOUSE_PRESS
-		&& m.mouse.button != MOUSE_WHEEL_UP && m.mouse.button != MOUSE_WHEEL_DOWN) {
+		&& m.mouse.button == MOUSE_LEFT) {
 		dispatch_click(m.mouse.col, m.mouse.row);
 	}
 	if (m.kind == MsgKind.MOUSE && m.mouse.action == MouseAction.MOUSE_MOTION
 		&& m.mouse.button == MouseButton.MOUSE_LEFT) {
 		dispatch_drag(m.mouse.col, m.mouse.row);
 	}
-	if (m.kind == MOUSE && m.mouse.action == MOUSE_RELEASE) dispatch_release(m.mouse.col, m.mouse.row);
+	if (m.kind == MOUSE && m.mouse.action == MOUSE_PRESS && m.mouse.button == MOUSE_RIGHT) dispatch_context(m.mouse.col, m.mouse.row);
+	if (m.kind == MOUSE && m.mouse.action == MOUSE_RELEASE && m.mouse.button != MOUSE_RIGHT) dispatch_release(m.mouse.col, m.mouse.row);
 	self.stamp_now();
 	if (m.kind == MsgKind.MOUSE
 		&& (m.mouse.action == MouseAction.MOUSE_PRESS

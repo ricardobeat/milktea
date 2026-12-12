@@ -83,6 +83,7 @@ alias DrawCursorFn = fn String(sz x, sz y, bool blink, String under);
 // callback's context: on_click / on_click_outside / on_hover_* take no other.
 // col and row are the press position in cells, useful only when a node spans
 // a region it does not want to divide into sub-targets.
+alias DropFn = fn void(void* ctx, any payload, sz col, sz row);
 alias ClickFn = fn void(void* id, String id_str, sz col, sz row);
 
 // place_cursor puts a caret at a column and row inside a content area, which
@@ -253,6 +254,9 @@ struct Node {
 	bool pinned;
 	// The pinned offset is in layout units (pixels in a window), not cells.
 	bool pinned_px;
+	bool keep_inside;
+	bool wraps;
+	sz line_gap;
 	// A popup follows an earlier sibling or one of its descendants.
 	Node* anchor;
 	bool match_anchor_width;
@@ -296,7 +300,9 @@ struct Node {
 	ClickFn on_hover_in_fn;
 	ClickFn on_hover_out_fn;
 	ClickFn on_drag_fn;
-	ClickFn on_release_fn, on_activate_fn, on_scroll_fn;
+	ClickFn on_release_fn, on_activate_fn, on_scroll_fn, context_fn;
+	any drag_payload;
+	DropFn drop_fn;
 	StatePaint* pressed_paint;
 	StatePaint* disabled_paint;
 	bool is_disabled;
@@ -335,6 +341,14 @@ fn Node* vstack() => new_node(NodeDirection.COLUMN);
 
 // hstack places its children left to right.
 fn Node* hstack() => new_node(NodeDirection.ROW);
+
+// A flow of natural-width children. Both gaps are in cells.
+fn Node* wrap(sz gap = 1, sz line_gap = 0) {
+	Node* row = hstack().with_gap(gap);
+	row.wraps = true;
+	row.line_gap = line_gap;
+	return row;
+}
 
 // zstack gives every child the parent's whole rect. Later children paint over
 // earlier ones.
@@ -654,6 +668,12 @@ fn Node* Node.at(&self, sz x, sz y, Unit unit = CELLS) {
 	return self;
 }
 
+// at_point places a popup at a pointer position and keeps it inside the stack.
+fn Node* Node.at_point(&self, sz x, sz y) {
+	self.keep_inside = true;
+	return self.at(x, y, PX);
+}
+
 // below positions a stack child against a node solved earlier in the same
 // frame. Prefer the bottom edge, flipping above when there is more room.
 fn Node* Node.below(&self, Node* trigger, bool match_width = false) {
@@ -803,6 +823,24 @@ fn Node* Node.on_release(&self, ClickFn handler) {
 fn Node* Node.on_activate(&self, ClickFn handler) {
 	self.on_activate_fn = handler;
 	return self.focusable();
+}
+
+// A context callback receives absolute layout coordinates for positioning
+// an overlay in the window or terminal.
+fn Node* Node.on_context(&self, ClickFn handler) {
+	self.context_fn = handler;
+	return self;
+}
+
+// The model owns the payload throughout the gesture.
+fn Node* Node.drag_source(&self, any payload) {
+	self.drag_payload = payload;
+	return self;
+}
+
+fn Node* Node.on_drop(&self, DropFn handler) {
+	self.drop_fn = handler;
+	return self;
 }
 
 fn Node* Node.on_scroll(&self, ClickFn handler) {
