@@ -395,6 +395,25 @@ fn void test_otp_paste_and_replace() @test {
 	assert(!code.complete() && code.text() == "001");
 }
 
+fn void test_tag_gap_survives_wrapping() @test {
+	milktea::Program p;
+	milktea::Program* previous = milktea::g_program;
+	milktea::g_program = &p;
+	defer milktea::g_program = previous;
+	p.layout_metrics = xray::pixel_metrics(8, 18);
+	controls::TagsInput tags = controls::tags_input();
+	tags.add("red");
+	tags.add("blue");
+	tags.add("green");
+	xray::Node* form = tags.node();
+	form.solve({ .w = 190, .h = 150 }, p.layout_metrics);
+	xray::Node* chips = form.children[0];
+	xray::Rect first = chips.child_rect(0);
+	assert(chips.child_rect(1).x == first.x + first.w + 8);
+	assert(chips.child_rect(2).y == first.y + first.h + 8);
+	assert(form.child_rect(1).y == chips.child_rect(2).y + chips.child_rect(2).h + 8);
+}
+
 fn void test_tags_commit_and_backspace() @test {
 	controls::TagsInput tags = controls::tags_input();
 	milktea::focus(&tags.draft);

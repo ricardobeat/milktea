@@ -409,6 +409,9 @@ fn sz align_offset(AlignItems a, sz spare) @local {
 }
 // Measurement and placement share the same line breaks.
 fn sz Node.flow(&self, Rect area, bool place) {
+	// A pixel gap applies between items and lines, just as in a stack.
+	sz row_gap = self.layout_metrics.pixels && self.decoration.has_gap
+		? self.decoration.gap_px : self.line_gap * self.layout_metrics.unit_h();
 	sz x, y, line;
 	for (sz i = 0; i < self.child_count; i++) {
 		Node* child = self.children[i];
@@ -416,7 +419,7 @@ fn sz Node.flow(&self, Rect area, bool place) {
 		if (w > area.w) w = area.w;
 		if (x > 0 && x + w > area.w) {
 			x = 0;
-			y += line + self.line_gap * self.layout_metrics.unit_h();
+			y += line + row_gap;
 			line = 0;
 		}
 		sz h = child.natural_height(w);

@@ -124,11 +124,13 @@ fn void remove_tag(void* ctx, String id, sz col, sz row) @local {
 }
 
 fn xray::Node* TagsInput.node(&self, Theme t = current_theme()) {
-	xray::Node* tags = xray::wrap().fit_height();
+	xray::Decoration spacing;
+	spacing = spacing.gap(8);
+	xray::Node* tags = xray::wrap(line_gap: 1).fit_height().decorate(spacing);
 	for (sz i = 0; i < self.count; i++) {
 		tags.add(button(string::tformat("%s ×", self.tag(i)), t: t)
 			.id("tag").ref(self).with_index(i + 1).on_activate(&remove_tag));
 	}
-	return xray::vstack().fit_height().add(self.count ? tags : null).add(gap(6))
+	return xray::vstack().fit_height().decorate(spacing).add(self.count ? tags : null)
 		.add(input(&self.draft, t: t));
 }
