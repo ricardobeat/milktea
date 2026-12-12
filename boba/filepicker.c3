@@ -102,7 +102,7 @@ fn void FilePicker.load_dir(&self, String path) {
 	// The browser build has no filesystem: the listing stays empty.
 	$if !$feat(MILKTEA_WEB):
 	@pool() {
-		DIRPtr d = posix::opendir(path.zstr_tcopy());
+		DIRPtr d = posix::opendir(self.current_dir.zstr_tcopy());
 		if (!d) return;
 		defer posix::closedir(d);
 		Posix_dirent* ent;
@@ -111,7 +111,8 @@ fn void FilePicker.load_dir(&self, String path) {
 			// Hidden files are left out, and so is ".", which is the
 			// directory already shown; ".." stays, as the way up.
 			if (name.len == 0 || (name[0] == '.' && name != "..")) continue;
-			sz j = name.len < 63 ? name.len : 63;
+			if (name.len >= self.names[0].len) continue;
+			sz j = name.len;
 			self.names[self.count][:j] = name[:j];
 			self.names[self.count][j] = 0;
 			self.name_lens[self.count] = j;

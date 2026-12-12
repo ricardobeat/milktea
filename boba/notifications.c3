@@ -1,0 +1,64 @@
+module boba::controls;
+
+import milktea;
+import xray;
+import glaze;
+import std::core::string;
+import std::math;
+
+enum NoticeKind : char { INFO, SUCCESS, ERROR }
+
+struct Notice {
+	char[256] message;
+	sz len, until;
+	NoticeKind kind;
+}
+
+struct Toasts {
+	Notice[4] items;
+	sz count;
+}
+
+fn void Toasts.dismiss(&self, sz index) {
+	if (index < 0 || index >= self.count) return;
+	self.count--;
+	for (sz i = index; i < self.count; i++) self.items[i] = self.items[i + 1];
+}
+
+fn void Toasts.push(&self, String text, NoticeKind kind = INFO, sz duration_ms = 3000) {
+	if (self.count == self.items.len) self.dismiss(0);
+	Notice* n = &self.items[self.count++];
+	n.len = math::min(text.len, (sz)n.message.len);
+	while (n.len && n.len < text.len && (text[n.len] & 0xc0) == 0x80) n.len--;
+	n.message[:n.len] = text[:n.len];
+	n.until = duration_ms > 0 ? milktea::frame_ms() + duration_ms : 0;
+	n.kind = kind;
+}
+
+fn void close_notice(void* ctx, String id, sz x, sz y) @local {
+	Toasts* stack = ctx;
+	stack.dismiss(xray::event_index());
+}
+
+// Request just the next expiration. An empty stack needs no timer or node.
+fn xray::Node* Toasts.node(&self, Theme t = current_theme()) {
+	sz now = milktea::frame_ms();
+	for (sz i = self.count; i > 0; i--) {
+		sz due = self.items[i - 1].until;
+		if (due && now >= due) self.dismiss(i - 1);
+	}
+	if (!self.count) return null;
+	xray::Node* stack = xray::vstack().place(JUSTIFY_END, ALIGN_END).with_padding(0, 2, 2, 0);
+	for (sz i = 0; i < self.count; i++) {
+		Notice* n = &self.items[i];
+		glaze::Color color = n.kind == SUCCESS ? t.success : n.kind == ERROR ? t.danger : t.accent;
+		if (i) stack.add(gap(6));
+		stack.add(popup_box(xray::hstack().fit_height().with_gap(1), t)
+			.add(milktea::text(n.kind == SUCCESS ? "✓" : n.kind == ERROR ? "!" : "●", { .fg = color }).fit_width())
+			.add(milktea::text((String)n.message[:n.len], { .fg = t.text }).fit_width())
+			.add(milktea::text("×", { .fg = t.muted }).fit_width())
+			.role(STATUS).ref(self).with_index(i).on_click(&close_notice).pointer(HAND));
+		if (n.until && (!stack.repaint_ms || stack.repaint_ms > n.until - now)) stack.repaint_ms = n.until - now;
+	}
+	return stack;
+}

@@ -421,3 +421,42 @@ fn void test_range_handles_cannot_cross() @test {
 	range.update(key(END));
 	assert(range.high == 1 && range.low == 0.75);
 }
+
+fn void test_dialog_focus_and_result() @test {
+	controls::Dialog dialog;
+	sz trigger;
+	milktea::focus(&trigger);
+	defer milktea::blur();
+	dialog.show();
+	assert(!milktea::is_focused(&trigger));
+	dialog.update(key(ESC));
+	assert(milktea::is_focused(&trigger) && dialog.take() == CANCELLED);
+	dialog.show();
+	dialog.update(key(ENTER));
+	assert(dialog.take() == ACCEPTED && dialog.take() == PENDING);
+}
+
+fn void test_toast_deadlines_and_eviction() @test {
+	controls::Toasts stack;
+	stack.push("First", duration_ms: 0);
+	stack.push("Second");
+	assert(stack.node().repaint_ms > 0);
+	stack.items[1].until = 1;
+	assert(stack.node().repaint_ms == 0 && stack.count == 1);
+	for (sz i = 0; i < 5; i++) stack.push("Saved", SUCCESS);
+	assert(stack.count == 4 && stack.items[0].kind == SUCCESS);
+}
+
+fn void test_file_input_owns_choice_across_cancel() @test {
+	controls::FileInput file = controls::file_input();
+	defer file.free();
+	file.dialog.show();
+	file.picker.count = 1;
+	file.picker.names[0][:4] = "file"[..];
+	file.picker.name_lens[0] = 4;
+	file.update(key(ENTER));
+	assert(file.path() == "./file" && !file.dialog.open);
+	file.dialog.show();
+	file.update(key(ESC));
+	assert(file.path() == "./file");
+}
