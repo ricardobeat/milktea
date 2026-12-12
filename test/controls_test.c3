@@ -381,3 +381,43 @@ fn void test_flexible_columns_share_the_solved_width_across_resizes() @test {
 		assert(table.columns[2].width == 4);
 	}
 }
+
+fn void test_otp_paste_and_replace() @test {
+	controls::OtpInput code = controls::otp_input(4);
+	milktea::focus(&code);
+	defer milktea::blur();
+	code.update({ .kind = PASTE, .paste = " 00-125" });
+	assert(code.complete() && code.text() == "0012");
+	code.update(key(LEFT));
+	code.update(key(RUNE, '9'));
+	assert(code.text() == "0019");
+	code.update(key(BACKSPACE));
+	assert(!code.complete() && code.text() == "001");
+}
+
+fn void test_tags_commit_and_backspace() @test {
+	controls::TagsInput tags = controls::tags_input();
+	milktea::focus(&tags.draft);
+	defer milktea::blur();
+	assert(tags.add("  red ") && !tags.add("red"));
+	tags.update({ .kind = PASTE, .paste = "blue" });
+	tags.update(key(ENTER));
+	assert(tags.count == 2 && tags.tag(1) == "blue");
+	tags.remove(0);
+	assert(tags.tag(0) == "blue");
+	tags.update(key(BACKSPACE));
+	assert(tags.count == 0);
+}
+
+fn void test_range_handles_cannot_cross() @test {
+	controls::RangeSlider range = controls::range_slider(0.25, 0.75);
+	milktea::focus(&range);
+	defer milktea::blur();
+	range.update(key(END));
+	assert(range.low == 0.75);
+	range.update(key(UP));
+	range.update(key(HOME));
+	assert(range.high == range.low);
+	range.update(key(END));
+	assert(range.high == 1 && range.low == 0.75);
+}

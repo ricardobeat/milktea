@@ -20,7 +20,7 @@ fn void choose(void* ctx, String id, sz col, sz row) @private {
 	*value = xray::event_index();
 }
 
-fn xray::Node* mark(bool circle, String title, bool on, Theme t) @local {
+fn xray::Node* mark(bool circle, String title, bool on, Theme t, bool mixed = false) @private {
 	xray::LayoutMetrics metrics = milktea::layout_metrics();
 	xray::Node* indicator;
 	if (metrics.pixels) {
@@ -33,14 +33,14 @@ fn xray::Node* mark(bool circle, String title, bool on, Theme t) @local {
 			indicator.add(xray::vstack().width(xray::pixels(d / 2, 1)).height(xray::pixels(d / 2, 1))
 				.center().decorate(xray::solid(t.ink).round(radius)));
 		} else if (on) {
-			indicator.add(milktea::text("✓", { .fg = t.ink, .bold = true }).center());
+			indicator.add(milktea::text(mixed ? "–" : "✓", { .fg = t.ink, .bold = true }).center());
 		}
 	} else {
-		String symbol = circle ? (on ? "◉" : "○") : (on ? "[✓]" : "[ ]");
+		String symbol = circle ? (on ? "◉" : "○") : mixed ? "[–]" : (on ? "[✓]" : "[ ]");
 		indicator = milktea::text(symbol, { .fg = on ? t.accent : t.muted }).fit_width();
 	}
 	return xray::hstack().fit_width().height(xray::cells(1)).with_gap(1).pointer(HAND)
-		.style({ .fg = t.text }, hover: { .fg = t.accent })
+		.style({ .fg = t.text }, hover: { .fg = t.accent }, focus: { .fg = t.accent })
 		.add(indicator).add(milktea::text(title).fit_width());
 }
 

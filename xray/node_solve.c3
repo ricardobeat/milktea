@@ -406,7 +406,7 @@ fn sz align_offset(AlignItems a, sz spare) @local {
 	}
 }
 // Measurement and placement share the same line breaks.
-fn sz Node.flow(&self, Rect area, bool place) @private {
+fn sz Node.flow(&self, Rect area, bool place) {
 	sz x, y, line;
 	for (sz i = 0; i < self.child_count; i++) {
 		Node* child = self.children[i];

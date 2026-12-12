@@ -139,3 +139,78 @@ fn xray::Node* Split.node(&self, xray::Node* first, xray::Node* second, Theme t 
 	}
 	return row.track(&self.bounds).add(first.fill(w)).add(divider.add(rule)).add(second.fill(SCALE - w));
 }
+
+// Both handles reserve their own diameter, so equal endpoints can still
+// be grabbed independently. Positions share the remaining track length.
+struct RangeSlider {
+	double low, high;
+	bool upper;
+	xray::Rect bounds;
+	sz grab;
+}
+
+fn RangeSlider range_slider(double low = 0, double high = 1) {
+	low = math::clamp(low, 0.0, 1.0);
+	return { .low = low, .high = math::clamp(high, low, 1.0) };
+}
+
+fn void RangeSlider.move(&self, double value) {
+	if (self.upper) { self.high = math::clamp(value, self.low, 1.0); }
+	else { self.low = math::clamp(value, 0.0, self.high); }
+}
+
+fn void drag_range(void* ctx, String id, sz col, sz row) @local {
+	RangeSlider* s = ctx;
+	sz d = milktea::layout_metrics().unit_h();
+	sz travel = s.bounds.w - d * 2;
+	if (travel > 0) s.move((double)(xray::event_px() - s.grab - (s.upper ? d : 0)) / (double)travel);
+}
+
+fn void press_range(void* ctx, String id, sz col, sz row) @local {
+	RangeSlider* s = ctx;
+	sz d = milktea::layout_metrics().unit_h();
+	sz travel = s.bounds.w - d * 2;
+	sz x = xray::event_px();
+	sz lo = (sz)(s.low * (double)travel);
+	sz hi = d + (sz)(s.high * (double)travel);
+	s.upper = x >= (lo + hi + d) / 2;
+	s.grab = x - (s.upper ? hi : lo);
+	if (s.grab < 0 || s.grab >= d) {
+		s.grab = d / 2;
+		drag_range(ctx, id, col, row);
+	}
+}
+
+fn bool RangeSlider.update(&self, milktea::Msg msg) {
+	if (!milktea::is_focused(self) || msg.kind != KEY || msg.key.action == KEY_RELEASE) return false;
+	double v = self.upper ? self.high : self.low;
+	switch (msg.key.code) {
+		case LEFT: self.move(v - 0.01);
+		case RIGHT: self.move(v + 0.01);
+		case HOME: self.move(0);
+		case END: self.move(1);
+		case UP: self.upper = true;
+		case DOWN: self.upper = false;
+		default: return false;
+	}
+	return true;
+}
+
+fn xray::Node* range_thumb(Theme t, bool active) @local {
+	glaze::Color color = active ? t.accent : t.text;
+	if (!milktea::layout_metrics().pixels) return milktea::text(active ? "◉" : "●", { .fg = color }).fit_width();
+	sz d = milktea::layout_metrics().unit_h();
+	return xray::vstack().width(xray::pixels(d)).height(xray::cells(1))
+		.decorate(xray::solid(color).round((float)d / 2).with_border(1, t.accent));
+}
+
+fn xray::Node* RangeSlider.node(&self, Theme t = current_theme()) {
+	sz a = weight(self.low);
+	sz b = weight(self.high);
+	bool focus = milktea::is_focused(self);
+	return xray::hstack().height(xray::cells(1)).with_align(ALIGN_CENTER).ref(self).focusable()
+		.on_click(&press_range).on_drag(&drag_range).track(&self.bounds).pointer(RESIZE_EW)
+		.add(track(a, t.edge, 4)).add(range_thumb(t, focus && !self.upper))
+		.add(track(b - a, t.accent, 4)).add(range_thumb(t, focus && self.upper))
+		.add(track(SCALE - b, t.edge, 4));
+}
