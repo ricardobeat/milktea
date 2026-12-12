@@ -37,12 +37,12 @@ fn void place_row(void* ctx, any payload, sz x, sz y) @local {
 
 fn xray::Node* insertion_slot(Theme t) @local {
 	if (!milktea::layout_metrics().pixels) {
-		return xray::hstack().style({ .bg = t.ink })
-			.add(milktea::text(" ▸ ", { .fg = t.accent }).fit_width())
+		return xray::hstack().style({ .bg = t.background })
+			.add(milktea::text(" ▸ ", { .fg = t.muted }).fit_width())
 			.add(glaze::hline(glaze::NORMAL, t.edge).fill(1));
 	}
-	return xray::vstack().decorate(xray::solid(t.ink).round(t.button.radius)
-		.with_border(1, t.accent).with_inner_shadow(0, 2, 4, dye::color_rgba(0, 0, 0, 110)));
+	return xray::vstack().decorate(xray::solid(t.background).round(t.button.radius)
+		.with_border(1, t.edge).with_inner_shadow(0, 1, 3, dye::color_rgba(0, 0, 0, 48)));
 }
 
 fn xray::Node* ReorderList.node(&self, xray::Node*[] rows, sz gap_px = 8, Theme t = current_theme()) {
