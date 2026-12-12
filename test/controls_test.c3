@@ -491,3 +491,41 @@ fn void test_action_menu_navigation_and_palette() @test {
 	assert(palette.popup.open && palette.take() == -1);
 	palette.update(key(ESC));
 }
+
+fn String count_rendered(void* ctx, sz index) {
+	*(sz*)ctx += 1;
+	return "Line";
+}
+
+fn void test_virtual_list_only_formats_the_visible_slice() @test {
+	sz calls;
+	controls::VirtualList list = controls::virtual_list(1000000, &count_rendered, &calls);
+	list.render({ .w = 20, .h = 8 });
+	assert(calls == 8);
+	list.scroll.scroll_to_row(34000);
+	list.render({ .w = 20, .h = 8 });
+	assert(calls == 16 && list.cursor == 0);
+	list.move_to(list.count);
+	assert(list.cursor == 999999 && list.scroll.top_row() == 999992);
+	list.count = 0;
+	assert(list.render({ .w = 20, .h = 8 }) == "");
+}
+
+fn void test_tree_navigation_preserves_nested_expansion() @test {
+	controls::Branch[4] branches = { { "root", 0, false }, { "src", 1, true }, { "main.c3", 2, false }, { "test", 0, false } };
+	controls::TreeView tree = controls::tree_view(branches[..]);
+	defer tree.free();
+	milktea::focus(&tree.list);
+	defer milktea::blur();
+	assert(tree.list.count == 2);
+	tree.update(key(RIGHT));
+	assert(tree.list.count == 4);
+	tree.update(key(RIGHT));
+	tree.update(key(RIGHT));
+	assert(tree.selected() == 2);
+	tree.update(key(LEFT));
+	tree.update(key(LEFT));
+	assert(tree.selected() == 1 && tree.list.count == 3);
+	tree.update(key(DOWN));
+	assert(tree.selected() == 3);
+}
