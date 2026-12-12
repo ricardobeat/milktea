@@ -333,3 +333,19 @@ fn void test_block_pointer_covers_what_is_beneath() @test {
 	xray::dispatch_hover(targets, 2, 0, {}, 0, 7, 0);
 	assert(hit.left == 1, "moving onto the modal leaves the row");
 }
+
+fn void test_decoration_overrides_only_explicit_dimensions_in_pixels() @test {
+	xray::Node* row = xray::hstack().width(xray::cells(14)).height(xray::cells(4))
+		.with_gap(2).with_padding(1, 1, 1, 1).style({ .pad_left = 1 })
+		.decorate(xray::solid().padding(0, 3, 0, 2).gap(0).width(55).height(20))
+		.add(xray::vstack().width(xray::cells(1))).add(xray::vstack().fill(1));
+	xray::Node* root = xray::root().add(row);
+	root.solve({ .w = 200, .h = 100 }, test_pixels());
+	expect_rect(row.rect(), xray::new_rect(0, 0, 55, 20));
+	expect_rect(row.child_rect(1), xray::new_rect(12, 0, 40, 20));
+	root.solve({ .w = 30, .h = 10 });
+	expect_rect(row.child_rect(1), xray::new_rect(5, 1, 8, 2));
+	row.decorate(xray::solid().width(0));
+	root.solve({ .w = 200, .h = 100 }, test_pixels());
+	assert(row.rect().w == 0 && row.rect().h == 80 && row.layout_gap() == 20);
+}

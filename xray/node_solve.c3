@@ -47,15 +47,18 @@ fn sz Node.natural_height(&self, sz width) {
 // box's border and padding, plus the padding set with with_padding.
 fn Insets Node.frame(&self) {
 	Box b = self.box;
+	sz w = self.layout_metrics.unit_w();
+	sz h = self.layout_metrics.unit_h();
+	bool override = self.layout_metrics.pixels && self.decoration.has_padding;
 	return {
-		.top    = (self.pad_top    + b.pad_top    + (b.border.top.len > 0 ? 1 : 0)) * self.layout_metrics.unit_h()
-			+ (self.layout_metrics.pixels ? self.decoration.pad_top : 0),
-		.right  = (self.pad_right  + b.pad_right  + (b.border.right.len > 0 ? 1 : 0)) * self.layout_metrics.unit_w()
-			+ (self.layout_metrics.pixels ? self.decoration.pad_right : 0),
-		.bottom = (self.pad_bottom + b.pad_bottom + (b.border.bottom.len > 0 ? 1 : 0)) * self.layout_metrics.unit_h()
-			+ (self.layout_metrics.pixels ? self.decoration.pad_bottom : 0),
-		.left   = (self.pad_left   + b.pad_left   + (b.border.left.len > 0 ? 1 : 0)) * self.layout_metrics.unit_w()
-			+ (self.layout_metrics.pixels ? self.decoration.pad_left : 0),
+		.top = (b.border.top.len ? h : 0) + (override ? self.decoration.pad_top
+			: (self.pad_top + b.pad_top) * h),
+		.right = (b.border.right.len ? w : 0) + (override ? self.decoration.pad_right
+			: (self.pad_right + b.pad_right) * w),
+		.bottom = (b.border.bottom.len ? h : 0) + (override ? self.decoration.pad_bottom
+			: (self.pad_bottom + b.pad_bottom) * h),
+		.left = (b.border.left.len ? w : 0) + (override ? self.decoration.pad_left
+			: (self.pad_left + b.pad_left) * w),
 	};
 }
 

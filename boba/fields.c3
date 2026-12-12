@@ -16,8 +16,8 @@ fn xray::Decoration field_shape(bool focused, Theme t) @private {
 }
 
 fn xray::Node* field_box(xray::Node* box, bool focused, Theme t) @private {
-	if (milktea::layout_metrics().pixels) return box.decorate(field_shape(focused, t));
-	return box.style({ .bg = focused ? t.face : t.ink }).with_padding(0, 1, 0, 1);
+	return box.style({ .bg = focused ? t.face : t.ink }).with_padding(0, 1, 0, 1)
+		.decorate(field_shape(focused, t));
 }
 
 fn void edit_at(void* ctx, String id, sz col, sz row) @local {

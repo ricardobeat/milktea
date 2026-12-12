@@ -273,10 +273,14 @@ using the current font metrics before solving. Terminal layout stays in cells.
 `xray::pixels(n, terminal_cells)` gives a node a fixed GUI size independent of
 the font; the optional terminal size defaults to zero cells.
 
-Decoration padding is an additional GUI-only inset, in logical pixels:
+In a pixel layout, explicit decoration padding replaces the node and style
+padding. Decoration `.gap(n)`, `.width(n)` and `.height(n)` override the gap
+and outer dimensions in points. Zero is explicit. Omitted values keep their
+normal layout behavior. For example, this bar uses a one-cell terminal gap
+and a six-point GUI gap.
 
 ```c3
-bar.decorate(xray::linear(top_color, bottom_color)
+bar.with_gap(1).decorate(xray::linear(top_color, bottom_color).gap(6)
     .padding(4, 4, 4, 4)); // top, right, bottom, left
 ```
 

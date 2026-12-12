@@ -52,9 +52,10 @@ fn xray::Node* General.view(General* m) {
 		.add(m.buttons[0].node(BUTTONS[0], FACE, TEXT))
 		.add(m.buttons[1].node(BUTTONS[1], ACCENT, INK))
 		.add(m.buttons[2].node(BUTTONS[2], DANGER, INK));
-	xray::Node* switches = xray::vstack().fit_height();
+	xray::Decoration spacing;
+	xray::Node* switches = xray::vstack().fit_height().with_gap(milktea::screen_height() >= 28 ? 1 : 0)
+		.decorate(spacing.gap(12));
 	foreach (i, label : SWITCHES) {
-		if (i > 0) switches.add(gap(12));
 		switches.add(labelled(label, controls::toggle_switch(&m.switches[i])));
 	}
 	xray::Node* volume = xray::hstack().height(milktea::cells(1))

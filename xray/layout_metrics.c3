@@ -29,6 +29,7 @@ fn void Node.set_layout_metrics(&self, LayoutMetrics metrics) {
 }
 
 fn sz Node.layout_gap(&self) {
+	if (self.layout_metrics.pixels && self.decoration.has_gap) return self.decoration.gap_px;
 	return self.gap * (self.direction == NodeDirection.ROW
 		? self.layout_metrics.unit_w() : self.layout_metrics.unit_h());
 }
@@ -47,6 +48,8 @@ fn Constraint Node.layout_constraint(&self, bool horizontal) {
 }
 
 fn Constraint pixel_constraint(Node* self, Constraint c, bool horizontal) @local {
+	if (horizontal && self.decoration.has_width) return cells(self.decoration.width_px);
+	if (!horizontal && self.decoration.has_height) return cells(self.decoration.height_px);
 	sz unit = horizontal ? self.layout_metrics.unit_w() : self.layout_metrics.unit_h();
 	sz pad = horizontal ? self.decoration.pad_left + self.decoration.pad_right
 		: self.decoration.pad_top + self.decoration.pad_bottom;

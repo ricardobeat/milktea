@@ -153,6 +153,9 @@ fn void ScreenBuffer.paint_node(&self, Node* n, PaintResult* res, ScreenBuffer**
 	// style and then its hover style over them when they apply. The colour
 	// passes down to the subtree and is put back for later siblings.
 	Box box = n.box;
+	if (n.layout_metrics.pixels && n.decoration.has_padding) {
+		box.pad_top = box.pad_right = box.pad_bottom = box.pad_left = 0;
+	}
 	Color parent_fg = self.inherit_fg;
 	defer self.inherit_fg = parent_fg;
 	if (n.fg.kind != ColorKind.NONE) self.inherit_fg = n.fg;
