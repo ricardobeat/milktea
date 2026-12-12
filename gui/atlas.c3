@@ -184,6 +184,23 @@ fn Glyph atlas_symbol(xray::Symbol shape, int size) @private {
 		}
 	}
 	float stroke = star ? 0.039f : 0.061f;
+	switch (shape) {
+		case CHECKMARK:
+			xs = { [0] = -0.36f, [1] = -0.11f, [2] = 0.36f };
+			ys = { [1] = 0.25f, [2] = -0.25f };
+		case CROSS:
+			// Mirror a single diagonal into all four quadrants.
+			edges = 1;
+			xs = ys = { [1] = 0.29f };
+		case EXCLAMATION:
+			edges = 1;
+			xs = {};
+			ys = { [0] = -0.34f, [1] = 0.08f };
+		case DOT:
+			edges = 0;
+			stroke = 0.29f;
+		default:
+	}
 	for (int y = 0; y < size; y++) {
 		for (int x = 0; x < size; x++) {
 			float u = ((float)x + 0.5f) / (float)size - 0.5f;
@@ -196,6 +213,9 @@ fn Glyph atlas_symbol(xray::Symbol shape, int size) @private {
 			if (shape == CHEVRON_UP || shape == CHEVRON_LEFT) v = -v;
 			bool inside = false;
 			float distance = 1;
+			if (shape == CROSS) { u = math::abs(u); v = math::abs(v); }
+			if (shape == DOT) distance = u * u + v * v;
+			if (shape == EXCLAMATION) distance = u * u + (v - 0.31f) * (v - 0.31f);
 			for (int i = 0; i < edges; i++) {
 				float dx = xs[i + 1] - xs[i]; float dy = ys[i + 1] - ys[i];
 				float px = u - xs[i]; float py = v - ys[i];

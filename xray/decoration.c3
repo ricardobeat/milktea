@@ -18,7 +18,10 @@ import std::math;
 //
 // Gradient geometry is normalised to the node's rect (0..1 on each axis), so
 // one Decoration survives the node being laid out at a different size.
-enum Symbol : char { CHEVRON_DOWN, CHEVRON_UP, CHEVRON_RIGHT, CHEVRON_LEFT, STAR, STAR_OUTLINE }
+enum Symbol : char {
+	CHEVRON_DOWN, CHEVRON_UP, CHEVRON_RIGHT, CHEVRON_LEFT, STAR, STAR_OUTLINE,
+	CHECKMARK, CROSS, EXCLAMATION, DOT
+}
 
 fn Decoration symbol(Symbol shape, Color color) => { .kind = SYMBOL, .shape = shape, .color = color };
 

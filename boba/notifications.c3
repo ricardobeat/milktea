@@ -61,6 +61,14 @@ fn void close_notice(void* ctx, String id, sz x, sz y) @local {
 	stack.dismiss(xray::event_index());
 }
 
+fn xray::Node* notice_icon(xray::Symbol shape, String fallback, glaze::Color color, sz size) @local {
+	if (!milktea::layout_metrics().pixels) {
+		return milktea::text(fallback, { .fg = color, .bold = true }).fit_width();
+	}
+	return xray::vstack().width(xray::pixels(size)).height(xray::pixels(size))
+		.decorate(xray::symbol(shape, color));
+}
+
 // Request just the next expiration. An empty stack needs no timer or node.
 fn xray::Node* Toasts.node(&self, Theme t = current_theme()) {
 	sz now = milktea::frame_ms();
@@ -78,10 +86,12 @@ fn xray::Node* Toasts.node(&self, Theme t = current_theme()) {
 		Notice* n = &self.items[i];
 		glaze::Color color = n.kind == SUCCESS ? t.success : n.kind == ERROR ? t.danger : t.accent;
 		if (i) stack.add(gap(6));
-		xray::Node* item = popup_box(xray::hstack().fit_height().with_gap(1), t)
-			.add(milktea::text(n.kind == SUCCESS ? "✓" : n.kind == ERROR ? "!" : "●", { .fg = color }).fit_width())
+		xray::Symbol shape = n.kind == SUCCESS ? CHECKMARK : n.kind == ERROR ? EXCLAMATION : DOT;
+		xray::Node* item = popup_box(xray::hstack().fit_height().with_gap(1).with_align(ALIGN_CENTER), t)
+			.with_padding(0, 1, 0, 1).decorate(popup_shape(t).padding(7, 14, 7, 14).gap(10))
+			.add(notice_icon(shape, n.kind == SUCCESS ? "✓" : n.kind == ERROR ? "!" : "●", color, 18))
 			.add(milktea::text((String)n.message[:n.len], { .fg = t.text }).fit_width())
-			.add(milktea::text("×", { .fg = t.muted }).fit_width())
+			.add(notice_icon(CROSS, "×", t.muted, 15))
 			.role(STATUS).ref(self).with_index(i).on_click(&close_notice).pointer(HAND);
 		if (self.duration_ms) item.transition(self.motion, n.progress);
 		stack.add(item.disabled(n.exiting));
