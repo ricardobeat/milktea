@@ -244,6 +244,8 @@ struct Node {
 	// A leaf cannot hold children: add() on it is an error. text() makes
 	// leaves, because a child would be laid out over the text.
 	bool leaf;
+	String label_text;
+	bool label_nowrap;
 
 	// Effects applied when this node paints. shadow lands under the content,
 	// inner_shadow over it, and alpha blends the content's colors into

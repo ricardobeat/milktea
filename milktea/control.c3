@@ -375,6 +375,7 @@ fn String ctl_row(sz y, sz x0, sz x1) @local {
 
 // ctl_text is what a node shows, its rows trimmed and joined by newlines.
 fn String ctl_text(xray::Node* n) @local {
+	if (n.has_label()) return ctl_trim(n.label_text);
 	xray::Rect r = ctl_cells(n.computed_rect);
 	DString out = dstring::temp();
 	for (sz y = r.y; y < r.y + r.h; y++) {

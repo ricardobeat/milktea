@@ -142,6 +142,15 @@ fn Node* text(String s, glaze::Style style = {}) {
 
 	Node* n = xray::content_node(st).style(style);
 	n.leaf = true;
+	// Keep preformatted strings and explicitly sized Glaze boxes on the grid.
+	if (!style.width && !style.height && !style.min_width && !style.max_width &&
+			!style.italic && !style.underline && !style.align_h.ordinal && !style.align_v.ordinal) {
+		n.label_text = s;
+		n.label_nowrap = style.nowrap;
+		foreach (c : s) {
+			if (c < 32 && c != '\n') { n.label_text = ""; break; }
+		}
+	}
 	return n;
 }
 

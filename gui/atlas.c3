@@ -35,6 +35,7 @@ struct Glyph {
 enum Face : char {
 	TEXT,
 	RULE,
+	LABEL,
 }
 
 struct Atlas {
@@ -49,7 +50,7 @@ struct Atlas {
 	// itself (embed.c3) and keeps its own idea of what it has.
 	uint version;
 	HashMap{ulong, Glyph} glyphs;
-	void*[2] faces;
+	void*[3] faces;
 	char[] scratch;
 }
 
@@ -74,17 +75,20 @@ fn void atlas_reset() @private {
 
 // atlas_set_faces swaps the fonts in. Every glyph cached so far belongs to
 // the old ones, so the atlas starts again.
-fn void atlas_set_faces(void* text, void* rule) @private {
+fn void atlas_set_faces(void* text, void* rule, void* label = null) @private {
+	if (g_atlas.faces[2]) mt_font_close(g_atlas.faces[2]);
 	void* a = g_atlas.faces[0];
 	void* b = g_atlas.faces[1];
 	if (a != null && a != text && a != rule) mt_font_close(a);
 	if (b != null && b != a && b != text && b != rule) mt_font_close(b);
 	g_atlas.faces[0] = text;
 	g_atlas.faces[1] = rule;
+	g_atlas.faces[2] = label;
 	atlas_reset();
 }
 
 fn void atlas_free() @private {
+	if (g_atlas.faces[2]) mt_font_close(g_atlas.faces[2]);
 	void* a = g_atlas.faces[0];
 	void* b = g_atlas.faces[1];
 	if (a != null) mt_font_close(a);
@@ -167,7 +171,7 @@ fn Glyph atlas_glyph(Face face, uint cp) @private {
 // Sample a normalized path with rounded stroke ends, independently of the font.
 fn Glyph atlas_symbol(xray::Symbol shape, int size) @private {
 	size = math::clamp(size, 1, 128);
-	ulong key = (2UL << 32) | (ulong)shape.ordinal << 16 | (ulong)size;
+	ulong key = (3UL << 32) | (ulong)shape.ordinal << 16 | (ulong)size;
 	if (try cached = g_atlas.glyphs.get(key)) return cached;
 	Glyph g = { .w = size, .h = size };
 	if (!atlas_place(size, size, &g.x, &g.y)) return { .missing = true };

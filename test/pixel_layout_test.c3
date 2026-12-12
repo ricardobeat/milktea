@@ -366,3 +366,28 @@ fn void test_fractional_transition_moves_and_fades_descendants() @test {
 	assert(ops[0].decoration.color.a == 128);
 	assert(ops[1].cell.style.fg.a == 128);
 }
+
+fn double label_width(uint cp) => cp == 'i' ? 3.5 : 10.0;
+
+fn void test_proportional_labels_preserve_grid_units() @test {
+	xray::LayoutMetrics metrics = test_pixels();
+	metrics.label_advance = &label_width;
+	xray::Node* narrow = milktea::text("iii").fit_width();
+	xray::Node* wide = milktea::text("WWW").fit_width();
+	xray::Node* fixed = milktea::text("iii").width(xray::cells(4));
+	xray::Node* row = xray::hstack().with_gap(1).add(narrow).add(wide).add(fixed);
+	row.solve({ .w = 160, .h = 20 }, metrics);
+	assert(narrow.rect().w == 11 && wide.rect().w == 30);
+	assert(wide.rect().x == 21 && fixed.rect().w == 40);
+	xray::Node* wrapped = milktea::text("Wi Wi");
+	wrapped.solve({ .w = 20, .h = 40 }, metrics);
+	assert(wrapped.natural_height(20) == 40);
+	xray::ScreenBuffer* buf = xray::new_screen_buffer(16, 2);
+	defer { buf.destroy(); mem::free(buf); }
+	buf.record_paints();
+	buf.paint(wrapped);
+	xray::PaintOp[] ops = buf.paint_ops.array_view();
+	assert(ops.len == 2 && ops[0].label == "Wi" && ops[1].label == "Wi" && ops[1].row == 20);
+	row.solve({ .w = 30, .h = 1 });
+	assert(narrow.rect().w == 3 && wide.rect().w == 3 && fixed.rect().w == 4);
+}

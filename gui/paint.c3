@@ -380,6 +380,17 @@ fn void Painter.paint_view(&self, milktea::View v) {
 				case xray::PaintKind.DECORATION: self.decoration(op.decoration);
 				case xray::PaintKind.TINT: self.tint(op.col, op.row, op.pixels, op.tint);
 				case xray::PaintKind.CELL: self.cell(op.cell, op.col, op.row, true, op.pixels, op.bg_w, op.bg_h);
+				case xray::PaintKind.LABEL:
+					float x = math::round((float)op.col * self.scale);
+					float y = math::round((float)(op.row + self.text_fit.dy) * self.scale);
+					Rgba ink = to_rgba(op.cell.style.fg, WHITE);
+					for (sz i = 0; i < op.label.len;) {
+						uint cp;
+						sz n = utf8::decode(op.label[i..], &cp);
+						if (n < 1) break;
+						x += self.glyph(Face.LABEL, cp, x, y, ink);
+						i += n;
+					}
 				case xray::PaintKind.CLIP: self.clip(op.col, op.row, op.bg_w, op.bg_h);
 			}
 		}

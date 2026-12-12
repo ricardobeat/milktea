@@ -559,9 +559,14 @@ fn xray::Node* MenuBar.dropdown(&self, xray::Node* lead = null) {
 	bool shaped = window && self.panel_shape.kind != xray::DecorationKind.NONE;
 	xray::LayoutMetrics lm = milktea::layout_metrics();
 
-	// The open title's column, counted in cells from the first title.
+	// Measure the same title shapes as the bar, including proportional text.
 	sz title_x = 0;
-	for (sz i = 0; i < self.selected; i++) title_x += glaze::string_width(self.menus[i].title);
+	for (sz i = 0; i < self.selected; i++) {
+		xray::Node* title = milktea::text(self.menus[i].title);
+		if (self.title_shape.kind != NONE) title.decorate(self.title_shape);
+		title.set_layout_metrics(lm);
+		title_x += title.natural_width(lm.unit_h());
+	}
 
 	// A drawn panel brings its own border; the glyph border's cell stays as
 	// padding so the content keeps its place and the panel its size.
@@ -590,18 +595,10 @@ fn xray::Node* MenuBar.dropdown(&self, xray::Node* lead = null) {
 	}
 
 	if (!window) return panel.at(width_of(lead) / lm.unit_w() + title_x, 1);
-	// In a window the bar may be taller than a row and start after the window
-	// buttons and lead, by amounts in points: the panel is placed in whole
-	// cells and the rest is padding on a stack around it.
+	// The bar and title widths are already in window points.
 	sz bar_h = self.bar_height() + self.bar_shape.pad_top + self.bar_shape.pad_bottom;
 	sz left = self.bar_shape.pad_left + milktea::window_chrome().left + width_of(lead);
-	if (self.title_shape.kind != NONE) {
-		left += self.selected * (self.title_shape.pad_left + self.title_shape.pad_right);
-	}
-	xray::Decoration inset;
-	return milktea::root()
-		.decorate(inset.padding(bar_h - lm.unit_h(), 0, 0, left))
-		.add(panel.at(title_x, 1));
+	return milktea::root().add(panel.at(left + title_x, bar_h, PX));
 }
 
 fn xray::Node* MenuBar.item_row(&self, MenuItem it, bool current) {

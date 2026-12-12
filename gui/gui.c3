@@ -25,7 +25,7 @@ struct GuiOptions {
 	String title;
 	int cols;
 	int rows;
-	int cell_w; // zero uses the selected font’s monospace advance
+	int cell_w; // zero follows the reference glyph
 	int cell_h;
 	int font_size;
 	float font_height_ratio; // ascent-to-descent height / em; 0 keeps pixel-height sizing
@@ -51,6 +51,7 @@ struct GuiOptions {
 	// Keeps the window above other apps' windows, as a dialog that waits for
 	// an answer should be. set_always_on_top changes it while running.
 	bool always_on_top;
+	String label_font; // optional proportional face for ordinary text nodes
 }
 
 fn GuiOptions default_options() {
@@ -143,7 +144,7 @@ Gui g @private = { .font_ratio = 1.0f, .buttons_right = CHROME_BUTTONS_RIGHT, .p
 // through an ordinary WINDOW_SIZE message. A zero width follows the font.
 fn void set_cell_size(int cell_w, int cell_h, int font_size) {
 	if (cell_w < 0 || cell_h < 1 || font_size < 1) return;
-	g.req_cell_w = cell_w == 0 ? font_cell_width(font_size, g.font_ratio) : cell_w;
+	g.req_cell_w = cell_w == 0 ? font_cell_width(font_size, g.font_ratio, g.opts.label_font) : cell_w;
 	g.req_cell_h = cell_h;
 	g.req_font_size = font_size;
 	g.size_request = true;
@@ -235,14 +236,14 @@ fn String font_spec() @private {
 
 // Measure before creating the window so its initial size and layout agree.
 // Supersampling avoids rounding the advance down before fitting whole points.
-fn int font_cell_width(int font_size, float height_ratio = 1.0f) {
+fn int font_cell_width(int font_size, float height_ratio = 1.0f, String label_font = "") {
 	float ratio = height_ratio > 0 ? height_ratio : 1.0f;
-	void* face = mt_font_open(font_spec().zstr_tcopy(), font_size * ratio * 8, 0);
+	void* face = mt_font_open((label_font.len ? expand_home(label_font) : font_spec()).zstr_tcopy(), font_size * ratio * 8, 0);
 	if (!face) return math::max(1, font_size / 2);
 	defer mt_font_close(face);
 	MtGlyphInfo glyph;
 	// Both backends return the advance even for a zero-capacity bitmap.
-	mt_font_glyph(face, 'M', &glyph, null, 0);
+	mt_font_glyph(face, label_font.len ? '0' : 'M', &glyph, null, 0);
 	return glyph.advance > 0 ? (glyph.advance + 7) / 8 : math::max(1, font_size / 2);
 }
 
@@ -260,7 +261,9 @@ fn void load_fonts() @private {
 	bool split = o.font_size != o.cell_h;
 	void* rule = split ? mt_font_open(spec, o.cell_h * s, smooth ? 1 : 0) : text;
 	if (text == null) io::eprintn("milktea-gui: no font could be loaded; text will not draw");
-	atlas_set_faces(text, rule);
+	void* label = o.label_font.len ? mt_font_open(expand_home(o.label_font).zstr_tcopy(),
+		math::round(o.font_size * s * ratio), smooth ? 1 : 0) : null;
+	atlas_set_faces(text, rule, label);
 	g_paint.scale = s;
 	g_paint.cell_w = o.cell_w;
 	g_paint.cell_h = o.cell_h;
@@ -352,6 +355,8 @@ fn String? clipboard_read() @private {
 
 fn sz cell_of(float v, int unit) @private => v < 0 ? -1 : xray::floor_cell((sz)v, unit);
 
+fn double label_advance(uint cp) @private => (double)atlas_glyph(Face.LABEL, cp).advance / (double)g.scale;
+
 // set_metrics gives the program the units it lays out in: logical pixels, or
 // with MILKTEA_CELLS whole cells, which the painter still draws in the
 // window but which leave out everything that needs pixels to place.
@@ -363,6 +368,7 @@ fn void set_metrics(milktea::Program* p) @private {
 		return;
 	}
 	p.layout_metrics = xray::pixel_metrics(g.opts.cell_w, g.opts.cell_h);
+	if (g_atlas.faces[2]) p.layout_metrics.label_advance = &label_advance;
 	p.layout_area = { .w = (sz)g.win_w, .h = (sz)g.win_h };
 }
 
@@ -913,6 +919,8 @@ fn void stop() @private {
 	atlas_free();
 	if (g.font_path.ptr) mem::free(g.font_path);
 	g.font_path = "";
+	if (g.opts.label_font.len) mem::free(g.opts.label_font.ptr);
+	g.opts.label_font = "";
 	// The mirror of Program.run()'s teardown: stop accepting, wait for
 	// senders already past their check, then destroy the mutex.
 	p.send_accepting.store(false);
@@ -956,8 +964,9 @@ fn void app_cleanup() @private {
 // an app does, so run() does not return to its caller.
 fn void run(milktea::Model m, GuiOptions opts = default_options()) {
 	g.m = m;
-	if (opts.cell_w == 0) opts.cell_w = font_cell_width(opts.font_size, opts.font_height_ratio);
+	if (opts.cell_w == 0) opts.cell_w = font_cell_width(opts.font_size, opts.font_height_ratio, opts.label_font);
 	g.opts = opts;
+	if (opts.label_font.len) g.opts.label_font = opts.label_font.copy(mem);
 	g.quit = false;
 	g.dirty = true;
 	// A window's input comes from the window, not stdin, so stdin is a spare

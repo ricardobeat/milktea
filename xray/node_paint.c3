@@ -229,7 +229,9 @@ fn void ScreenBuffer.paint_node(&self, Node* n, PaintResult* res, ScreenBuffer**
 	self.paint_dx = inner_area.x - inner.x * uw;
 	self.paint_dy = inner_area.y - inner.y * uh;
 	self.paint_extent = inner_area;
-	if (n.content != null && inner.w > 0 && inner.h > 0) {
+	if (self.recording() && n.has_label()) {
+		if (inner_area.w > 0 && inner_area.h > 0) n.label_size(inner_area.w, self, inner_area);
+	} else if (n.content != null && inner.w > 0 && inner.h > 0) {
 		sz shifted = 0;
 		sz shifted_x = 0;
 		if (&n.content.paint) {
@@ -292,6 +294,7 @@ fn void fade_color(Color* color, char alpha) @local {
 fn void fade_paints(PaintOp[] ops, char alpha) @local {
 	foreach (&op : ops) {
 		switch (op.kind) {
+			case LABEL:
 			case CELL:
 				fade_color(&op.cell.style.fg, alpha);
 				fade_color(&op.cell.style.bg, alpha);

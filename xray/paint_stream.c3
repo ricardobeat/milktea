@@ -4,7 +4,7 @@ module xray;
 // vector surface beneath them instead of inheriting a flattened cell colour.
 // CLIP limits the ops after it to the rect col, row, bg_w x bg_h (layout
 // units); with bg_w 0 it lifts the limit.
-enum PaintKind : char { CELL, DECORATION, TINT, CLIP }
+enum PaintKind : char { CELL, DECORATION, TINT, CLIP, LABEL }
 
 struct PaintOp {
 	PaintKind kind;
@@ -14,6 +14,7 @@ struct PaintOp {
 	Cell cell;
 	Decoration decoration;
 	Color tint;
+	String label;
 }
 
 // The recorder is reached only through these hooks, which record_paints

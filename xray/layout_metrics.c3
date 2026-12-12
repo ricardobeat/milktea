@@ -1,9 +1,12 @@
 module xray;
 
 // Zero-initialized metrics retain terminal cell coordinates.
+alias LabelAdvanceFn = fn double(uint cp);
+
 struct LayoutMetrics {
 	bool pixels;
 	sz cell_w, cell_h;
+	LabelAdvanceFn label_advance;
 }
 
 // PixelConstraintFn converts a node's cell constraint into logical pixels.

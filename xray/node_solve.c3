@@ -74,6 +74,7 @@ fn sz Node.content_width(&self, sz height) {
 
 	if (self.child_count == 0) {
 		sz n = 0;
+		if (self.has_label()) return self.label_size(0).w + pad_x;
 		if (self.content != null && &self.content.measure_width) {
 			n = self.content.measure_width(inner_h / self.layout_metrics.unit_h()) * self.layout_metrics.unit_w();
 		}
@@ -117,6 +118,7 @@ fn sz Node.content_height(&self, sz width) {
 
 	if (self.child_count == 0) {
 		sz n = 0;
+		if (self.has_label()) return self.label_size(inner_w).h + pad_y;
 		if (self.content != null && &self.content.measure) {
 			n = self.content.measure(inner_w / self.layout_metrics.unit_w()) * self.layout_metrics.unit_h();
 		}
