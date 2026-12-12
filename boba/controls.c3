@@ -8,20 +8,6 @@ import glaze;
 import dye;
 import std::core::string;
 
-struct Theme {
-	glaze::Color text, muted, accent, ink, face, edge, panel;
-}
-
-const Theme DARK = {
-	.text   = { .kind = TRUECOLOR, .r = 205, .g = 214, .b = 244 },
-	.muted  = { .kind = TRUECOLOR, .r = 154, .g = 162, .b = 189 },
-	.accent = { .kind = TRUECOLOR, .r = 137, .g = 180, .b = 250 },
-	.ink    = { .kind = TRUECOLOR, .r = 17, .g = 17, .b = 27 },
-	.face   = { .kind = TRUECOLOR, .r = 58, .g = 58, .b = 82 },
-	.edge   = { .kind = TRUECOLOR, .r = 69, .g = 71, .b = 90 },
-	.panel  = { .kind = TRUECOLOR, .r = 39, .g = 39, .b = 58 },
-};
-
 fn xray::Node* gap(sz px) @private => xray::vstack().height(xray::pixels(px, 0));
 
 fn void toggle(void* ctx, String id, sz col, sz row) @private {
@@ -58,12 +44,12 @@ fn xray::Node* mark(bool circle, String title, bool on, Theme t) @local {
 		.add(indicator).add(milktea::text(title).fit_width());
 }
 
-fn xray::Node* checkbox(String title, bool* checked, Theme t = DARK) {
+fn xray::Node* checkbox(String title, bool* checked, Theme t = current_theme()) {
 	return mark(false, title, *checked, t)
 		.role(CHECKBOX).key(title).ref(checked).on_click(&toggle);
 }
 
-fn xray::Node* radio(String title, sz* choice, sz index, Theme t = DARK) {
+fn xray::Node* radio(String title, sz* choice, sz index, Theme t = current_theme()) {
 	return mark(true, title, *choice == index, t)
 		.role(BUTTON).key(title).ref(choice).with_index(index).on_click(&choose);
 }
@@ -73,7 +59,7 @@ struct TabMotion {
 	milktea::Tween left, width;
 }
 
-fn xray::Node* tabs(String[] titles, sz* choice, Theme t = DARK, TabMotion* motion = null) {
+fn xray::Node* tabs(String[] titles, sz* choice, Theme t = current_theme(), TabMotion* motion = null) {
 	xray::LayoutMetrics metrics = milktea::layout_metrics();
 	bool slide = motion != null && metrics.pixels && *choice >= 0 && *choice < titles.len;
 	xray::Node* row = xray::hstack().fit_height().fit_width().role(GROUP);
@@ -110,12 +96,12 @@ fn xray::Node* tabs(String[] titles, sz* choice, Theme t = DARK, TabMotion* moti
 	return xray::zstack().fit_width().fit_height().add(row).add(line);
 }
 
-fn xray::Node* badge(String value, Theme t = DARK) {
+fn xray::Node* badge(String value, Theme t = current_theme()) {
 	return milktea::text(string::tformat(" %s ", value), { .fg = t.accent, .bg = t.face, .bold = true })
 		.fit_width().height(xray::cells(1)).decorate(xray::solid().round(16).padding(2, 0, 2, 0));
 }
 
-fn xray::Node* avatar(String initials, Theme t = DARK) {
+fn xray::Node* avatar(String initials, Theme t = current_theme()) {
 	if (!milktea::layout_metrics().pixels) {
 		return milktea::text(string::tformat(" %s ", initials), { .fg = t.ink, .bg = t.accent, .bold = true })
 			.fit_width().height(xray::cells(1)).role(IMAGE);
@@ -126,7 +112,7 @@ fn xray::Node* avatar(String initials, Theme t = DARK) {
 		.add(milktea::text(initials, { .fg = t.ink, .bold = true }).center());
 }
 
-fn xray::Node* chat_bubble(String message, bool outgoing = false, Theme t = DARK) {
+fn xray::Node* chat_bubble(String message, bool outgoing = false, Theme t = current_theme()) {
 	xray::Node* bubble = milktea::text(message, { .fg = outgoing ? t.ink : t.text,
 			.bg = outgoing ? t.accent : t.face })
 		.fit_width().fit_height().decorate(xray::solid().round(12).padding(9, 14, 9, 14));
@@ -140,16 +126,16 @@ fn xray::Node* chat_bubble(String message, bool outgoing = false, Theme t = DARK
 fn void focus_field(void* ctx, String id, sz col, sz row) @local => milktea::focus(ctx);
 
 // A form label can forward a click to a focusable field.
-fn xray::Node* label(String title, xray::Node* field, Theme t = DARK) {
+fn xray::Node* label(String title, xray::Node* field, Theme t = current_theme()) {
 	xray::Node* caption = milktea::text(title, { .fg = milktea::layout_metrics().pixels ? t.muted : t.accent, .bold = true }).height(xray::cells(1));
 	if (field.can_focus && field.id_ptr) caption.ref(field.id_ptr).on_click(&focus_field).pointer(HAND);
-	return xray::vstack().fit_height().add(caption).add(gap(7)).add(field);
+	return xray::vstack().fit_height().add(caption).add(gap(t.label_gap)).add(field);
 }
 
 // Overlays are ordinary children of a zstack added after the main content.
 // The stack and anchor live only for this frame. Only the bool survives it.
 fn xray::Decoration popup_shape(Theme t) @private {
-	return xray::solid(t.panel).round(7).with_border(1, t.edge)
+	return xray::solid(t.panel).round(t.popup_radius).with_border(1, t.edge)
 		.with_shadow(0, 5, 14, dye::color_rgba(0,0,0,110)).padding(6, 6, 6, 6);
 }
 
@@ -166,14 +152,14 @@ fn xray::Node* popup_box(xray::Node* box, Theme t, bool list = false) @private {
 fn void show(void* ctx, String id, sz col, sz row) @local { *(bool*)ctx = true; }
 fn void hide(void* ctx, String id, sz col, sz row) @local { *(bool*)ctx = false; }
 
-fn xray::Node* tooltip(xray::Node* layer, bool* visible, xray::Node* trigger, String hint, Theme t = DARK) {
+fn xray::Node* tooltip(xray::Node* layer, bool* visible, xray::Node* trigger, String hint, Theme t = current_theme()) {
 	xray::Node* box = xray::hstack().fit_width().fit_height().ref(visible)
 		.on_hover_in(&show).on_hover_out(&hide).add(trigger);
 	if (*visible) milktea::overlay(popup_box(milktea::text(hint, { .fg = t.text }), t).below(box), layer);
 	return box;
 }
 
-fn xray::Node* popover(xray::Node* layer, bool* open, xray::Node* trigger, xray::Node* content, Theme t = DARK) {
+fn xray::Node* popover(xray::Node* layer, bool* open, xray::Node* trigger, xray::Node* content, Theme t = current_theme()) {
 	xray::Node* box = xray::hstack().fit_width().fit_height().ref(open).on_click(&toggle).pointer(HAND).add(trigger);
 	if (*open) milktea::overlay(popup_box(xray::vstack(), t).ref(open).on_click_outside(&hide).block_pointer()
 		.add(content).below(box), layer);

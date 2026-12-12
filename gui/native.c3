@@ -28,12 +28,12 @@ fn xray::Node* field_slot(boba::TextInput* input, controls::Select* select) @loc
 	return xray::vstack().height(xray::pixels(30, 1)).track(&f.bounds).role(input ? TEXT_FIELD : BUTTON);
 }
 
-fn xray::Node* native_input(boba::TextInput* input, controls::Theme t = controls::DARK) {
+fn xray::Node* native_input(boba::TextInput* input, controls::Theme t = controls::current_theme()) {
 	if (!has_native_fields()) return controls::input(input, t: t);
 	return field_slot(input, null);
 }
 
-fn xray::Node* native_select(controls::Select* select, xray::Node* layer = null, controls::Theme t = controls::DARK) {
+fn xray::Node* native_select(controls::Select* select, xray::Node* layer = null, controls::Theme t = controls::current_theme()) {
 	if (!has_native_fields() || select.checked.len || select.filterable) return select.node(layer, t);
 	return field_slot(null, select);
 }

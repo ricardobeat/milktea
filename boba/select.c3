@@ -155,7 +155,7 @@ fn bool Select.update(&self, milktea::Msg msg) {
 	return false;
 }
 
-fn xray::Node* Select.node(&self, xray::Node* layer = null, Theme t = DARK) {
+fn xray::Node* Select.node(&self, xray::Node* layer = null, Theme t = current_theme()) {
 	bool editing = self.open && self.filterable;
 	xray::Node* value = editing
 		? editor(&self.filter, true, t).ref(self).on_click(&edit_filter)

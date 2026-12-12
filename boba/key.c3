@@ -21,6 +21,7 @@ const sz MAX_KEY_BINDINGS = 32;
 // KeyMap holds a set of named key bindings.
 struct KeyMap {
 	KeyBinding[MAX_KEY_BINDINGS] bindings;
+	glaze::Color key_color, action_color;
 	sz count;
 }
 
@@ -106,8 +107,8 @@ fn bool KeyMap.has_binding(&self, String action) {
 // view returns the bindings as a two-column string.
 fn String KeyMap.view(&self) {
 	DString out = dstring::temp();
-	glaze::Style key_style = glaze::style().foreground(glaze::color_hex("#00d7ff")).with_bold(true);
-	glaze::Style act_style = glaze::style().foreground(glaze::color_hex("#cccccc"));
+	glaze::Style key_style = glaze::style().foreground(self.key_color.kind == NONE ? glaze::color_hex("#00d7ff") : self.key_color).with_bold(true);
+	glaze::Style act_style = glaze::style().foreground(self.action_color.kind == NONE ? glaze::color_hex("#cccccc") : self.action_color);
 	for (sz i = 0; i < self.count; i++) {
 		out.append_string(string::tformat("  %-7s  ", key_style.render(self.bindings[i].key)));
 		out.append_string(act_style.render(self.bindings[i].action));

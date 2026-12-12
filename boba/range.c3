@@ -19,7 +19,7 @@ fn xray::Node* track(sz w, glaze::Color color, sz thickness) @local {
 		.style({ .bg = color }).decorate(xray::solid(color).round((float)thickness / 2));
 }
 
-fn xray::Node* progress(double fraction, Theme t = DARK, sz thickness = 4) {
+fn xray::Node* progress(double fraction, Theme t = current_theme(), sz thickness = 4) {
 	sz w = weight(fraction);
 	return xray::hstack().height(xray::pixels(thickness, 1))
 		.add(track(w, t.accent, thickness)).add(track(SCALE - w, milktea::layout_metrics().pixels ? t.ink : t.edge, thickness));
@@ -77,7 +77,7 @@ fn bool Slider.update(&self, milktea::Msg msg) {
 	return true;
 }
 
-fn xray::Node* Slider.node(&self, Theme t = DARK) {
+fn xray::Node* Slider.node(&self, Theme t = current_theme()) {
 	sz w = weight(self.value());
 	sz d = milktea::layout_metrics().unit_h();
 	xray::Node* thumb = xray::vstack().width(xray::pixels(d, 1)).height(xray::cells(1))
@@ -120,7 +120,7 @@ fn void drag_handle(void* ctx, String id, sz col, sz row) @local {
 	if (size > 0) s.ratio = math::clamp(s.start + (double)(p - s.grab) / (double)size, s.min_ratio, 1.0 - s.min_ratio);
 }
 
-fn xray::Node* Split.node(&self, xray::Node* first, xray::Node* second, Theme t = DARK) {
+fn xray::Node* Split.node(&self, xray::Node* first, xray::Node* second, Theme t = current_theme()) {
 	sz w = weight(self.ratio);
 	xray::Node* row = self.vertical ? xray::vstack() : xray::hstack();
 	xray::Node* divider = xray::zstack().ref(self).id("divider")

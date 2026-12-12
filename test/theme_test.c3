@@ -25,3 +25,29 @@ fn void test_theme_scopes_are_typed_and_restore_on_return() @test {
 	};
 	assert(chart_theme().spacing == 1);
 }
+
+import boba;
+import boba::controls;
+import xray;
+
+fn void test_controls_and_custom_widgets_can_share_and_override_presets() @test {
+	boba::Table table = boba::new_table();
+	table.add_column("Title", 8);
+	table.add_row("one");
+	table.add_row("two");
+	table.cursor = 1;
+	controls::Theme custom = controls::PINE;
+	custom.button.radius = 3;
+	milktea::@with_theme(custom) {
+		xray::Node* button = controls::button("Save");
+		assert(button.box.bg.r == custom.face.r && button.decoration.radius == 3);
+		assert(controls::button("Save", t: controls::PAPER).box.bg.r == controls::PAPER.face.r);
+		milktea::@with_theme(controls::PLUM) {
+			table.apply_theme();
+			assert(table.cursor_style.bg.g == controls::PLUM.accent.g);
+		};
+		table.apply_theme();
+		assert(table.cursor_style.bg.g == custom.accent.g && table.cursor == 1);
+	};
+	assert(controls::current_theme().face.r == controls::DARK.face.r);
+}

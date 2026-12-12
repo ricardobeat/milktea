@@ -12,7 +12,7 @@ fn String caret(sz x, sz y, bool blink, String under) @private {
 }
 
 fn xray::Decoration field_shape(bool focused, Theme t) @private {
-	return xray::solid(t.ink).round(6).with_border(1, focused ? t.accent : t.edge).padding(7, 10, 7, 10);
+	return xray::solid(t.ink).round(t.field.radius).with_border(1, focused ? t.accent : t.edge).padding(t.field.pad_y, t.field.pad_x, t.field.pad_y, t.field.pad_x);
 }
 
 fn xray::Node* field_box(xray::Node* box, bool focused, Theme t) @private {
@@ -27,14 +27,13 @@ fn void edit_at(void* ctx, String id, sz col, sz row) @local {
 
 fn xray::Node* editor(boba::TextInput* value, bool focused, Theme t) @private {
 	value.focused = focused;
-	value.focused_style = { .fg = t.text, .nowrap = true };
-	value.blurred_style = value.focused_style;
-	value.placeholder_style.fg = t.muted;
+	value.apply_theme(t);
+	value.focused_style.nowrap = value.blurred_style.nowrap = true;
 	if (milktea::layout_metrics().pixels) value.cursor_style.draw = &caret;
 	return value.node().ref(value).on_click(&edit_at).pointer(TEXT).fill(1);
 }
 
-fn xray::Node* input(boba::TextInput* value, String prefix = "", String suffix = "", Theme t = DARK) {
+fn xray::Node* input(boba::TextInput* value, String prefix = "", String suffix = "", Theme t = current_theme()) {
 	bool focused = milktea::is_focused(value);
 	xray::Node* box = xray::hstack().height(xray::cells(1)).with_gap(1)
 		.ref(value).focusable().role(TEXT_FIELD).pointer(TEXT);
@@ -52,12 +51,10 @@ fn void edit_line_at(void* ctx, String id, sz col, sz row) @local {
 	area.set_cursor(r, c);
 }
 
-fn xray::Node* textarea(boba::Textarea* value, sz rows = 4, Theme t = DARK) {
+fn xray::Node* textarea(boba::Textarea* value, sz rows = 4, Theme t = current_theme()) {
 	value.focused = milktea::is_focused(value);
 	value.show_cursor = false;
-	value.focused_style = { .fg = t.text };
-	value.blurred_style = value.focused_style;
-	value.placeholder_style.fg = t.muted;
+	value.apply_theme(t);
 	if (milktea::layout_metrics().pixels) value.caret.draw = &caret;
 	xray::Node* body = value.node().ref(value).pointer(TEXT).on_click(&edit_line_at);
 	if (!milktea::layout_metrics().pixels) {

@@ -17,11 +17,8 @@ fn void wheel_table(void* ctx, String id, sz col, sz row) @local {
 	scroll_table(ctx, milktea::scroll_event());
 }
 
-fn xray::Node* table(boba::Table* data, Theme t = DARK) {
-	data.header_style = { .fg = t.muted, .bold = true };
-	data.row_style = { .fg = t.text };
-	data.cursor_style = { .fg = t.ink, .bg = t.accent };
-	data.border = { .fg = t.edge };
+fn xray::Node* table(boba::Table* data, Theme t = current_theme()) {
+	data.apply_theme(t);
 	return data.scrolling_node().ref(data).focusable().role(LIST).on_click(&pick_row).on_scroll(&wheel_table).pointer(HAND).track(&data.bounds);
 }
 
@@ -63,11 +60,9 @@ fn void wheel_viewport(void* ctx, String id, sz col, sz row) @local {
 	view.handle_mouse_msg(milktea::scroll_event());
 }
 
-fn xray::Node* viewport(boba::Viewport* view, Theme t = DARK) {
+fn xray::Node* viewport(boba::Viewport* view, Theme t = current_theme()) {
 	view.scroll.rubber_band = false;
-	view.content_style.fg = t.text;
-	view.track_style.fg = t.edge;
-	view.thumb_style.fg = t.accent;
+	view.apply_theme(t);
 	return view.node().ref(view).focusable().on_scroll(&wheel_viewport).track(&view.bounds).pointer(TEXT);
 }
 
