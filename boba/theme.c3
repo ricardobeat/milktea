@@ -43,14 +43,14 @@ const Theme DARK = {
 };
 
 const Theme PAPER = {
-	.text       = { .kind = TRUECOLOR, .r = 0x25, .g = 0x2e, .b = 0x42 },
-	.muted      = { .kind = TRUECOLOR, .r = 0x58, .g = 0x66, .b = 0x7c },
-	.accent     = { .kind = TRUECOLOR, .r = 0x22, .g = 0x55, .b = 0xb2 },
-	.ink        = { .kind = TRUECOLOR, .r = 0xff, .g = 0xff, .b = 0xff },
-	.face       = { .kind = TRUECOLOR, .r = 0xe0, .g = 0xe7, .b = 0xf2 },
-	.edge       = { .kind = TRUECOLOR, .r = 0xb1, .g = 0xbf, .b = 0xd4 },
-	.panel      = { .kind = TRUECOLOR, .r = 0xf4, .g = 0xf7, .b = 0xfc },
-	.background = { .kind = TRUECOLOR, .r = 0xe7, .g = 0xed, .b = 0xf6 },
+	.text       = { .kind = TRUECOLOR, .r = 0x29, .g = 0x2e, .b = 0x37 },
+	.muted      = { .kind = TRUECOLOR, .r = 0x55, .g = 0x5e, .b = 0x6b },
+	.accent     = { .kind = TRUECOLOR, .r = 0x36, .g = 0x5d, .b = 0x9b },
+	.ink        = { .kind = TRUECOLOR, .r = 0xf3, .g = 0xf4, .b = 0xf5 },
+	.face       = { .kind = TRUECOLOR, .r = 0xd8, .g = 0xdc, .b = 0xe1 },
+	.edge       = { .kind = TRUECOLOR, .r = 0xad, .g = 0xb4, .b = 0xbe },
+	.panel      = { .kind = TRUECOLOR, .r = 0xe8, .g = 0xea, .b = 0xed },
+	.background = { .kind = TRUECOLOR, .r = 0xd9, .g = 0xdd, .b = 0xe1 },
 	.danger     = { .kind = TRUECOLOR, .r = 0xb3, .g = 0x28, .b = 0x45 },
 	.success    = { .kind = TRUECOLOR, .r = 0x23, .g = 0x71, .b = 0x4a },
 	.button = { .radius = 4, .top = 4, .bottom = 3 },

@@ -79,10 +79,11 @@ struct FileInput {
 	boba::FilePicker picker;
 	Dialog dialog;
 	DString selection;
+	bool native;
 }
 
-fn FileInput file_input(String start = ".") {
-	FileInput input = { .picker = boba::new_file_picker(start) };
+fn FileInput file_input(String start = ".", bool native = false) {
+	FileInput input = { .native = native, .picker = boba::new_file_picker(start) };
 	input.picker.height = 7;
 	return input;
 }
@@ -95,6 +96,17 @@ fn void FileInput.free(&self) {
 }
 
 fn void FileInput.show(&self) {
+	if (self.native && milktea::has_native_file_picker()) {
+		String path = milktea::open_file_panel(self.picker.current_dir);
+		if (path.len) {
+			self.selection.free();
+			self.selection = dstring::new(mem, path);
+			self.dialog.result = ACCEPTED;
+		} else {
+			self.dialog.result = CANCELLED;
+		}
+		return;
+	}
 	self.picker.load_dir(self.picker.current_dir);
 	self.dialog.show();
 }

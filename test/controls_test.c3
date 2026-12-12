@@ -599,3 +599,17 @@ fn void test_tag_enter_goes_to_editor_instead_of_first_chip() @test {
 	tags.update(key(ENTER));
 	assert(tags.count == 2 && tags.tag(0) == "Keep" && tags.tag(1) == "New");
 }
+
+fn String mock_open_file(String start) @local => start == "docs" ? "docs/file.c3" : "";
+
+fn void test_optional_native_file_picker() @test {
+	milktea::install_window_hooks({ .open_file = &mock_open_file });
+	defer milktea::install_window_hooks({});
+	controls::FileInput file = controls::file_input("docs", native: true);
+	defer file.free();
+	file.show();
+	assert(file.path() == "docs/file.c3" && file.dialog.take() == ACCEPTED);
+	file.picker.current_dir = ".";
+	file.show();
+	assert(file.path() == "docs/file.c3" && file.dialog.take() == CANCELLED);
+}

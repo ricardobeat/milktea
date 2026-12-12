@@ -17,12 +17,26 @@ fn void install_hooks() @private {
 		.zoom = &toggle_zoom,
 	};
 	$if env::DARWIN:
-		if (!g.headless) hooks.set_native_menus = &native_menus;
+		if (!g.headless) {
+			hooks.set_native_menus = &native_menus;
+			hooks.open_file = &open_file_panel;
+		}
 	$endif
 	milktea::install_window_hooks(hooks);
 	// Every app gets the platform's application and Window menus, and with
 	// them Quit on ⌘Q, before it adds menus of its own.
 	native_menus({});
+}
+
+fn String open_file_panel(String start) @local {
+	$if env::DARWIN:
+		char* path = mt_open_file(start.zstr_tcopy());
+		if (!path) return "";
+		defer mt_free(path);
+		return ((ZString)path).str_view().tcopy();
+	$else
+		return "";
+	$endif
 }
 
 fn milktea::WindowChrome chrome() @private {

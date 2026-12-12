@@ -24,7 +24,7 @@ fn void Inputs.init(&self) {
 	self.tags = controls::tags_input();
 	self.tags.add("Design");
 	self.tags.add("Engineering");
-	self.file = controls::file_input();
+	self.file = controls::file_input(native: milktea::has_native_file_picker());
 }
 
 fn bool Inputs.update(&self, milktea::Msg msg) => self.code.update(msg) || self.tags.update(msg);
@@ -33,6 +33,9 @@ fn xray::Node* Inputs.view(&self) {
 	xray::Node* fields = xray::vstack().fit_height()
 		.add(controls::label(self.code.complete() ? "Code complete" : "Verification code", self.code.node().id("code")))
 		.add(gap(22)).add(controls::label("Attachment", self.file.node()));
+	if (milktea::has_native_file_picker()) {
+		fields.add(gap(14)).add(controls::checkbox("Use system file picker", &self.file.native));
+	}
 	return xray::vstack().fill(1).add(controls::fieldset("Access request", fields))
 		.add(gap(24)).add(controls::label("Teams", self.tags.node()))
 		.add(gap(10)).add(hint("Press Enter or comma to add a team."));

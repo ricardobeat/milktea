@@ -36,6 +36,7 @@ struct NativeMenu {
 alias WindowChromeFn = fn WindowChrome();
 alias ChromeHeightFn = fn void(sz height);
 alias NativeMenusFn = fn void(NativeMenu[] menus);
+alias NativeFileFn = fn String(String start);
 alias WindowActionFn = fn void();
 
 struct WindowHooks {
@@ -44,6 +45,7 @@ struct WindowHooks {
 	NativeMenusFn set_native_menus;
 	WindowActionFn minimize;
 	WindowActionFn zoom;
+	NativeFileFn open_file;
 }
 
 WindowHooks g_window_hooks @private;
@@ -85,3 +87,7 @@ fn void minimize_window() {
 fn void zoom_window() {
 	if (g_window_hooks.zoom != null) g_window_hooks.zoom();
 }
+
+// A backend returns a frame-local path or an empty string on cancellation.
+fn bool has_native_file_picker() => g_window_hooks.open_file != null;
+fn String open_file_panel(String start = ".") => has_native_file_picker() ? g_window_hooks.open_file(start) : "";

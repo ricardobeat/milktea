@@ -593,6 +593,18 @@ static MtFieldChange field_change;
 }
 @end
 
+char *mt_open_file(const char *start) {
+	@autoreleasepool {
+		NSOpenPanel *panel = [NSOpenPanel openPanel];
+		panel.canChooseFiles = YES;
+		panel.canChooseDirectories = NO;
+		panel.allowsMultipleSelection = NO;
+		if (start && *start) panel.directoryURL = [NSURL fileURLWithPath:[NSString stringWithUTF8String:start] isDirectory:YES];
+		if ([panel runModal] != NSModalResponseOK || !panel.URL) return NULL;
+		return strdup(panel.URL.fileSystemRepresentation);
+	}
+}
+
 static NSMutableDictionary<NSValue *, MtField *> *native_fields;
 
 void mt_fields_begin(MtFieldChange change) {
@@ -601,7 +613,7 @@ void mt_fields_begin(MtFieldChange change) {
 	for (MtField *field in native_fields.objectEnumerator) field->seen = NO;
 }
 
-static MtField *field_for(void *ctx, Class kind, int x, int y, int w, int h) {
+static MtField *field_for(void *ctx, Class kind, int x, int y, int w, int h, int light) {
 	NSValue *key = [NSValue valueWithPointer:ctx];
 	MtField *entry = native_fields[key];
 	NSView *host = field_host(window());
@@ -626,6 +638,11 @@ static MtField *field_for(void *ctx, Class kind, int x, int y, int w, int h) {
 		[entry release];
 	}
 	entry->seen = YES;
+	NSAppearanceName name = light ? NSAppearanceNameAqua : NSAppearanceNameDarkAqua;
+	if (![entry->control.appearance.name isEqualToString:name]) {
+		entry->control.appearance = [NSAppearance appearanceNamed:name];
+		entry->control.needsDisplay = YES;
+	}
 	// A tall NSTextField keeps its text at the top of its bezel. Center the
 	// native bezel itself in the layout slot, keeping AppKit's text insets.
 	if ([entry->control isKindOfClass:[NSTextField class]]) {
@@ -640,8 +657,8 @@ static MtField *field_for(void *ctx, Class kind, int x, int y, int w, int h) {
 }
 
 void mt_field_input(void *ctx, int x, int y, int w, int h, const char *value,
-		const char *placeholder, int secure, int capacity) {
-	MtField *entry = field_for(ctx, secure ? [NSSecureTextField class] : [NSTextField class], x, y, w, h);
+		const char *placeholder, int secure, int capacity, int light) {
+	MtField *entry = field_for(ctx, secure ? [NSSecureTextField class] : [NSTextField class], x, y, w, h, light);
 	entry->capacity = capacity;
 	NSTextField *input = (NSTextField *)entry->control;
 	input.placeholderString = [NSString stringWithUTF8String:placeholder];
@@ -649,9 +666,11 @@ void mt_field_input(void *ctx, int x, int y, int w, int h, const char *value,
 	if (!input.currentEditor && ![input.stringValue isEqualToString:s]) input.stringValue = s;
 }
 
-void mt_field_select(void *ctx, int x, int y, int w, int h, const char **options, int count, int index) {
-	MtField *entry = field_for(ctx, [NSPopUpButton class], x, y, w, h);
+void mt_field_select(void *ctx, int x, int y, int w, int h, const char **options, int count, int index, int light) {
+	MtField *entry = field_for(ctx, [NSPopUpButton class], x, y, w, h, light);
 	NSPopUpButton *popup = (NSPopUpButton *)entry->control;
+	popup.bezelStyle = NSBezelStyleRounded;
+	popup.bordered = YES;
 	while (popup.numberOfItems > count) [popup removeItemAtIndex:popup.numberOfItems - 1];
 	for (int i = 0; i < count; i++) {
 		NSString *title = [NSString stringWithUTF8String:options[i]];
