@@ -36,17 +36,17 @@ fn bool Choices.update(&self, milktea::Msg msg) {
 	return self.frequency.update(msg) || self.interests.update(msg) || self.city.update(msg);
 }
 
-fn xray::Node* Choices.view(&self, xray::Node* layer) {
+fn xray::Node* Choices.view(&self) {
 	xray::Node* privacy = xray::hstack().fit_height().with_gap(3)
 		.add(controls::radio("Everyone", &self.privacy, 0))
 		.add(controls::radio("Team", &self.privacy, 1))
 		.add(controls::radio("Only me", &self.privacy, 2));
 	return xray::vstack().fill(1)
-		.add(controls::label("Notify me", self.frequency.node(layer).id("frequency")))
+		.add(controls::label("Notify me", self.frequency.node().id("frequency")))
 		.add(gap(22))
-		.add(controls::label("Topics", self.interests.node(layer).id("topics")))
+		.add(controls::label("Topics", self.interests.node().id("topics")))
 		.add(gap(22))
-		.add(controls::label("Home city", self.city.node(layer).id("city")))
+		.add(controls::label("Home city", self.city.node().id("city")))
 		.add(gap(22))
 		.add(controls::label("Profile visibility", privacy))
 		.add(gap(26))
@@ -98,13 +98,13 @@ fn bool Actions.update(&self, milktea::Msg msg) {
 	return true;
 }
 
-fn xray::Node* Actions.view(&self, xray::Node* layer) {
+fn xray::Node* Actions.view(&self) {
 	xray::Node* star = controls::icon_button(self.starred ? "★" : "☆", "Favorite")
 		.id("favorite").ref(self).on_click(&star_clicked);
 	xray::Node* more = controls::icon_button("…", "More").id("more");
 	xray::Node* buttons = xray::hstack().fit_height().with_gap(1)
-		.add(controls::tooltip(layer, &self.tip, star, self.starred ? "Remove favorite" : "Add favorite"))
-		.add(controls::popover(layer, &self.more, more, controls::checkbox("Compact preview", &self.compact)));
+		.add(controls::tooltip(null, &self.tip, star, self.starred ? "Remove favorite" : "Add favorite"))
+		.add(controls::popover(null, &self.more, more, controls::checkbox("Compact preview", &self.compact)));
 	xray::Node* preview = xray::hstack().fit_height()
 		.with_justify(self.align == 0 ? JUSTIFY_START : self.align == 1 ? JUSTIFY_CENTER : JUSTIFY_END)
 		.decorate(xray::solid(INK).round(6).padding(self.compact ? 6 : 18, 12, self.compact ? 6 : 18, 12))
@@ -222,10 +222,10 @@ fn bool Native.update(&self, milktea::Msg msg) {
 	return controls::update_input(&self.name, msg) || self.region.update(msg);
 }
 
-fn xray::Node* Native.view(&self, xray::Node* layer, bool show_fields) {
+fn xray::Node* Native.view(&self, bool show_fields) {
 	bool native = show_fields && native_available();
 	xray::Node* name = native ? name_field(self) : controls::input(&self.name);
-	xray::Node* city = native ? city_field(self, layer) : self.region.node(layer);
+	xray::Node* city = native ? city_field(self) : self.region.node();
 	String summary = string::tformat("%s · %s", self.name.len ? self.name.text() : "Guest", self.region.caption());
 	return xray::vstack().fill(1)
 		.add(controls::label("Name", name.id("name")))

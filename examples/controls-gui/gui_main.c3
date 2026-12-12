@@ -6,7 +6,7 @@ import xray;
 
 fn bool native_available() => milktea_gui::has_native_fields();
 fn xray::Node* name_field(Native* page) => milktea_gui::native_input(&page.name);
-fn xray::Node* city_field(Native* page, xray::Node* layer) => milktea_gui::native_select(&page.region, layer);
+fn xray::Node* city_field(Native* page) => milktea_gui::native_select(&page.region);
 
 fn int main() {
 	Model m = { };

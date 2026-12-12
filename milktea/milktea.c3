@@ -258,6 +258,7 @@ struct Program {
 	// The target a press landed on, while the button that pressed is held
 	// and the target asked for drags (see xray::Node.on_drag).
 	xray::ClickTarget drag_target;
+	Node* frame_overlays;
 	bool dragging;
 	// A frame is owed for a change no message brought (see request_redraw).
 	bool redraw_wanted;
@@ -1979,6 +1980,9 @@ fn void Program.resize_inline(Program* self, xray::Renderer* r, sz rows, sz cols
 fn View Program.draw_model(&self, Model model, bool inline_mode = false) {
 	self.stamp_now();
 	self.motion_frame = false;
+	Node* previous = self.frame_overlays;
+	self.frame_overlays = null;
+	defer self.frame_overlays = previous;
 	Node* root = model.view();
 	View v = inline_mode ? draw_inline(root) : draw(root);
 	if (self.motion_frame && (v.repaint_ms <= 0 || v.repaint_ms > FRAME_MS)) v.repaint_ms = FRAME_MS;

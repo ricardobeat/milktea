@@ -155,7 +155,7 @@ fn bool Select.update(&self, milktea::Msg msg) {
 	return false;
 }
 
-fn xray::Node* Select.node(&self, xray::Node* layer, Theme t = DARK) {
+fn xray::Node* Select.node(&self, xray::Node* layer = null, Theme t = DARK) {
 	bool editing = self.open && self.filterable;
 	xray::Node* value = editing
 		? editor(&self.filter, true, t).ref(self).on_click(&edit_filter)
@@ -180,6 +180,6 @@ fn xray::Node* Select.node(&self, xray::Node* layer, Theme t = DARK) {
 			.id("option").key(self.options[i]).role(LIST_ITEM).ref(self).with_index(i)
 			.on_click(&pick_item).pointer(HAND));
 	}
-	layer.add(list);
+	milktea::overlay(list, layer);
 	return field;
 }

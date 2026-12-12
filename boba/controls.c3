@@ -169,13 +169,13 @@ fn void hide(void* ctx, String id, sz col, sz row) @local { *(bool*)ctx = false;
 fn xray::Node* tooltip(xray::Node* layer, bool* visible, xray::Node* trigger, String hint, Theme t = DARK) {
 	xray::Node* box = xray::hstack().fit_width().fit_height().ref(visible)
 		.on_hover_in(&show).on_hover_out(&hide).add(trigger);
-	if (*visible) layer.add(popup_box(milktea::text(hint, { .fg = t.text }), t).below(box));
+	if (*visible) milktea::overlay(popup_box(milktea::text(hint, { .fg = t.text }), t).below(box), layer);
 	return box;
 }
 
 fn xray::Node* popover(xray::Node* layer, bool* open, xray::Node* trigger, xray::Node* content, Theme t = DARK) {
 	xray::Node* box = xray::hstack().fit_width().fit_height().ref(open).on_click(&toggle).pointer(HAND).add(trigger);
-	if (*open) layer.add(popup_box(xray::vstack(), t).ref(open).on_click_outside(&hide).block_pointer()
-		.add(content).below(box));
+	if (*open) milktea::overlay(popup_box(xray::vstack(), t).ref(open).on_click_outside(&hide).block_pointer()
+		.add(content).below(box), layer);
 	return box;
 }

@@ -183,6 +183,18 @@ fn Node* grid(xray::Cell[] cells, sz w, sz h, ContentCursor cursor = {}) {
 	return xray::content_node(g);
 }
 
+// Queue a stack child during Model.view. Explicit layers also work when
+// building a standalone tree without a running program.
+fn void overlay(Node* child, Node* layer = null) {
+	if (!child) return;
+	if (!layer) {
+		assert(g_program != null, "overlay needs a running view or an explicit stack");
+		if (!g_program.frame_overlays) g_program.frame_overlays = xray::zstack();
+		layer = g_program.frame_overlays;
+	}
+	layer.add(child);
+}
+
 // draw solves the tree against the whole terminal and paints it.
 fn View draw(Node* root) {
 	return draw_in(root, screen_width(), screen_height(), true);
@@ -205,6 +217,7 @@ fn View draw_in(Node* root, sz w, sz h, bool alt) @local {
 	// and freed when the program stops. A view is rebuilt on every keystroke;
 	// a fresh grid each time would churn the heap.
 	if (root == null || w < 1 || h < 1 || g_program == null) return {};
+	if (g_program.frame_overlays) root = xray::root().add(root).add(g_program.frame_overlays);
 	root = control_overlay(root);
 
 	xray::LayoutMetrics metrics = g_program.layout_metrics;

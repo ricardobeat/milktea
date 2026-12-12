@@ -6,7 +6,7 @@ import xray;
 
 fn bool native_available() => false;
 fn xray::Node* name_field(Native* page) => controls::input(&page.name);
-fn xray::Node* city_field(Native* page, xray::Node* layer) => page.region.node(layer);
+fn xray::Node* city_field(Native* page) => page.region.node();
 
 fn int main() {
 	Model m = {};

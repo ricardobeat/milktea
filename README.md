@@ -343,22 +343,19 @@ fn bool Profile.update(&self, milktea::Msg msg) {
     return self.city.update(msg) || controls::update_input(&self.name, msg);
 }
 
-fn milktea::Node* Profile.view(&self, milktea::Node* overlays) {
+fn milktea::Node* Profile.view(&self) {
     return milktea::vstack()
         .add(controls::label("Username", controls::input(&self.name, "@")))
-        .add(controls::label("Location", self.city.node(overlays)))
+        .add(controls::label("Location", self.city.node()))
         .add(controls::checkbox("Send read receipts", &self.receipts));
 }
 ```
 
-In the parent's `view()`, create one overlay stack for this frame. Add it last
-so popups can cover later siblings. Each popup follows the solved position of
-its trigger, including after a resize.
-
-```c3
-milktea::Node* overlays = milktea::root();
-return milktea::root().add(self.profile.view(overlays)).add(overlays);
-```
+A nested component can call `milktea::overlay(popup.below(trigger))` during
+`view()`. The program adds those nodes to a final zstack in call order, after
+measuring the base view. The stack lasts one frame. Selects use this by
+default. Pass an explicit zstack to `self.city.node(layer)` or
+`milktea::overlay(popup, layer)` to control stacking locally.
 
 Keep the model at a stable address. Selects borrow their option strings and
 slices, including the flags passed to `multi_select`. Keep that storage alive

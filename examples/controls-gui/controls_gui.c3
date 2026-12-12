@@ -173,15 +173,15 @@ fn xray::Node* sidebar(Model* m) {
 	return panel(list, 10, 10);
 }
 
-fn xray::Node* Model.body(&self, xray::Node* layer) {
+fn xray::Node* Model.body(&self) {
 	switch (self.page) {
 		case 0: return self.general.view();
-		case 1: return self.choices.view(layer);
+		case 1: return self.choices.view();
 		case 2: return self.forms.view();
-		case 3: return self.actions.view(layer);
+		case 3: return self.actions.view();
 		case 4: return self.messages.view();
 		case 5: return self.data.view();
-		case 6: return self.native.view(layer, !self.menu.open);
+		case 6: return self.native.view(!self.menu.open);
 		default: return milktea::text("Tab       Next field\nShift-Tab Previous field\nF10       Menu bar\nArrows    Navigate a list or slider\nEnter     Choose an item\nEsc       Dismiss or leave the field\nq         Quit outside a field", { .fg = TEXT });
 	}
 }
@@ -197,7 +197,7 @@ fn xray::Node* Model.status(&self, String title) {
 		.add(milktea::text(right, { .fg = DIM }).fit_width());
 }
 
-fn xray::Node* Model.terminal_view(&self, xray::Node* layer, String title) {
+fn xray::Node* Model.terminal_view(&self, String title) {
 	sz w = milktea::screen_width();
 	sz h = milktea::screen_height();
 	bool wide = w >= 66 && h >= 16;
@@ -207,27 +207,26 @@ fn xray::Node* Model.terminal_view(&self, xray::Node* layer, String title) {
 	if (w >= 44) bar.add(milktea::text("◆ Controls", { .fg = ACCENT, .bold = true }).center());
 	xray::Node* content = xray::vstack().fill(1)
 		.add(milktea::text(string::tformat("▸ %s", title), { .fg = TEXT, .bold = true }).height(xray::cells(1)))
-		.add(gap(16)).add(self.body(layer));
+		.add(gap(16)).add(self.body());
 	xray::Node* main = xray::hstack().fill(1).with_gap(1).with_padding(inset, 1, inset, 1);
 	if (wide) main.add(sidebar(self));
 	main.add(panel(content, 0, 0));
 	xray::Node* footer = self.status(title).style({ .bg = PANEL });
 	if (w >= 52) footer.add(milktea::text(wide ? "    ? Help   q Quit" : string::tformat("   1–%d Pages", TUI_PAGES), { .fg = ACCENT }).fit_width());
 	xray::Node* base = xray::vstack().style({ .bg = BG }).add(bar).add(main).add(footer);
-	return milktea::root().style({ .bg = BG }).with_padding(0, mx, 0, mx)
-		.add(base).add(layer).add(self.menu.dropdown());
+	if (self.menu.open) milktea::overlay(xray::zstack().with_padding(0, mx, 0, mx).add(self.menu.dropdown()));
+	return milktea::root().style({ .bg = BG }).with_padding(0, mx, 0, mx).add(base);
 }
 
 fn xray::Node* Model.view(&self) @dynamic {
-	xray::Node* layer = milktea::root();
 	String title = self.page < PAGES.len ? PAGES[self.page] : "Keyboard shortcuts";
-	if (!milktea::layout_metrics().pixels) return self.terminal_view(layer, title);
+	if (!milktea::layout_metrics().pixels) return self.terminal_view(title);
 	xray::Node* content = xray::vstack().fill(1)
 		.add(milktea::text(title, { .fg = TEXT, .bold = true }).height(milktea::cells(1)))
 		.add(gap(12))
 		.add(xray::vstack().height(xray::pixels(1)).decorate(xray::solid(BORDER)))
 		.add(gap(16))
-		.add(self.body(layer));
+		.add(self.body());
 	xray::Decoration margin;
 	xray::Node* main = xray::hstack().fill(1).decorate(margin.padding(12, 12, 12, 12))
 		.add(sidebar(self)).add(xray::vstack().width(xray::pixels(12, 1)))
@@ -237,5 +236,6 @@ fn xray::Node* Model.view(&self) @dynamic {
 		.add(self.menu.node())
 		.add(milktea::text("Controls", { .fg = TEXT, .bold = true }).center());
 	xray::Node* base = xray::vstack().style({ .bg = BG }).add(bar).add(main).add(self.status(title));
-	return milktea::root().add(base).add(layer).add(self.menu.dropdown());
+	milktea::overlay(self.menu.dropdown());
+	return base;
 }

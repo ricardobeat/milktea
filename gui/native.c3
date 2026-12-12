@@ -33,7 +33,7 @@ fn xray::Node* native_input(boba::TextInput* input, controls::Theme t = controls
 	return field_slot(input, null);
 }
 
-fn xray::Node* native_select(controls::Select* select, xray::Node* layer, controls::Theme t = controls::DARK) {
+fn xray::Node* native_select(controls::Select* select, xray::Node* layer = null, controls::Theme t = controls::DARK) {
 	if (!has_native_fields() || select.checked.len || select.filterable) return select.node(layer, t);
 	return field_slot(null, select);
 }
