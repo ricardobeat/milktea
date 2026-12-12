@@ -67,7 +67,7 @@ fn xray::Node* OtpInput.node(&self, Theme t = current_theme()) {
 		String digit = i < self.len ? (String)self.digits[i:1] : "·";
 		row.add(milktea::text(digit).with_padding(0, 1, 0, 1)
 			.style({ .fg = active ? t.ink : t.text, .bg = active ? t.highlight() : t.well() })
-			.decorate(xray::solid().round(t.field.radius).padding(6, 10, 6, 10))
+			.decorate(xray::solid().round(t.field.radius).label_padding(t, 6, 10))
 			.fit_width().height(xray::cells(1)).ref(self).with_index(i).on_click(&digit_clicked).pointer(TEXT));
 	}
 	return row;

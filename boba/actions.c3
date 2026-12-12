@@ -204,7 +204,7 @@ fn xray::Node* ActionMenu.list(&self, Theme t) {
 		xray::Node* row = xray::hstack().with_gap(1).height(xray::cells(1)).role(MENU_ITEM).key(a.label)
 			.style({ .fg = a.disabled ? t.muted : active ? t.ink : t.text, .bg = active ? t.accent : t.panel },
 				hover: { .bg = active ? t.accent : t.face })
-			.with_padding(0, 1, 0, 0).decorate(xray::solid().round(t.button.radius).padding(5, 9, 5, 0))
+			.with_padding(0, 1, 0, 0).decorate(xray::solid().round(t.button.radius).padding(5, 9 + t.extra_pad_x, 5, t.extra_pad_x))
 			.add(milktea::text(label, { .nowrap = true }).width(xray::fill(1)))
 			.add(a.children.len && milktea::layout_metrics().pixels
 				? chevron(CHEVRON_RIGHT, active ? t.ink : t.muted).height(xray::cells(1))

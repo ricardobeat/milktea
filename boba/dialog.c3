@@ -218,5 +218,5 @@ fn xray::Node* option_row(String label, bool active, Theme t) @private {
 	return milktea::text(label).style({ .fg = active ? t.ink : t.text, .bg = active ? t.accent : t.panel, .nowrap = true },
 		hover: { .bg = active ? t.accent : t.face })
 		.height(xray::cells(1)).pointer(HAND).role(MENU_ITEM)
-		.decorate(xray::solid().round(t.button.radius).padding(4, 8, 4, 8));
+		.decorate(xray::solid().round(t.button.radius).label_padding(t, 4, 8));
 }

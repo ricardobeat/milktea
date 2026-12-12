@@ -299,13 +299,14 @@ fn xray::Node* Arrange.view(&self) {
 		rows[i] = milktea::text(string::tformat(" ⠿  %02d    %s", i + 1, track.name))
 			.height(xray::cells(1))
 			.style({ .fg = t.text, .bg = t.face }, hover: { .bg = t.edge })
-			.decorate(xray::solid().round(t.button.radius).padding(8, 8, 8, 8));
+			.decorate(xray::solid().round(t.button.radius).label_padding(t, 8, 8));
 	}
 	xray::Node* tracks = self.order.node(rows[..]);
 	if (self.dialog.showing()) {
 		self.dialog.present("Save track order?", milktea::text("Apply this order to the preview?", { .fg = t.text }).fit_height(), "Save");
 	}
-	xray::Node* tags = milktea::wrap().fit_height();
+	xray::Decoration spacing;
+	xray::Node* tags = milktea::wrap().fit_height().decorate(spacing.gap(8));
 	String[5] labels = { "Instrumental", "Ambient", "Studio", "2026", "Favorites" };
 	foreach (label : labels) tags.add(controls::badge(label));
 	return xray::vstack().fill(1).add(hint(milktea::drag_payload().ptr ? "Release to insert · Esc to cancel" : "Drag a track to change the order."))

@@ -515,8 +515,13 @@ rounded controls and soft shadows on floating surfaces. Custom controls can
 use `t.emphasis()` for accent text, `t.well()` for recessed surfaces and
 `t.control_face(shape)` to respect the theme's flat style.
 
-Pick a preset, change a copy and build
-the subtree inside `milktea::@with_theme`. Controls read the closest enclosing
+In windows, `t.extra_pad_x` adds space on each side of a text label. Neo
+adds four points and the other presets add zero. Custom controls can use
+`shape.label_padding(t, 2, 10)` for two points vertically and ten plus the
+theme adjustment horizontally. Fields use `t.field.pad_x` independently.
+
+Pick a preset, change a copy and build the subtree inside
+`milktea::@with_theme`. Controls read the closest enclosing
 `controls::Theme` during construction. The default is Dark. An explicit
 `t:` argument takes precedence for that control.
 

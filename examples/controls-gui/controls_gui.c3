@@ -175,7 +175,7 @@ fn xray::Node* sidebar(Model* m) {
 			.style({ .bg = sel ? t.accent : t.panel }, hover: { .bg = sel ? t.accent : t.face })
 			.height(milktea::cells(1))
 			.id(label).ref(m).with_index(i).on_click(&page_clicked).pointer(HAND)
-			.decorate(xray::solid().round(t.button.radius).padding(CONTROL_PAD_Y, 0, CONTROL_PAD_Y, 0)));
+			.decorate(xray::solid().round(t.button.radius).label_padding(t, CONTROL_PAD_Y, 0)));
 	}
 	if (terminal && milktea::screen_height() >= 26) {
 		list.add(xray::vstack().fill(1))
@@ -248,7 +248,8 @@ fn xray::Node* Model.gallery(&self) {
 	self.menu.panel_shadow = milktea::shadow(1, 1, t.flat ? 35 : 145, half_blocks: true);
 	self.menu = self.menu.with_shapes(
 		xray::solid().with_inner_shadow(0, -1, 0, t.edge).padding(TITLE_PAD_Y, 8, TITLE_PAD_Y, 8),
-		xray::solid().round(t.button.radius), xray::solid().round(t.button.radius).padding(4, 9, 4, 9),
+		xray::solid().round(t.button.radius).label_padding(t, 0, 0),
+		xray::solid().round(t.button.radius).label_padding(t, 4, 9),
 		xray::solid().round(t.popup_radius).with_border(1, t.edge).padding(5, 5, 5, 5)
 			.with_shadow(0, 5, 16, t.shadow_color(110)));
 	String title = self.page < PAGES.len ? PAGES[self.page] : "Keyboard shortcuts";

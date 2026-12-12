@@ -17,6 +17,8 @@ struct Theme {
 	// Optional overrides for light surfaces with pastel accents.
 	glaze::Color recessed, accent_text, depth_shadow;
 	bool flat;
+	// Additional points on each side of a rounded text label in a window.
+	sz extra_pad_x;
 }
 
 fn glaze::Color Theme.well(self) => self.recessed.kind != NONE ? self.recessed : self.ink;
@@ -30,6 +32,11 @@ fn glaze::Color Theme.shadow_color(self, char opacity) {
 fn xray::Decoration Theme.control_face(self, xray::Decoration shape) {
 	if (self.flat) shape.shadow = shape.inner_shadow = false;
 	return shape;
+}
+
+fn xray::Decoration xray::Decoration.label_padding(self, Theme t, sz vertical, sz horizontal) {
+	sz pad = horizontal + t.extra_pad_x;
+	return self.padding(vertical, pad, vertical, pad);
 }
 
 struct ButtonStyle {
@@ -133,5 +140,5 @@ const Theme NEO = {
 	.recessed = { .kind = TRUECOLOR, .r = 0xf1, .g = 0xee, .b = 0xfa },
 	.accent_text = { .kind = TRUECOLOR, .r = 0x60, .g = 0x47, .b = 0xa2 },
 	.depth_shadow = { .kind = TRUECOLOR, .r = 0x44, .g = 0x2c, .b = 0x84, .a = 32 },
-	.flat = true,
+	.flat = true, .extra_pad_x = 4,
 };

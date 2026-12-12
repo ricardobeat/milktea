@@ -48,7 +48,8 @@ fn xray::Node* button_face(String label, glaze::Color face, glaze::Color fg,
 	if (face.kind == NONE) face = t.face;
 	if (fg.kind == NONE) fg = t.text;
 	glaze::Color lit = dye::color_rgba(255, 255, 255, 36).blend_over(face);
-	sz pad = icon ? 9 : 16;
+	sz extra = icon ? 0 : t.extra_pad_x;
+	sz pad = (icon ? 9 : 16) + extra;
 	xray::Decoration d = highlight(xray::solid()).padding(t.button.top, pad, t.button.bottom, pad);
 	if (down) {
 		d = xray::solid(dye::color_rgba(0, 0, 0, 54).blend_over(face))
@@ -63,7 +64,7 @@ fn xray::Node* button_face(String label, glaze::Color face, glaze::Color fg,
 	if (trailing) {
 		item = xray::hstack().with_align(ALIGN_CENTER).with_gap(1)
 			.add(label.len ? item.fit_width() : null).add(trailing);
-		d = d.padding(t.button.top, 9, t.button.bottom, pad);
+		d = d.padding(t.button.top, 9 + extra, t.button.bottom, pad);
 	}
 	item.style({ .fg = fg, .bg = face }, hover: { .bg = lit }, focus: { .bg = lit },
 			pressed: { .bg = dye::color_rgba(0, 0, 0, 60).blend_over(face) })
@@ -146,6 +147,7 @@ fn xray::Node* toggle_switch(milktea::Tween* state, Theme theme = current_theme(
 fn xray::Node* segmented(String[] options, sz* chosen, Theme t = current_theme()) {
 	if (!milktea::layout_metrics().pixels) return button_group(options, chosen, t);
 	const sz INSET = 3;
+	sz pad = 14 + t.extra_pad_x;
 	xray::Node* row = xray::hstack().fit_width().fit_height()
 		.decorate(t.control_face(xray::solid(t.well())
 			.round(t.button.radius + 2)
@@ -161,7 +163,7 @@ fn xray::Node* segmented(String[] options, sz* chosen, Theme t = current_theme()
 				.with_shadow(0.0f, 1.0f, 2.0f, dye::color_rgba(0, 0, 0, 120))
 				.with_inner_shadow(0.0f, 1.0f, 0.0f, dye::color_rgba(255, 255, 255, 30))
 			: xray::solid(xray::color_transparent());
-		seg.decorate(t.control_face(face).padding(t.button.top - INSET, 14, t.button.bottom - INSET, 14));
+		seg.decorate(t.control_face(face).padding(t.button.top - INSET, pad, t.button.bottom - INSET, pad));
 		row.add(seg);
 	}
 	return row;

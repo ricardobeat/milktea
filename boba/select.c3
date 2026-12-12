@@ -185,7 +185,7 @@ fn xray::Node* Select.node(&self, xray::Node* layer = null, Theme t = current_th
 		String title = string::tformat(" %s %s", on ? "✓" : " ", self.options[i]);
 		list.add(milktea::text(title).height(xray::cells(1))
 			.style({ .fg = on ? t.emphasis() : t.text, .bg = j == self.cursor ? t.face : t.panel }, hover: { .bg = t.edge })
-			.decorate(xray::solid().round(t.button.radius).padding(5, 9, 5, 0))
+			.decorate(xray::solid().round(t.button.radius).padding(5, 9 + t.extra_pad_x, 5, t.extra_pad_x))
 			.id("option").key(self.options[i]).role(LIST_ITEM).ref(self).with_index(i)
 			.on_click(&pick_item).pointer(HAND));
 	}
