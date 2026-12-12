@@ -140,8 +140,8 @@ fn bool ActionMenu.update(&self, milktea::Msg msg) {
 		switch (msg.key.code) {
 			case UP: self.move_to(level.cursor - 1, -1); return true;
 			case DOWN: self.move_to(level.cursor + 1, 1); return true;
-			case HOME: self.move_to(0, 1); return true;
-			case END: self.move_to(-1, -1); return true;
+			case HOME: if (!self.searchable) { self.move_to(0, 1); return true; }
+			case END: if (!self.searchable) { self.move_to(-1, -1); return true; }
 			case ENTER: self.choose(level.cursor); return true;
 			case ESC: self.popup.finish(); return true;
 			case RIGHT: if (!self.searchable) self.choose(level.cursor, true);

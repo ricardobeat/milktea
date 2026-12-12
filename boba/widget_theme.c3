@@ -33,11 +33,15 @@ fn void Viewport.apply_theme(&self, controls::Theme t = controls::current_theme(
 
 fn void TextInput.apply_theme(&self, controls::Theme t = controls::current_theme()) {
 	self.focused_style.fg = self.blurred_style.fg = t.text;
+	self.selection.fg = t.ink;
+	self.selection.bg = t.accent;
 	self.placeholder_style.fg = t.muted;
 }
 
 fn void Textarea.apply_theme(&self, controls::Theme t = controls::current_theme()) {
 	self.focused_style.fg = self.blurred_style.fg = t.text;
+	self.selection.fg = t.ink;
+	self.selection.bg = t.accent;
 	self.placeholder_style.fg = self.line_number_style.fg = self.prompt_style.fg = t.muted;
 	self.cursor_style = { .fg = t.ink, .bg = t.accent };
 }

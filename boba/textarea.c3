@@ -1,4 +1,5 @@
 module boba;
+import std::math;
 
 import milktea;
 import xray;
@@ -13,6 +14,7 @@ struct Textarea (xray::Content) {
 	sz len;
 	// Byte offset of the caret within buf.
 	sz cursor_pos;
+	TextSelection selection;
 	sz width;
 	sz height;
 	sz cursor_row;
@@ -117,6 +119,7 @@ fn void Textarea.stop_blink(&self) {
 
 // clear empties the textarea.
 fn void Textarea.clear(&self) {
+	self.selection.begin(0);
 	self.len = 0;
 	self.cursor_pos = 0;
 	self.cursor_row = 0;
@@ -370,7 +373,9 @@ fn String Textarea.text(&self) {
 	return (String)self.buf[:self.len];
 }
 
-fn bool Textarea.handle_key(&self, milktea::KeyMsg k) {
+fn bool Textarea.handle_key(&self, milktea::KeyMsg k) => editor_key(self, k);
+
+fn bool Textarea.plain_key(&self, milktea::KeyMsg k) {
 	self.start_blink();
 	switch (k.code) {
 		case milktea::KeyCode.LEFT:
@@ -504,6 +509,7 @@ fn bool Textarea.handle_key(&self, milktea::KeyMsg k) {
 // so cursor_row and cursor_col stay correctly updated.
 // \r\n sequences are normalised to a single \n (common from some terminals).
 fn void Textarea.handle_paste(&self, String s) {
+	if (s.len) erase_selection(self);
 	sz i = 0;
 	while (i < s.len) {
 		char c = s[i];
@@ -559,7 +565,7 @@ fn String blank_span(sz width) @local {
 // append_text renders text, which starts at byte `at` of the buffer, in
 // base, switching to each highlight span's colors where one covers it.
 fn void Textarea.append_text(&self, DString* out, glaze::Style base, sz at, String text) {
-	if (self.highlights.len == 0) {
+	if (self.highlights.len == 0 && !self.selection.active()) {
 		out.append_string(base.render(text));
 		return;
 	}
@@ -584,6 +590,14 @@ fn void Textarea.append_text(&self, DString* out, glaze::Style base, sz at, Stri
 			if (h.start + h.len < end) end = h.start + h.len;
 		} else if (lo < self.highlights.len && self.highlights[lo].start < end) {
 			end = self.highlights[lo].start;
+		}
+		if (self.focused && self.selection.active()) {
+			if (pos < self.selection.start()) {
+				end = math::min(end, self.selection.start());
+			} else if (pos < self.selection.stop()) {
+				s = self.selection.style();
+				end = math::min(end, self.selection.stop());
+			}
 		}
 		out.append_string(s.render(text[i:end - pos]));
 		i = end - at;

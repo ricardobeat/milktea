@@ -12,6 +12,7 @@ struct TextInput (xray::Content) {
 	sz len;
 	// Byte offset of the caret within buf.
 	sz cursor_pos;
+	TextSelection selection;
 	String placeholder;
 	bool focused;
 	bool is_password;
@@ -66,6 +67,7 @@ fn TextInput TextInput.with_styles(self, glaze::Style focused_s, glaze::Style bl
 
 // clear empties the input.
 fn void TextInput.clear(&self) {
+	self.selection.begin(0);
 	self.first_col = 0;
 	self.len = 0;
 	self.cursor_pos = 0;
@@ -186,7 +188,9 @@ fn void TextInput.move_to_col(&self, sz col) {
 }
 
 // handle_key processes a key message and returns true if the input consumed it.
-fn bool TextInput.handle_key(&self, milktea::KeyMsg k) {
+fn bool TextInput.handle_key(&self, milktea::KeyMsg k) => editor_key(self, k);
+
+fn bool TextInput.plain_key(&self, milktea::KeyMsg k) {
 	switch (k.code) {
 		case milktea::KeyCode.LEFT:
 			// Step a whole codepoint: landing mid-sequence would make the
@@ -222,6 +226,7 @@ fn bool TextInput.handle_key(&self, milktea::KeyMsg k) {
 // The caller is responsible for holding the paste String alive during this call
 // (no copy is made here beyond what insert_string stores byte-by-byte).
 fn void TextInput.handle_paste(&self, String s) {
+	if (s.len) erase_selection(self);
 	// Find end of first line; single-line semantics — stop before any newline.
 	sz end = s.len;
 	for (sz i = 0; i < s.len; i++) {
@@ -263,6 +268,20 @@ fn String TextInput.view(&self) {
 			sz n = utf8::decode(displayed, &cp);
 			self.first_col += utf8::width(cp);
 			displayed = displayed[n..];
+		}
+	}
+	if (self.focused && self.selection.active()) {
+		sz offset = self.len - displayed.len;
+		if (self.is_password) {
+			TextSelection masked = self.selection;
+			masked.anchor = masked.end = 0;
+			for (sz i = 0; i < self.len; i = utf8::next(self.buf[:self.len], i)) {
+				if (i < self.selection.anchor) masked.anchor += 3;
+				if (i < self.selection.end) masked.end += 3;
+			}
+			displayed = masked.paint(displayed, self.first_col * 3);
+		} else {
+			displayed = self.selection.paint(displayed, offset);
 		}
 	}
 	return s.render(displayed);

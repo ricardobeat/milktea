@@ -613,3 +613,36 @@ fn void test_optional_native_file_picker() @test {
 	file.show();
 	assert(file.path() == "docs/file.c3" && file.dialog.take() == CANCELLED);
 }
+
+String copied;
+fn void capture_copy(String value) @local { copied = value.tcopy(); }
+fn String? test_paste() @local => "from clipboard";
+
+fn void test_shared_selection_and_clipboard_commands() @test {
+	milktea::ClipboardWriteFn old_write = milktea::clipboard_writer;
+	milktea::ClipboardReadFn old_read = milktea::clipboard_reader;
+	milktea::use_clipboard(&capture_copy, &test_paste);
+	defer milktea::use_clipboard(old_write, old_read);
+	boba::TextInput input = boba::new_text_input();
+	input.handle_paste("café");
+	input.handle_key({ .code = LEFT, .shift = true });
+	assert(input.selection.text(input.text()) == "é");
+	input.handle_key({ .code = CTRL_C });
+	assert(copied == "é");
+	input.handle_key({ .code = RUNE, .rune = 'x', .super = true });
+	assert(input.text() == "caf");
+	input.handle_key({ .code = RUNE, .rune = 'a', .ctrl = true });
+	input.handle_key({ .code = RUNE, .rune = 'v', .super = true });
+	assert(input.text() == "from clipboard");
+	input.handle_key({ .code = LEFT, .ctrl = true, .shift = true });
+	assert(input.selection.text(input.text()) == "clipboard");
+	input.handle_key({ .code = BACKSPACE });
+	assert(input.text() == "from ");
+	boba::Textarea area = boba::new_textarea(32, 4);
+	area.handle_paste("Hello\nWorld");
+	area.handle_key({ .code = RUNE, .rune = 'a', .super = true });
+	area.handle_key({ .code = RUNE, .rune = 'c', .super = true });
+	assert(copied == "Hello\nWorld");
+	area.handle_key({ .code = RUNE, .rune = 'x' });
+	assert(area.text() == "x" && area.cursor_row == 0 && area.cursor_col == 1);
+}

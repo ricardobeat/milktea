@@ -105,7 +105,7 @@ fn void TagsInput.remove(&self, sz index) {
 fn bool TagsInput.update(&self, milktea::Msg msg) {
 	if (!milktea::is_focused(&self.draft)) return false;
 	if (msg.kind == KEY && msg.key.action != KEY_RELEASE) {
-		if (msg.key.code == ENTER || (msg.key.code == RUNE && msg.key.rune == ',')) {
+		if (msg.key.code == ENTER || (msg.key.code == RUNE && msg.key.rune == ',' && !msg.key.ctrl && !msg.key.super)) {
 			if (self.add(self.draft.text()) || !self.draft.text().trim().len) self.draft.clear();
 			return true;
 		}

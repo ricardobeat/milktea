@@ -103,8 +103,15 @@ fn void pick_item(void* ctx, String id, sz col, sz row) @local {
 fn void edit_filter(void* ctx, String id, sz col, sz row) @local {
 	Select* s = ctx;
 	s.filter.move_to_col(col);
+	s.filter.selection.begin(s.filter.cursor_pos);
 	// The editor sits outside the popup, but is part of the same control.
 	s.filter_click = true;
+}
+
+fn void drag_filter(void* ctx, String id, sz col, sz row) @local {
+	Select* s = ctx;
+	s.filter.move_to_col(col);
+	s.filter.selection.end = s.filter.cursor_pos;
 }
 
 fn void close_list(void* ctx, String id, sz col, sz row) @local {
@@ -158,7 +165,7 @@ fn bool Select.update(&self, milktea::Msg msg) {
 fn xray::Node* Select.node(&self, xray::Node* layer = null, Theme t = current_theme()) {
 	bool editing = self.open && self.filterable;
 	xray::Node* value = editing
-		? editor(&self.filter, true, t).ref(self).on_click(&edit_filter)
+		? editor(&self.filter, true, t).ref(self).on_click(&edit_filter).on_drag(&drag_filter)
 		: milktea::text(self.caption(), { .fg = t.text, .nowrap = true }).fill(1);
 	xray::Node* field = xray::hstack().height(xray::cells(1)).ref(self).focusable()
 		.role(BUTTON).pointer(HAND).on_click(&open_list);
