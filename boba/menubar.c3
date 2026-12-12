@@ -595,6 +595,9 @@ fn xray::Node* MenuBar.dropdown(&self, xray::Node* lead = null) {
 	// cells and the rest is padding on a stack around it.
 	sz bar_h = self.bar_height() + self.bar_shape.pad_top + self.bar_shape.pad_bottom;
 	sz left = self.bar_shape.pad_left + milktea::window_chrome().left + width_of(lead);
+	if (self.title_shape.kind != NONE) {
+		left += self.selected * (self.title_shape.pad_left + self.title_shape.pad_right);
+	}
 	xray::Decoration inset;
 	return milktea::root()
 		.decorate(inset.padding(bar_h - lm.unit_h(), 0, 0, left))

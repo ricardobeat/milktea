@@ -195,3 +195,20 @@ fn void test_menu_blocks_hover_only_inside_panel() @test {
 	xray::dispatch_hover(targets, 40, 2, targets, targets.len, 2, 2);
 	assert(hovered);
 }
+
+fn void test_dropdown_follows_padded_menu_titles() @test {
+	milktea::Program p = { .layout_metrics = xray::pixel_metrics(8, 18) };
+	milktea::Program* old = milktea::g_program;
+	milktea::g_program = &p;
+	defer milktea::g_program = old;
+	boba::MenuBar b = bar();
+	defer b.free();
+	b.title_shape = xray::solid().padding(0, 5, 0, 3);
+	b.selected = 1;
+	b.open = true;
+	xray::Node* titles = b.node();
+	xray::Node* popup = b.dropdown();
+	titles.solve({ .w = 600, .h = 18 }, p.layout_metrics);
+	popup.solve({ .w = 600, .h = 300 }, p.layout_metrics);
+	assert(titles.child_rect(1).x == 40 && popup.child_rect(0).x == titles.child_rect(1).x);
+}
