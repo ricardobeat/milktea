@@ -30,7 +30,9 @@ fn xray::Node* mark(bool circle, String title, bool on, Theme t, bool mixed = fa
 			.decorate(xray::solid(on ? t.accent : t.ink).round(radius)
 				.with_border(1, on ? t.accent : t.muted));
 		if (on && circle) {
-			indicator.add(xray::vstack().width(xray::pixels(d / 2, 1)).height(xray::pixels(d / 2, 1))
+			// Equal insets keep both centers aligned even on odd-sized cells.
+			sz dot = d - 2 * (d / 4);
+			indicator.add(xray::vstack().width(xray::pixels(dot, 1)).height(xray::pixels(dot, 1))
 				.center().decorate(xray::solid(t.ink).round(radius)));
 		} else if (on) {
 			indicator.add(milktea::text(mixed ? "–" : "✓", { .fg = t.ink, .bold = true }).center());
