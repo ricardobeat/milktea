@@ -529,3 +529,27 @@ fn void test_tree_navigation_preserves_nested_expansion() @test {
 	tree.update(key(DOWN));
 	assert(tree.selected() == 3);
 }
+
+fn void test_code_block_tracks_lines_and_no_selection() @test {
+	controls::CodeBlock code = controls::code_block("a\nb\nc");
+	defer code.free();
+	code.node();
+	assert(code.lines.len == 3 && code.lines[1] == "b");
+	assert(code.list.read_only && code.list.render({ .w = 12, .h = 2 }).contains("a"));
+}
+
+fn void test_image_view_zoom_pan_and_reset() @test {
+	char[8] pixels = { 255, 0, 0, 255, 0, 255, 0, 255 };
+	xray::Image* image = xray::new_image(&pixels, 2, 1);
+	defer image.destroy();
+	controls::ImageView view = controls::image_view(image);
+	view.bounds = { .w = 2, .h = 1 };
+	view.magnify(2);
+	view.pan(8, 0);
+	assert(view.x == 1);
+	char[8] result;
+	image.fit_into(&result, 2, 1, STRETCH, view.zoom, view.x, view.y);
+	assert(result[4] > result[5]);
+	view.reset();
+	assert(view.x == 0 && view.zoom == 1);
+}

@@ -86,9 +86,16 @@ fn void Image.placement(&self, ImageFit fit, float w, float h,
 // fit_into resamples the image into out, a w x h RGBA buffer, the way fit
 // says: bilinear when shrinking or growing, transparent where it leaves the
 // box empty.
-fn void Image.fit_into(&self, char[] out, sz w, sz h, ImageFit fit) {
+fn void Image.fit_into(&self, char[] out, sz w, sz h, ImageFit fit,
+		float zoom = 1, float pan_x = 0, float pan_y = 0) {
 	float ox, oy, dw, dh;
 	self.placement(fit, (float)w, (float)h, &ox, &oy, &dw, &dh);
+	if (zoom > 0) {
+		ox += dw * (1 - zoom) / 2 + pan_x;
+		oy += dh * (1 - zoom) / 2 + pan_y;
+		dw *= zoom;
+		dh *= zoom;
+	}
 	float kx = (float)self.width / dw;
 	float ky = (float)self.height / dh;
 	for (sz y = 0; y < h; y++) {
@@ -178,8 +185,8 @@ fn Node* image(Image* img, ImageFit fit = COVER) {
 }
 
 // image_zoomed is image() blown up: placed as fit says, then scaled by zoom
-// about its centre and moved by pan_x, pan_y points, clipped to the node. A
-// window draws it so; a terminal shows it unzoomed.
+// about its centre and moved by pan_x, pan_y layout units, clipped to the node.
+// A transformed terminal image uses the half-block sampler.
 fn Node* image_zoomed(Image* img, ImageFit fit, float zoom, float pan_x, float pan_y) {
 	ImageView* v = mem::tnew(ImageView);
 	*v = { .img = img, .fit = fit, .zoom = zoom, .pan_x = pan_x, .pan_y = pan_y };
@@ -205,18 +212,23 @@ fn void ImageView.paint(&self, ScreenBuffer* dst, Rect r) @dynamic {
 		dst.paint_ops.push({ .kind = PaintKind.DECORATION, .decoration = d });
 		return;
 	}
+	if (self.zoom > 0 && (self.zoom != 1 || self.pan_x != 0 || self.pan_y != 0)) {
+		paint_half_blocks(self.img, self.fit, dst, r, self.zoom, self.pan_x, self.pan_y * 2);
+		return;
+	}
 	if (image_hooks.paint && image_hooks.paint(self.img, self.fit, dst, r)) return;
 	paint_half_blocks(self.img, self.fit, dst, r);
 }
 
 // paint_half_blocks draws img into r with one half-block cell per two pixels.
-fn void paint_half_blocks(Image* img, ImageFit fit, ScreenBuffer* dst, Rect r) {
+fn void paint_half_blocks(Image* img, ImageFit fit, ScreenBuffer* dst, Rect r,
+		float zoom = 1, float pan_x = 0, float pan_y = 0) {
 	if (r.w <= 0 || r.h <= 0) return;
 	sz w = r.w;
 	sz h = r.h * 2;
 	char[] px = mem::new_array(char, w * h * 4);
 	defer mem::free(px);
-	img.fit_into(px, w, h, fit);
+	img.fit_into(px, w, h, fit, zoom, pan_x, pan_y);
 	for (sz row = 0; row < r.h; row++) {
 		for (sz col = 0; col < w; col++) {
 			char* t = &px[(row * 2 * w + col) * 4];
