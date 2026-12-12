@@ -27,7 +27,7 @@ fn xray::Node* mark(bool circle, String title, bool on, Theme t, bool mixed = fa
 		sz d = metrics.unit_h();
 		float radius = circle ? (float)d / 2 : 4.0f;
 		indicator = xray::zstack().width(xray::pixels(d, 1)).height(xray::cells(1))
-			.decorate(xray::solid(on ? t.accent : t.ink).round(radius)
+			.decorate(xray::solid(on ? t.accent : t.well()).round(radius)
 				.with_border(1, on ? t.accent : t.muted));
 		if (on && circle) {
 			// Equal insets keep both centers aligned even on odd-sized cells.
@@ -39,10 +39,10 @@ fn xray::Node* mark(bool circle, String title, bool on, Theme t, bool mixed = fa
 		}
 	} else {
 		String symbol = circle ? (on ? "◉" : "○") : mixed ? "[–]" : (on ? "[✓]" : "[ ]");
-		indicator = milktea::text(symbol, { .fg = on ? t.accent : t.muted }).fit_width();
+		indicator = milktea::text(symbol, { .fg = on ? t.emphasis() : t.muted }).fit_width();
 	}
 	return xray::hstack().fit_width().height(xray::cells(1)).with_gap(1).pointer(HAND)
-		.style({ .fg = t.text }, hover: { .fg = t.accent }, focus: { .fg = t.accent })
+		.style({ .fg = t.text }, hover: { .fg = t.emphasis() }, focus: { .fg = t.emphasis() })
 		.add(indicator).add(milktea::text(title).fit_width());
 }
 
@@ -71,7 +71,7 @@ fn xray::Node* tabs(String[] titles, sz* choice, Theme t = current_theme(), TabM
 		xray::Decoration shape = xray::solid();
 		if (active && !slide) shape = shape.with_inner_shadow(0, -2, 0, t.accent);
 		row.add(milktea::text(title).with_padding(0, 1, 0, 1)
-			.style({ .fg = active ? t.accent : t.muted, .bg = active && !metrics.pixels ? t.face : t.panel },
+			.style({ .fg = active ? t.emphasis() : t.muted, .bg = active && !metrics.pixels ? t.face : t.panel },
 				hover: { .bg = dye::color_rgba(255,255,255,24).blend_over(t.panel) })
 			.fit_width().height(xray::cells(1)).key(title).role(TAB).pointer(HAND)
 			.ref(choice).with_index(i).on_click(&choose).decorate(shape.padding(6, 9, 6, 9)));
@@ -99,7 +99,7 @@ fn xray::Node* tabs(String[] titles, sz* choice, Theme t = current_theme(), TabM
 }
 
 fn xray::Node* badge(String value, Theme t = current_theme()) {
-	return milktea::text(value, { .fg = t.accent, .bg = t.face, .bold = true })
+	return milktea::text(value, { .fg = t.emphasis(), .bg = t.face, .bold = true })
 		.with_padding(0, 1, 0, 1).fit_width().height(xray::cells(1)).decorate(xray::solid().round(16).padding(2, 10, 2, 10));
 }
 
@@ -117,7 +117,7 @@ fn xray::Node* avatar(String initials, Theme t = current_theme()) {
 fn xray::Node* chat_bubble(String message, bool outgoing = false, Theme t = current_theme()) {
 	xray::Node* bubble = milktea::text(message, { .fg = outgoing ? t.ink : t.text,
 			.bg = outgoing ? t.accent : t.face })
-		.fit_width().fit_height().decorate(xray::solid().round(12).padding(9, 14, 9, 14));
+		.fit_width().fit_height().decorate(xray::solid().round(t.flat ? t.panel_radius : 12).padding(9, 14, 9, 14));
 	xray::Node* row = xray::hstack().fit_height().with_justify(outgoing ? JUSTIFY_END : JUSTIFY_START);
 	if (milktea::layout_metrics().pixels) return row.add(bubble);
 	bubble.with_padding(0, 1, 0, 1);
@@ -129,7 +129,7 @@ fn void focus_field(void* ctx, String id, sz col, sz row) @local => milktea::foc
 
 // A form label can forward a click to a focusable field.
 fn xray::Node* label(String title, xray::Node* field, Theme t = current_theme()) {
-	xray::Node* caption = milktea::text(title, { .fg = milktea::layout_metrics().pixels ? t.muted : t.accent, .bold = true }).height(xray::cells(1));
+	xray::Node* caption = milktea::text(title, { .fg = milktea::layout_metrics().pixels ? t.muted : t.emphasis(), .bold = true }).height(xray::cells(1));
 	if (field.can_focus && field.id_ptr) caption.ref(field.id_ptr).on_click(&focus_field).pointer(HAND);
 	return xray::vstack().fit_height().add(caption).add(gap(t.label_gap)).add(field);
 }
@@ -138,7 +138,7 @@ fn xray::Node* label(String title, xray::Node* field, Theme t = current_theme())
 // The stack and anchor live only for this frame. Only the bool survives it.
 fn xray::Decoration popup_shape(Theme t) @private {
 	return xray::solid(t.panel).round(t.popup_radius).with_border(1, t.edge)
-		.with_shadow(0, 5, 14, dye::color_rgba(0,0,0,110)).padding(6, 6, 6, 6);
+		.with_shadow(0, 5, 14, t.shadow_color(110)).padding(6, 6, 6, 6);
 }
 
 fn xray::Node* popup_box(xray::Node* box, Theme t, bool list = false) @private {
@@ -148,7 +148,7 @@ fn xray::Node* popup_box(xray::Node* box, Theme t, bool list = false) @private {
 	sz pad = list ? 0 : 1;
 	return box.style({ .fg = t.text, .bg = bg, .border = glaze::ROUNDED,
 			.border_color = t.accent, .border_bg = bg, .pad_left = pad, .pad_right = pad })
-		.shadow(milktea::shadow(1, 1, 145, half_blocks: true));
+		.shadow(milktea::shadow(1, 1, t.flat ? 35 : 145, half_blocks: true));
 }
 
 fn void show(void* ctx, String id, sz col, sz row) @local { *(bool*)ctx = true; }

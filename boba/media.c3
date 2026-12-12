@@ -123,9 +123,9 @@ fn void copy_source(void* ctx, String id, sz x, sz y) @local {
 fn xray::Node* CodeBlock.node(&self, String title = "Code", Theme t = current_theme()) {
 	self.list.ctx = self;
 	xray::Node* header = xray::hstack().fit_height().with_align(ALIGN_CENTER)
-		.add(milktea::text(title, { .fg = t.accent }).width(xray::fill(1)))
+		.add(milktea::text(title, { .fg = t.emphasis() }).width(xray::fill(1)))
 		.add(button("Copy", t: t).ref(self).on_activate(&copy_source));
-	return xray::vstack().style({ .bg = t.ink }).with_padding(0, 1, 0, 1)
+	return xray::vstack().style({ .bg = t.well() }).with_padding(0, 1, 0, 1)
 		.decorate(xray::solid().round(t.panel_radius).padding(10, 12, 10, 12))
 		.add(header).add(gap(8)).add(self.list.node(t).fill(1).pointer(TEXT).on_click(&begin_code).on_drag(&mark_code));
 }

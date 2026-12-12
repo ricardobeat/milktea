@@ -11,11 +11,11 @@ fn String caret(sz x, sz y, bool blink, String under) @private {
 }
 
 fn xray::Decoration field_shape(bool focused, Theme t) @private {
-	return xray::solid(t.ink).round(t.field.radius).with_border(1, focused ? t.accent : t.edge).padding(t.field.pad_y, t.field.pad_x, t.field.pad_y, t.field.pad_x);
+	return xray::solid(t.well()).round(t.field.radius).with_border(1, focused ? t.accent : t.edge).padding(t.field.pad_y, t.field.pad_x, t.field.pad_y, t.field.pad_x);
 }
 
 fn xray::Node* field_box(xray::Node* box, bool focused, Theme t) @private {
-	return box.style({ .bg = focused ? t.face : t.ink }).with_padding(0, 1, 0, 1)
+	return box.style({ .bg = focused ? t.face : t.well() }).with_padding(0, 1, 0, 1)
 		.decorate(field_shape(focused, t));
 }
 

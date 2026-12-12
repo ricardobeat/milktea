@@ -7,8 +7,8 @@ import xray;
 import std::core::string;
 
 const String[3] BUTTONS = { "Cancel", "Save", "Delete" };
-const String[4] SEGMENTS = { "Dark", "Paper", "Pine", "Plum" };
-const controls::Theme[4] THEMES = { controls::DARK, controls::PAPER, controls::PINE, controls::PLUM };
+const String[5] SEGMENTS = { "Dark", "Paper", "Pine", "Plum", "Neo" };
+const controls::Theme[5] THEMES = { controls::DARK, controls::PAPER, controls::PINE, controls::PLUM, controls::NEO };
 const String[3] SWITCHES = { "Show line numbers", "Wrap long lines", "Autosave" };
 
 struct General {

@@ -41,7 +41,7 @@ fn xray::Node* status_bar(xray::Node* left, xray::Node* right = null, Theme t = 
 
 fn xray::Node* fieldset(String title, xray::Node* fields, Theme t = current_theme()) {
 	xray::Node* group = xray::vstack().role(GROUP).fit_height().key(title)
-		.add(milktea::text(title, { .fg = t.accent, .bold = true }).height(xray::cells(1)))
+		.add(milktea::text(title, { .fg = t.emphasis(), .bold = true }).height(xray::cells(1)))
 		.add(fields);
 	if (!milktea::layout_metrics().pixels) {
 		return group.style({ .border = glaze::ROUNDED, .border_color = t.edge }).with_padding(0, 1, 0, 1);

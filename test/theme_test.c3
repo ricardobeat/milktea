@@ -51,3 +51,24 @@ fn void test_controls_and_custom_widgets_can_share_and_override_presets() @test 
 	};
 	assert(controls::current_theme().face.r == controls::DARK.face.r);
 }
+
+fn void test_neo_keeps_depth_on_overlays_and_flat_control_faces() @test {
+	milktea::Program p;
+	milktea::Program* previous = milktea::g_program;
+	milktea::g_program = &p;
+	defer milktea::g_program = previous;
+	p.layout_metrics = xray::pixel_metrics(8, 18);
+	milktea::@with_theme(controls::NEO) {
+		xray::Node* button = controls::button("Save");
+		assert(button.decoration.radius >= 13 && !button.decoration.shadow && !button.decoration.inner_shadow);
+		assert(controls::NEO.emphasis().r < controls::NEO.accent.r);
+		assert(controls::NEO.well().r > controls::NEO.ink.r);
+		controls::Toasts stack;
+		stack.push("Saved", SUCCESS, 0);
+		xray::Node* notice = stack.node().children[0];
+		assert(notice.decoration.shadow && notice.decoration.shadow_color.a == controls::NEO.depth_shadow.a);
+		assert(notice.decoration.pad_left > notice.decoration.pad_top);
+		notice.solve({ .w = 200, .h = 32 }, p.layout_metrics);
+		assert(notice.child_rect(0).w == 18 && notice.child_rect(2).w == 15);
+	};
+}

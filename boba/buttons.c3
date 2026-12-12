@@ -67,12 +67,12 @@ fn xray::Node* button_face(String label, glaze::Color face, glaze::Color fg,
 	}
 	item.style({ .fg = fg, .bg = face }, hover: { .bg = lit }, focus: { .bg = lit },
 			pressed: { .bg = dye::color_rgba(0, 0, 0, 60).blend_over(face) })
-		.with_padding(0, 1, 0, 1).fit_width().height(milktea::cells(1)).pointer(HAND).decorate(d);
+		.with_padding(0, 1, 0, 1).fit_width().height(milktea::cells(1)).pointer(HAND).decorate(t.control_face(d));
 	if (join_left != join_right && milktea::layout_metrics().pixels) {
 		// Fill the inside corners behind the rounded end cap.
 		xray::Node* edge = xray::vstack().width(xray::pixels((sz)t.button.radius))
 			.with_justify(join_left ? JUSTIFY_START : JUSTIFY_END)
-			.decorate(highlight(xray::solid(face)));
+			.decorate(t.control_face(highlight(xray::solid(face))));
 		item = xray::zstack().fit_width().fit_height().add(edge).add(item);
 	}
 	return item.key(label).role(BUTTON).pointer(HAND);
@@ -94,7 +94,7 @@ fn xray::Node* icon_button(String icon, String name, Theme t = current_theme()) 
 fn xray::Node* joined(String[] titles, sz* choice, bool[] toggles, Theme t) @local {
 	assert(choice != null || toggles.len == titles.len);
 	xray::Node* row = xray::hstack().fit_height().fit_width().role(GROUP);
-	if (titles.len > 1) row.decorate(raised(xray::solid(t.ink).round(t.button.radius)));
+	if (titles.len > 1) row.decorate(t.control_face(raised(xray::solid(t.flat ? t.edge : t.ink).round(t.button.radius))));
 	foreach (i, title : titles) {
 		if (i > 0 && milktea::layout_metrics().pixels) row.add(xray::vstack().width(xray::pixels(1)));
 		bool active = choice ? *choice == i : toggles[i];
@@ -124,21 +124,21 @@ fn xray::Node* toggle_switch(milktea::Tween* state, Theme theme = current_theme(
 		String track = pos <= 0 ? "●──" : pos >= 2 ? "━━●" : "━●─";
 		String label = string::tformat("%s  %s", t.target > 0 ? " On" : "Off", track);
 		return milktea::text(label).fit_width().height(xray::cells(1))
-			.style({ .fg = t.lerp_color(theme.muted, theme.accent) }, hover: { .fg = theme.text })
+			.style({ .fg = t.lerp_color(theme.muted, theme.emphasis()) }, hover: { .fg = theme.text })
 			.ref(state).on_click(&switch_clicked).pointer(HAND);
 	}
 	sz diameter = metrics.unit_h();
 	float radius = (float)diameter / 2;
 	xray::Node* knob = xray::vstack().width(xray::pixels(diameter, 2)).height(milktea::cells(1))
 		.at(t.lerp(0, diameter), 0, PX)
-		.decorate(xray::solid(dye::color_rgb(245, 245, 250))
+		.decorate(theme.control_face(xray::solid(theme.flat ? theme.emphasis() : dye::color_rgb(245, 245, 250))
 			.round(radius)
-			.with_shadow(0.0f, 1.0f, 2.0f, dye::color_rgba(0, 0, 0, 90)));
+			.with_shadow(0.0f, 1.0f, 2.0f, dye::color_rgba(0, 0, 0, 90))));
 	return xray::zstack().width(xray::pixels(2 * diameter, 4)).height(milktea::cells(1))
 		.ref(state).on_click(&switch_clicked).pointer(HAND)
-		.decorate(xray::solid(t.lerp_color(theme.face, theme.accent))
+		.decorate(theme.control_face(xray::solid(t.lerp_color(theme.face, theme.accent))
 			.round(radius)
-			.with_inner_shadow(0.0f, 1.0f, 2.0f, dye::color_rgba(0, 0, 0, 80)))
+			.with_inner_shadow(0.0f, 1.0f, 2.0f, dye::color_rgba(0, 0, 0, 80))))
 		.add(knob);
 }
 
@@ -147,21 +147,21 @@ fn xray::Node* segmented(String[] options, sz* chosen, Theme t = current_theme()
 	if (!milktea::layout_metrics().pixels) return button_group(options, chosen, t);
 	const sz INSET = 3;
 	xray::Node* row = xray::hstack().fit_width().fit_height()
-		.decorate(xray::solid(t.ink)
+		.decorate(t.control_face(xray::solid(t.well())
 			.round(t.button.radius + 2)
 			.with_inner_shadow(0.0f, 1.0f, 3.0f, dye::color_rgba(0, 0, 0, 120))
-			.padding(INSET, INSET, INSET, INSET));
+			.padding(INSET, INSET, INSET, INSET)));
 	foreach (i, label : options) {
 		bool sel = i == *chosen;
 		xray::Node* seg = milktea::text(label, { .fg = sel ? t.text : t.muted })
 			.fit_width().height(milktea::cells(1))
 			.ref(chosen).with_index(i).on_click(&choose).pointer(HAND);
 		xray::Decoration face = sel
-			? xray::solid(t.face).round(t.button.radius)
+			? xray::solid(t.flat ? t.accent : t.face).round(t.button.radius)
 				.with_shadow(0.0f, 1.0f, 2.0f, dye::color_rgba(0, 0, 0, 120))
 				.with_inner_shadow(0.0f, 1.0f, 0.0f, dye::color_rgba(255, 255, 255, 30))
 			: xray::solid(xray::color_transparent());
-		seg.decorate(face.padding(t.button.top - INSET, 14, t.button.bottom - INSET, 14));
+		seg.decorate(t.control_face(face).padding(t.button.top - INSET, 14, t.button.bottom - INSET, 14));
 		row.add(seg);
 	}
 	return row;

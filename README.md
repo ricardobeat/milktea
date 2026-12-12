@@ -412,6 +412,8 @@ An `.on_scroll(fn)` handler consumes wheel events over its node before
 also carries the local position, precise deltas and trackpad phase.
 For tables, `table.add_column("Name", xray::fill(1))` shares remaining space
 with other flexible columns. Integer widths still specify fixed columns.
+`controls::table(&table)` reserves one cell on either side of each header
+and value within the column width. Pass `cell_padding: 0` for compact rows.
 Use `glaze::hline(glaze::THICK, color)` or `glaze::vline()` for a line node
 that fills its allocated span. Standalone Glaze offers `glaze::THICK.line(8)`
 for a string of a known length.
@@ -508,7 +510,12 @@ the space left behind.
 ### Themes
 
 The gallery's General page switches between `controls::DARK`, `controls::PAPER`,
-`controls::PINE` and `controls::PLUM`. Pick a preset, change a copy and build
+`controls::PINE`, `controls::PLUM` and `controls::NEO`. Neo uses pastel fills,
+rounded controls and soft shadows on floating surfaces. Custom controls can
+use `t.emphasis()` for accent text, `t.well()` for recessed surfaces and
+`t.control_face(shape)` to respect the theme's flat style.
+
+Pick a preset, change a copy and build
 the subtree inside `milktea::@with_theme`. Controls read the closest enclosing
 `controls::Theme` during construction. The default is Dark. An explicit
 `t:` argument takes precedence for that control.
@@ -522,7 +529,7 @@ import glaze;
 // An application component can use exactly the same colors as Boba.
 fn milktea::Node* heading(String title) {
     controls::Theme t = controls::current_theme();
-    return milktea::text(title, { .fg = t.accent, .bold = true });
+    return milktea::text(title, { .fg = t.emphasis(), .bold = true });
 }
 
 fn milktea::Node* Profile.view(&self) {

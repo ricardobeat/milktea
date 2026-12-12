@@ -2,9 +2,11 @@ module boba::controls;
 
 import milktea;
 import glaze;
+import dye;
+import xray;
 
 // Start from a preset and override only the values your component needs.
-// Ink is the recessed surface and the contrasting text on accent fills.
+// Ink is the contrast color on accent fills and the default recessed surface.
 struct Theme {
 	glaze::Color text, muted, accent, ink, face, edge, panel;
 	glaze::Color background, danger, success;
@@ -12,6 +14,22 @@ struct Theme {
 	FieldStyle field;
 	float panel_radius, popup_radius;
 	sz label_gap;
+	// Optional overrides for light surfaces with pastel accents.
+	glaze::Color recessed, accent_text, depth_shadow;
+	bool flat;
+}
+
+fn glaze::Color Theme.well(self) => self.recessed.kind != NONE ? self.recessed : self.ink;
+fn glaze::Color Theme.emphasis(self) => self.accent_text.kind != NONE ? self.accent_text : self.accent;
+
+fn glaze::Color Theme.shadow_color(self, char opacity) {
+	return self.depth_shadow.kind != NONE ? self.depth_shadow : dye::color_rgba(0, 0, 0, opacity);
+}
+
+// Flat controls keep their shape and state fills. Overlays can still cast a shadow.
+fn xray::Decoration Theme.control_face(self, xray::Decoration shape) {
+	if (self.flat) shape.shadow = shape.inner_shadow = false;
+	return shape;
 }
 
 struct ButtonStyle {
@@ -96,4 +114,24 @@ const Theme PLUM = {
 	.button = { .radius = 8, .top = 4, .bottom = 3 },
 	.field = { .radius = 9, .pad_x = 10, .pad_y = 7 },
 	.panel_radius = 11, .popup_radius = 10, .label_gap = 7,
+};
+
+const Theme NEO = {
+	.text       = { .kind = TRUECOLOR, .r = 0x34, .g = 0x2e, .b = 0x50 },
+	.muted      = { .kind = TRUECOLOR, .r = 0x68, .g = 0x61, .b = 0x82 },
+	.accent     = { .kind = TRUECOLOR, .r = 0xb9, .g = 0xae, .b = 0xff },
+	.ink        = { .kind = TRUECOLOR, .r = 0x2a, .g = 0x20, .b = 0x47 },
+	.face       = { .kind = TRUECOLOR, .r = 0xdc, .g = 0xe7, .b = 0xff },
+	.edge       = { .kind = TRUECOLOR, .r = 0xde, .g = 0xda, .b = 0xf0 },
+	.panel      = { .kind = TRUECOLOR, .r = 0xfc, .g = 0xfb, .b = 0xff },
+	.background = { .kind = TRUECOLOR, .r = 0xee, .g = 0xea, .b = 0xfb },
+	.danger     = { .kind = TRUECOLOR, .r = 0xff, .g = 0xbb, .b = 0xb0 },
+	.success    = { .kind = TRUECOLOR, .r = 0x72, .g = 0xd7, .b = 0xba },
+	.button = { .radius = 16, .top = 4, .bottom = 3 },
+	.field = { .radius = 18, .pad_x = 14, .pad_y = 7 },
+	.panel_radius = 20, .popup_radius = 18, .label_gap = 7,
+	.recessed = { .kind = TRUECOLOR, .r = 0xf1, .g = 0xee, .b = 0xfa },
+	.accent_text = { .kind = TRUECOLOR, .r = 0x60, .g = 0x47, .b = 0xa2 },
+	.depth_shadow = { .kind = TRUECOLOR, .r = 0x44, .g = 0x2c, .b = 0x84, .a = 32 },
+	.flat = true,
 };

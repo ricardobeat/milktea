@@ -66,7 +66,6 @@ fn milktea::Cmd Model.init(&self) @dynamic {
 	});
 	if (!milktea::layout_metrics().pixels) {
 		self.menu.panel_style.border = glaze::ROUNDED;
-		self.menu.panel_shadow = milktea::shadow(1, 1, 145, half_blocks: true);
 	}
 	return null;
 }
@@ -145,14 +144,15 @@ fn milktea::Cmd Model.update(&self, milktea::Msg msg) @dynamic {
 fn xray::Node* panel(xray::Node* n, sz pad_x, sz pad_y) {
 	controls::Theme t = controls::current_theme();
 	if (!milktea::layout_metrics().pixels) {
-		return n.style({ .bg = t.panel, .fg = t.text, .border = glaze::ROUNDED,
-			.border_color = t.edge }).with_padding(0, 1, 0, 1)
-			.shadow(milktea::shadow(1, 1, 64, half_blocks: true));
+		n.style({ .bg = t.panel, .fg = t.text, .border = glaze::ROUNDED,
+			.border_color = t.edge }).with_padding(0, 1, 0, 1);
+		if (!t.flat) n.shadow(milktea::shadow(1, 1, 64, half_blocks: true));
+		return n;
 	}
 	return n.decorate(xray::solid(t.panel)
 		.round(t.panel_radius)
 		.with_border(1.0f, t.edge)
-		.with_shadow(0.0f, 4.0f, 14.0f, dye::color_rgba(0, 0, 0, 74))
+		.with_shadow(0.0f, 4.0f, 14.0f, t.shadow_color(74))
 		.with_inner_shadow(0.0f, 1.0f, 0.0f, dye::color_rgba(255, 255, 255, 18))
 		.padding(pad_y, pad_x, pad_y, pad_x));
 }
@@ -168,7 +168,7 @@ fn xray::Node* sidebar(Model* m) {
 		xray::Node* item = milktea::text(string::tformat(" %s", label), { .fg = sel ? t.ink : t.text });
 		if (terminal) {
 			item = xray::hstack()
-				.add(milktea::text(string::tformat(" %s ", PAGE_KEYS[i:1]), { .fg = sel ? t.ink : t.accent, .bold = true }).fit_width())
+				.add(milktea::text(string::tformat(" %s ", PAGE_KEYS[i:1]), { .fg = sel ? t.ink : t.emphasis(), .bold = true }).fit_width())
 				.add(item.fill(1));
 		}
 		list.add(item
@@ -222,7 +222,7 @@ fn xray::Node* Model.terminal_view(&self, String title) {
 	sz mx = w > 104 ? (w - 104) / 2 : 0;
 	sz inset = h >= 24 ? 1 : 0;
 	xray::Node* bar = xray::zstack().height(xray::cells(1)).add(self.menu.node());
-	if (w >= 44) bar.add(milktea::text("◆ Controls", { .fg = t.accent, .bold = true }).center());
+	if (w >= 44) bar.add(milktea::text("◆ Controls", { .fg = t.emphasis(), .bold = true }).center());
 	xray::Node* content = xray::vstack().fill(1)
 		.add(milktea::text(string::tformat("▸ %s", title), { .fg = t.text, .bold = true }).height(xray::cells(1)))
 		.add(gap(16)).add(self.body());
@@ -230,7 +230,7 @@ fn xray::Node* Model.terminal_view(&self, String title) {
 	if (wide) main.add(sidebar(self));
 	main.add(panel(content, 0, 0));
 	xray::Node* footer = self.status(title).style({ .bg = t.panel });
-	if (w >= 52) footer.add(milktea::text(wide ? "    ? Help   q Quit" : "   F10 Pages", { .fg = t.accent }).fit_width());
+	if (w >= 52) footer.add(milktea::text(wide ? "    ? Help   q Quit" : "   F10 Pages", { .fg = t.emphasis() }).fit_width());
 	xray::Node* base = xray::vstack().style({ .bg = t.background }).add(bar).add(main).add(footer);
 	if (self.menu.open) milktea::overlay(xray::zstack().with_padding(0, mx, 0, mx).add(self.menu.dropdown()));
 	return milktea::root().style({ .bg = t.background }).with_padding(0, mx, 0, mx).add(base);
@@ -245,11 +245,12 @@ fn xray::Node* Model.view(&self) @dynamic {
 fn xray::Node* Model.gallery(&self) {
 	controls::Theme t = controls::current_theme();
 	self.menu.apply_theme();
+	self.menu.panel_shadow = milktea::shadow(1, 1, t.flat ? 35 : 145, half_blocks: true);
 	self.menu = self.menu.with_shapes(
 		xray::solid().with_inner_shadow(0, -1, 0, t.edge).padding(TITLE_PAD_Y, 8, TITLE_PAD_Y, 8),
-		xray::solid().round(4), xray::solid().round(4).padding(4, 9, 4, 9),
+		xray::solid().round(t.button.radius), xray::solid().round(t.button.radius).padding(4, 9, 4, 9),
 		xray::solid().round(t.popup_radius).with_border(1, t.edge).padding(5, 5, 5, 5)
-			.with_shadow(0, 5, 16, dye::color_rgba(0,0,0,110)));
+			.with_shadow(0, 5, 16, t.shadow_color(110)));
 	String title = self.page < PAGES.len ? PAGES[self.page] : "Keyboard shortcuts";
 	if (!milktea::layout_metrics().pixels) return self.terminal_view(title);
 	xray::Node* content = xray::vstack().fill(1)

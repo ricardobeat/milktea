@@ -113,7 +113,7 @@ fn xray::Node* Actions.view(&self) {
 		.add(milktea::text(self.starred ? "★  Design notes" : "Design notes", {
 			.fg = t.text, .bold = self.emphasis[0], .italic = self.emphasis[1], .underline = self.emphasis[2] }).fit_width());
 	sz pad = self.compact ? 0 : 1;
-	preview.style({ .bg = t.ink }).with_padding(pad, 2, pad, 2);
+	preview.style({ .bg = t.well() }).with_padding(pad, 2, pad, 2);
 	return xray::vstack().fill(1)
 		.add(controls::label("Alignment", controls::button_group({ "Left", "Center", "Right" }, &self.align)))
 		.add(gap(22))

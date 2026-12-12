@@ -81,9 +81,9 @@ fn xray::Node* Slider.node(&self, Theme t = current_theme()) {
 	sz w = weight(self.value());
 	sz d = milktea::layout_metrics().unit_h();
 	xray::Node* thumb = xray::vstack().width(xray::pixels(d, 1)).height(xray::cells(1))
-		.style({ .bg = t.text }).decorate(xray::solid(t.text).round((float)d / 2)
+		.style({ .bg = t.text }).decorate(t.control_face(xray::solid(t.text).round((float)d / 2)
 			.with_border(milktea::is_focused(self) ? 2 : 1, t.accent)
-			.with_shadow(0, 1, 3, dye::color_rgba(0, 0, 0, 120)));
+			.with_shadow(0, 1, 3, dye::color_rgba(0, 0, 0, 120))));
 	if (!milktea::layout_metrics().pixels) {
 		thumb = milktea::text("●", { .fg = t.text, .bg = milktea::is_focused(self) ? t.face : t.panel }).fit_width();
 	}

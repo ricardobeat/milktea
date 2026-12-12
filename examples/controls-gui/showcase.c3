@@ -141,7 +141,7 @@ fn xray::Node* Commands.view(&self) {
 		.add(self.dropdown.dropdown("File").id("file-menu"))
 		.add(self.split.split_button("Save", 0));
 	xray::Node* draft = xray::hstack().fit_height().with_gap(1).with_align(ALIGN_CENTER)
-		.style({ .bg = t.ink }).with_padding(1, 1, 1, 1).decorate(xray::solid().round(t.panel_radius).padding(14, 14, 14, 14))
+		.style({ .bg = t.well() }).with_padding(1, 1, 1, 1).decorate(xray::solid().round(t.panel_radius).padding(14, 14, 14, 14))
 		.add(milktea::text("Release notes", { .fg = t.text }).width(xray::fill(1)))
 		.add(controls::badge(self.pinned ? "Pinned" : "Draft"));
 	return xray::vstack().fill(1)
@@ -193,8 +193,8 @@ struct Media {
 }
 
 fn String highlight(String line, controls::Theme t) @local {
-	if (line.starts_with("//")) return glaze::style().foreground(t.success).render(line);
-	if (line.starts_with("fn ")) return string::tformat("%s%s", glaze::style().foreground(t.accent).render("fn"), line[2..]);
+	if (line.starts_with("//")) return glaze::style().foreground(t.flat ? t.muted : t.success).render(line);
+	if (line.starts_with("fn ")) return string::tformat("%s%s", glaze::style().foreground(t.emphasis()).render("fn"), line[2..]);
 	return line;
 }
 
@@ -254,7 +254,10 @@ fn bool Media.update(&self, milktea::Msg msg) => self.code.update(msg) || self.p
 
 fn xray::Node* Media.view(&self) {
 	if (!self.picture.image) self.picture = controls::image_view(landscape(), COVER);
-	return xray::vstack().fill(1).add(self.picture.node().fill(1))
+	controls::Theme t = controls::current_theme();
+	xray::Node* picture = self.picture.node().fill(1);
+	if (t.flat) picture.decorate(xray::solid().round(t.panel_radius));
+	return xray::vstack().fill(1).add(picture)
 		.add(gap(10)).add(hint(string::tformat("%d%%   Scroll to zoom · Drag to pan · 0 to reset", (sz)(self.picture.zoom * 100))))
 		.add(gap(22)).add(self.code.node("stars.c3").fill(1));
 }

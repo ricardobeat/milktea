@@ -41,8 +41,8 @@ fn xray::Node* insertion_slot(Theme t) @local {
 			.add(milktea::text(" ▸ ", { .fg = t.muted }).fit_width())
 			.add(glaze::hline(glaze::NORMAL, t.edge).fill(1));
 	}
-	return xray::vstack().decorate(xray::solid(t.background).round(t.button.radius)
-		.with_border(1, t.edge).with_inner_shadow(0, 1, 3, dye::color_rgba(0, 0, 0, 48)));
+	return xray::vstack().decorate(t.control_face(xray::solid(t.background).round(t.button.radius)
+		.with_border(1, t.edge).with_inner_shadow(0, 1, 3, dye::color_rgba(0, 0, 0, 48))));
 }
 
 fn xray::Node* ReorderList.node(&self, xray::Node*[] rows, sz gap_px = 8, Theme t = current_theme()) {
