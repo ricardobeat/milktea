@@ -171,3 +171,27 @@ fn void test_system_only_titles_fall_back_without_a_native_menu_hook() @test {
 	assert(b.node().child_count == 3, "the two in-window titles are available again");
 	assert(b.update(key(F10)).kind == CONSUMED);
 }
+
+fn void hovered_under_menu(void* ctx, String id, sz x, sz y) {
+	*(bool*)ctx = true;
+}
+
+fn void test_menu_blocks_hover_only_inside_panel() @test {
+	boba::MenuBar b = bar();
+	defer b.free();
+	b.update(key(F10));
+	b.update(key(DOWN));
+	bool hovered;
+	xray::Node* tree = xray::root()
+		.add(xray::vstack().ref(&hovered).on_hover_in(&hovered_under_menu))
+		.add(b.dropdown());
+	tree.solve({ .w = 60, .h = 20 });
+	milktea::Program p;
+	p.click_targets.init(tmem);
+	xray::collect_click_targets(tree, &p.click_targets);
+	xray::ClickTarget[] targets = p.click_targets.array_view();
+	xray::dispatch_hover(targets, 2, 2, targets, targets.len, -1, -1);
+	assert(!hovered);
+	xray::dispatch_hover(targets, 40, 2, targets, targets.len, 2, 2);
+	assert(hovered);
+}

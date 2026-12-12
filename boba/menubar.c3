@@ -578,7 +578,7 @@ fn xray::Node* MenuBar.dropdown(&self, xray::Node* lead = null) {
 		panel.shadow(self.panel_shadow);
 	}
 	panel.id("menu-items").key(self.menus[self.selected].title.trim()).role(MENU);
-	panel.ref(self).on_click_outside(&menubar_dismissed);
+	panel.block_pointer().ref(self).on_click_outside(&menubar_dismissed);
 
 	foreach (i, it : self.menus[self.selected].items) {
 		self.item_slots[i] = { .bar = self, .index = i };
