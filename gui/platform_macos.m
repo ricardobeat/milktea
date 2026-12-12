@@ -606,6 +606,31 @@ char *mt_open_file(const char *start) {
 }
 
 static NSMutableDictionary<NSValue *, MtField *> *native_fields;
+static id field_keys;
+
+// An embedded field may have no Edit menu to route key equivalents.
+// Leave other windows, IME composition and unrelated shortcuts to AppKit.
+static NSEvent *field_shortcut(NSEvent *event) {
+	NSEventModifierFlags mods = event.modifierFlags;
+	if (!(mods & (NSEventModifierFlagCommand | NSEventModifierFlagControl)) ||
+			(mods & (NSEventModifierFlagOption | NSEventModifierFlagShift)) ||
+			event.window != window()) return event;
+	NSString *key = event.charactersIgnoringModifiers.lowercaseString;
+	for (MtField *field in native_fields.objectEnumerator) {
+		if (![field->control isKindOfClass:[NSTextField class]]) continue;
+		NSTextView *editor = (NSTextView *)field->control.currentEditor;
+		if (!editor || editor != event.window.firstResponder || editor.hasMarkedText) continue;
+		if ([key isEqualToString:@"a"]) [editor selectAll:nil];
+		else if ([key isEqualToString:@"v"]) [editor paste:nil];
+		else if ([key isEqualToString:@"c"] || [key isEqualToString:@"x"]) {
+			if ([field->control isKindOfClass:[NSSecureTextField class]]) return nil;
+			if ([key isEqualToString:@"c"]) [editor copy:nil];
+			else [editor cut:nil];
+		} else return event;
+		return nil;
+	}
+	return event;
+}
 
 void mt_fields_begin(MtFieldChange change) {
 	field_change = change;
@@ -695,5 +720,12 @@ void mt_fields_end(void) {
 		if (field->control.currentEditor || field->control.window.firstResponder == field->control) mt_fields_blur();
 		[field->control removeFromSuperview];
 		[native_fields removeObjectForKey:key];
+	}
+	if (native_fields.count && !field_keys) {
+		field_keys = [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown
+			handler:^NSEvent *(NSEvent *event) { return field_shortcut(event); }];
+	} else if (!native_fields.count && field_keys) {
+		[NSEvent removeMonitor:field_keys];
+		field_keys = nil;
 	}
 }
