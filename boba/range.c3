@@ -22,7 +22,7 @@ fn xray::Node* track(sz w, glaze::Color color, sz thickness) @local {
 fn xray::Node* progress(double fraction, Theme t = current_theme(), sz thickness = 4) {
 	sz w = weight(fraction);
 	return xray::hstack().height(xray::pixels(thickness, 1))
-		.add(track(w, t.accent, thickness)).add(track(SCALE - w, milktea::layout_metrics().pixels ? t.ink : t.edge, thickness));
+		.add(track(w, t.accent, thickness)).add(track(SCALE - w, t.edge, thickness));
 }
 
 // A pointer press on the track eases to the new value. Grabbing the thumb
@@ -89,7 +89,7 @@ fn xray::Node* Slider.node(&self, Theme t = current_theme()) {
 	}
 	return xray::hstack().with_align(ALIGN_CENTER).height(xray::cells(1)).ref(self).focusable()
 		.track(&self.bounds).on_click(&press_slider).on_drag(&drag_slider).pointer(RESIZE_EW)
-		.add(track(w, t.accent, 4)).add(thumb).add(track(SCALE - w, milktea::layout_metrics().pixels ? t.ink : t.edge, 4));
+		.add(track(w, t.accent, 4)).add(thumb).add(track(SCALE - w, t.edge, 4));
 }
 
 // A split is a fraction of the available space, so resizing the window

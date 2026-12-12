@@ -398,9 +398,69 @@ Use `glaze::hline(glaze::THICK, color)` or `glaze::vline()` for a line node
 that fills its allocated span. Standalone Glaze offers `glaze::THICK.line(8)`
 for a string of a known length.
 
-Most controls accept a `controls::Theme` and default to `controls::DARK`.
+### Themes
+
+The gallery's General page switches between `controls::DARK`, `controls::PAPER`,
+`controls::PINE` and `controls::PLUM`. Pick a preset, change a copy and build
+the subtree inside `milktea::@with_theme`. Controls read the closest enclosing
+`controls::Theme` during construction. The default is Dark. An explicit
+`t:` argument takes precedence for that control.
+
+```c3
+import milktea;
+import boba;
+import boba::controls;
+import glaze;
+
+// An application component can use exactly the same colors as Boba.
+fn milktea::Node* heading(String title) {
+    controls::Theme t = controls::current_theme();
+    return milktea::text(title, { .fg = t.accent, .bold = true });
+}
+
+fn milktea::Node* Profile.view(&self) {
+    controls::Theme t = controls::PINE;
+    t.accent = glaze::color_hex("#8ae6ce");
+    t.field.radius = 3;
+    milktea::@with_theme(t) {
+        return milktea::vstack().style({ .bg = t.panel })
+            .add(heading("Profile"))
+            .add(controls::input(&self.name, "@"))
+            .add(controls::checkbox("Send read receipts", &self.receipts));
+    };
+}
+```
+
+The [theme definitions](boba/theme.c3) also expose button padding and radius,
+field padding, panel and popup radii, and the gap under a label. For stateful
+Boba widgets such as a menu, list or timer, call `widget.apply_theme()` inside
+the scope or `widget.apply_theme(controls::PAPER)` explicitly. This updates
+the widget's stored styles in place, preserving scroll positions, selection
+and input. Reapply when switching themes. Set individual style overrides
+afterward. The [widget adapters](boba/widget_theme.c3) list the supported types.
+
+A library can define its own theme without importing Boba. The type of the
+fallback is the lookup key. Scopes for different types can coexist.
+
+```c3
+struct ChartTheme { sz bar_width; }
+fn sz bar_width() => milktea::theme((ChartTheme){ .bar_width = 1 }).bar_width;
+
+fn milktea::Node* chart() {
+    milktea::@with_theme((ChartTheme){ .bar_width = 3 }) {
+        return milktea::text("▇▇▇").width(milktea::cells(bar_width()));
+    };
+}
+```
+
+A scope lasts until its block exits, including an early return. It is for
+synchronous view construction on the UI thread. A custom `Content.render`
+runs later, so copy the values it needs into the content when building it.
+
+### Native controls
+
 On macOS, `milktea_gui::native_input(&self.name)` and
-`milktea_gui::native_select(&self.city, overlays)` host real AppKit controls
+`milktea_gui::native_select(&self.city)` host real AppKit controls
 for a text field and a single-choice `controls::select`. They use the drawn
 controls on other platforms and in screenshots. Filtered lists and multi-selects
 always use the drawn controls. Native views sit above the canvas. The

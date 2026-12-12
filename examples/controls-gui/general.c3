@@ -7,7 +7,8 @@ import xray;
 import std::core::string;
 
 const String[3] BUTTONS = { "Cancel", "Save", "Delete" };
-const String[3] SEGMENTS = { "Light", "Dark", "Auto" };
+const String[4] SEGMENTS = { "Dark", "Paper", "Pine", "Plum" };
+const controls::Theme[4] THEMES = { controls::DARK, controls::PAPER, controls::PINE, controls::PLUM };
 const String[3] SWITCHES = { "Show line numbers", "Wrap long lines", "Autosave" };
 
 struct General {
@@ -18,7 +19,7 @@ struct General {
 }
 
 fn void General.init(&self) {
-	self.segment = 1;
+	self.segment = 0;
 	self.switches = {
 		milktea::tween(1, 160, EASE_IN_OUT_QUAD),
 		milktea::tween(0, 160, EASE_IN_OUT_QUAD),
@@ -43,16 +44,18 @@ fn xray::Node* gap(sz points) {
 }
 
 fn xray::Node* labelled(String label, xray::Node* control) {
+	controls::Theme t = controls::current_theme();
 	return xray::hstack().height(milktea::cells(1))
-		.add(milktea::text(label, { .fg = TEXT }).fill(1))
+		.add(milktea::text(label, { .fg = t.text }).fill(1))
 		.add(control);
 }
 
 fn xray::Node* General.view(General* m) {
+	controls::Theme t = controls::current_theme();
 	xray::Node* buttons = xray::hstack().fit_height().with_gap(1)
-		.add(controls::button(BUTTONS[0], FACE, TEXT).ref(m).with_index(0).on_activate(&clicked))
-		.add(controls::button(BUTTONS[1], ACCENT, INK).ref(m).with_index(1).on_activate(&clicked))
-		.add(controls::button(BUTTONS[2], DANGER, INK).ref(m).with_index(2).on_activate(&clicked));
+		.add(controls::button(BUTTONS[0]).ref(m).with_index(0).on_activate(&clicked))
+		.add(controls::button(BUTTONS[1], t.accent, t.ink).ref(m).with_index(1).on_activate(&clicked))
+		.add(controls::button(BUTTONS[2], t.danger, t.ink).ref(m).with_index(2).on_activate(&clicked));
 	xray::Decoration spacing;
 	xray::Node* switches = xray::vstack().fit_height().with_gap(milktea::screen_height() >= 28 ? 1 : 0)
 		.decorate(spacing.gap(12));
@@ -61,16 +64,14 @@ fn xray::Node* General.view(General* m) {
 	}
 	xray::Node* volume = xray::hstack().height(milktea::cells(1))
 		.add(m.volume.node().id("volume").width(xray::fill(1)))
-		.add(milktea::text(string::tformat("  %3d%%", m.volume.position.lerp(0, 100)), { .fg = DIM }).fit_width());
-	xray::Node* storage;
-	if (milktea::layout_metrics().pixels) {
-		storage = controls::progress(0.72);
-	} else {
-		controls::Theme green = controls::DARK;
-		green.accent = { .kind = TRUECOLOR, .r = 166, .g = 227, .b = 161 };
+		.add(milktea::text(string::tformat("  %3d%%", m.volume.position.lerp(0, 100)), { .fg = t.muted }).fit_width());
+	controls::Theme storage_theme = t;
+	storage_theme.accent = t.success;
+	xray::Node* storage = controls::progress(0.72, storage_theme);
+	if (!milktea::layout_metrics().pixels) {
 		storage = xray::hstack().height(xray::cells(1))
-			.add(controls::progress(0.72, green).fill(1))
-			.add(milktea::text("   72%", { .fg = DIM }).fit_width());
+			.add(storage.fill(1))
+			.add(milktea::text("   72%", { .fg = t.muted }).fit_width());
 	}
 	return xray::vstack().fill(1)
 		.add(controls::label("BUTTONS", buttons))

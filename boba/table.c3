@@ -259,7 +259,7 @@ struct TableHeader (xray::Content) {
 
 fn String TableHeader.render(&self, xray::Rect r) @dynamic {
 	self.table.resolve_columns(r.w);
-	return self.table.header(style_rule: !milktea::layout_metrics().pixels);
+	return self.table.header(style_rule: true);
 }
 
 struct TableBody (xray::Content) {

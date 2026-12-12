@@ -71,6 +71,7 @@ fn bool Forms.update(&self, milktea::Msg msg) {
 }
 
 fn xray::Node* Forms.view(&self) {
+	controls::Theme t = controls::current_theme();
 	return xray::vstack().fill(1)
 		.add(controls::label("Username", controls::input(&self.handle, "@").id("handle")))
 		.add(gap(22))
@@ -78,7 +79,7 @@ fn xray::Node* Forms.view(&self) {
 		.add(gap(22))
 		.add(controls::label("About you", controls::textarea(&self.bio, 6).id("bio")))
 		.add(gap(8))
-		.add(milktea::text(string::tformat("%d / %d bytes", self.bio.len, self.bio.buf.len - 1), { .fg = DIM }));
+		.add(milktea::text(string::tformat("%d / %d bytes", self.bio.len, self.bio.buf.len - 1), { .fg = t.muted }));
 }
 
 struct Actions {
@@ -99,6 +100,7 @@ fn bool Actions.update(&self, milktea::Msg msg) {
 }
 
 fn xray::Node* Actions.view(&self) {
+	controls::Theme t = controls::current_theme();
 	xray::Node* star = controls::icon_button(self.starred ? "★" : "☆", "Favorite")
 		.id("favorite").ref(self).on_click(&star_clicked);
 	xray::Node* more = controls::icon_button("…", "More").id("more");
@@ -107,13 +109,11 @@ fn xray::Node* Actions.view(&self) {
 		.add(controls::popover(null, &self.more, more, controls::checkbox("Compact preview", &self.compact)));
 	xray::Node* preview = xray::hstack().fit_height()
 		.with_justify(self.align == 0 ? JUSTIFY_START : self.align == 1 ? JUSTIFY_CENTER : JUSTIFY_END)
-		.decorate(xray::solid(INK).round(6).padding(self.compact ? 6 : 18, 12, self.compact ? 6 : 18, 12))
+		.decorate(xray::solid().round(t.field.radius).padding(self.compact ? 6 : 18, 12, self.compact ? 6 : 18, 12))
 		.add(milktea::text(self.starred ? "★  Design notes" : "Design notes", {
-			.fg = TEXT, .bold = self.emphasis[0], .italic = self.emphasis[1], .underline = self.emphasis[2] }).fit_width());
-	if (!milktea::layout_metrics().pixels) {
-		sz pad = self.compact ? 0 : 1;
-		preview.style({ .bg = INK }).with_padding(pad, 2, pad, 2);
-	}
+			.fg = t.text, .bold = self.emphasis[0], .italic = self.emphasis[1], .underline = self.emphasis[2] }).fit_width());
+	sz pad = self.compact ? 0 : 1;
+	preview.style({ .bg = t.ink }).with_padding(pad, 2, pad, 2);
 	return xray::vstack().fill(1)
 		.add(controls::label("Alignment", controls::button_group({ "Left", "Center", "Right" }, &self.align)))
 		.add(gap(22))
@@ -147,9 +147,10 @@ fn bool Messages.update(&self, milktea::Msg msg) {
 }
 
 fn xray::Node* Messages.view(&self) {
+	controls::Theme t = controls::current_theme();
 	xray::Node* person = xray::hstack().fit_height().with_gap(1).with_align(ALIGN_CENTER)
 		.add(controls::avatar("MK"))
-		.add(milktea::text("Maya Kim", { .fg = TEXT, .bold = true }).fit_width())
+		.add(milktea::text("Maya Kim", { .fg = t.text, .bold = true }).fit_width())
 		.add(controls::badge("Online"));
 	xray::Node* reply = xray::hstack().fit_height().with_gap(1).with_align(ALIGN_CENTER)
 		.add(controls::input(&self.draft).id("reply").width(xray::fill(1)))
@@ -194,6 +195,7 @@ fn bool Data.update(&self, milktea::Msg msg) {
 }
 
 fn xray::Node* Data.view(&self) {
+	controls::Theme t = controls::current_theme();
 	xray::Node* content;
 	switch (self.tab) {
 		case 1: content = controls::table(&self.table);
@@ -204,7 +206,7 @@ fn xray::Node* Data.view(&self) {
 		.add(controls::tabs({ "Split", "Table", "Activity" }, &self.tab, motion: &self.underline))
 		.add(gap(18)).add(content.fill(1))
 		.add(gap(10)).add(milktea::text(self.tab == 0 ? "Drag the divider to resize both panes." :
-			"Scroll or use the arrow keys.", { .fg = DIM }).height(xray::cells(1)));
+			"Scroll or use the arrow keys.", { .fg = t.muted }).height(xray::cells(1)));
 }
 
 struct Native {
@@ -223,6 +225,7 @@ fn bool Native.update(&self, milktea::Msg msg) {
 }
 
 fn xray::Node* Native.view(&self, bool show_fields) {
+	controls::Theme t = controls::current_theme();
 	bool native = show_fields && native_available();
 	xray::Node* name = native ? name_field(self) : controls::input(&self.name);
 	xray::Node* city = native ? city_field(self) : self.region.node();
@@ -230,9 +233,9 @@ fn xray::Node* Native.view(&self, bool show_fields) {
 	return xray::vstack().fill(1)
 		.add(controls::label("Name", name.id("name")))
 		.add(gap(22)).add(controls::label("Location", city.id("region")))
-		.add(gap(22)).add(controls::label("Preview", milktea::text(summary, { .fg = TEXT })))
+		.add(gap(22)).add(controls::label("Preview", milktea::text(summary, { .fg = t.text })))
 		.add(gap(30))
 		.add(milktea::has_native_menus() ? controls::checkbox("Use only the macOS menu bar", &self.system_only)
-			: milktea::text("System menus require a macOS window.", { .fg = DIM }))
+			: milktea::text("System menus require a macOS window.", { .fg = t.muted }))
 		.add(gap(18)).add(controls::badge(native_available() ? "AppKit" : "Drawn controls"));
 }
