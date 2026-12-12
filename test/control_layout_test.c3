@@ -56,6 +56,25 @@ fn void test_context_and_drop_use_topmost_target() @test {
 	assert(result == 14);
 }
 
+fn void test_shared_payload_previews_the_pressed_handle() @test {
+	milktea::Program p;
+	milktea::Program* old = milktea::g_program;
+	milktea::g_program = &p;
+	defer milktea::g_program = old;
+	p.click_targets.init(tmem);
+	Parcel payload;
+	xray::Node* root = xray::hstack()
+		.add(milktea::text("One").id("first").drag_source(&payload))
+		.add(milktea::text("Two").id("second").drag_source(&payload));
+	root.solve({ .w = 6, .h = 1 });
+	xray::collect_click_targets(root, &p.click_targets);
+	milktea::dispatch_click(4, 0);
+	assert(milktea::dispatch_drag(5, 1));
+	xray::Node* preview = p.preview_node(root, { .w = 16, .h = 5 });
+	assert(preview.id_str == "second");
+	milktea::dispatch_release(5, 1);
+}
+
 struct Move { sz calls, from, to; }
 
 fn void moved(void* ctx, sz from, sz to) {

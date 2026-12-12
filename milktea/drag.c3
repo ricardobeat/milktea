@@ -29,7 +29,11 @@ fn bool drop_hovered(void* id, sz index = 0) {
 }
 
 fn Node* find_source(Node* n, xray::ClickTarget* target) @local {
-	if (n.drag_payload.ptr == target.payload.ptr && n.id_ptr == target.id_ptr && n.item_index == target.item_index) return n;
+	// Match the captured identity even if multiple handles share a payload.
+	if (n.drag_payload.ptr == target.payload.ptr && n.id_ptr == target.id_ptr
+			&& n.id_str == target.id_str && n.item_index == target.item_index) {
+		if (n.id_ptr || n.id_str.len || (n.rect().x == target.rect.x && n.rect().y == target.rect.y)) return n;
+	}
 	for (sz i = 0; i < n.child_count; i++) {
 		Node* found = find_source(n.children[i], target);
 		if (found) return found;
