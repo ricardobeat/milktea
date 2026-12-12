@@ -44,10 +44,10 @@ fn void test_controls_and_custom_widgets_can_share_and_override_presets() @test 
 		assert(controls::button("Save", t: controls::PAPER).box.bg.r == controls::PAPER.face.r);
 		milktea::@with_theme(controls::PLUM) {
 			table.apply_theme();
-			assert(table.cursor_style.bg.g == controls::PLUM.accent.g);
+			assert(table.cursor_style.bg.g == controls::PLUM.highlight().g);
 		};
 		table.apply_theme();
-		assert(table.cursor_style.bg.g == custom.accent.g && table.cursor == 1);
+		assert(table.cursor_style.bg.g == custom.highlight().g && table.cursor == 1);
 	};
 	assert(controls::current_theme().face.r == controls::DARK.face.r);
 }

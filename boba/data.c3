@@ -17,7 +17,8 @@ fn void wheel_table(void* ctx, String id, sz col, sz row) @local {
 	scroll_table(ctx, milktea::scroll_event());
 }
 
-fn xray::Node* table(boba::Table* data, Theme t = current_theme()) {
+fn xray::Node* table(boba::Table* data, Theme t = current_theme(), sz cell_padding = 1) {
+	data.cell_padding = cell_padding;
 	data.apply_theme(t);
 	return data.scrolling_node().ref(data).focusable().role(LIST).on_click(&pick_row).on_scroll(&wheel_table).pointer(HAND).track(&data.bounds);
 }

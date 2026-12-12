@@ -20,7 +20,7 @@ fn void MenuBar.apply_theme(&self, controls::Theme t = controls::current_theme()
 fn void Table.apply_theme(&self, controls::Theme t = controls::current_theme()) {
 	self.header_style = { .fg = t.muted, .bold = true };
 	self.row_style.fg = t.text;
-	self.cursor_style = { .fg = t.ink, .bg = t.accent };
+	self.cursor_style = { .fg = t.ink, .bg = t.highlight() };
 	self.border.fg = t.edge;
 }
 

@@ -26,6 +26,14 @@ struct FieldStyle {
 
 fn Theme current_theme() => milktea::theme(DARK);
 
+// Resolve the highlight against the panel before ANSI rendering so both
+// backends use the same softer version of the active button color.
+fn glaze::Color Theme.highlight(self) {
+	glaze::Color fill = self.accent;
+	fill.a = (char)((int)fill.effective_alpha() * 4 / 5);
+	return fill.blend_over(self.panel);
+}
+
 const Theme DARK = {
 	.text       = { .kind = TRUECOLOR, .r = 0xcd, .g = 0xd6, .b = 0xf4 },
 	.muted      = { .kind = TRUECOLOR, .r = 0x9a, .g = 0xa2, .b = 0xbd },

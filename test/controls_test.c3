@@ -223,6 +223,20 @@ fn void test_tab_motion_slides_and_resizes_then_stops() @test {
 	assert(!program.motion_frame && motion.left.value() == 48 && motion.width.value() == 72);
 }
 
+fn void test_control_table_insets_headers_and_rows_without_breaking_selection() @test {
+	boba::Table list = boba::new_table();
+	list.add_column("City", 6);
+	list.add_column("Key", 5);
+	list.add_row2("Rome", "A");
+	controls::table(&list);
+	assert(list.cursor_style.bg.g < controls::DARK.accent.g);
+	String rendered = list.render({ .w = 12, .h = 3 });
+	assert(rendered.contains(" City ") && rendered.contains(" Key "));
+	assert(rendered.contains(" Rome   A   "));
+	controls::table(&list, cell_padding: 0);
+	assert(list.render({ .w = 12, .h = 3 }).contains("Rome   A    "));
+}
+
 fn void test_selected_table_row_has_one_continuous_background() @test {
 	boba::Table list = boba::new_table();
 	list.has_header = false;

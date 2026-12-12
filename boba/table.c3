@@ -3,6 +3,7 @@ module boba;
 import milktea;
 import xray;
 import glaze;
+import std::math;
 import std::core::dstring;
 import std::core::mem;
 
@@ -41,6 +42,7 @@ struct Table (xray::Content) {
 	bool browsing; // wheel scrolling can take the selected row out of view
 	sz width;
 	sz height;
+	sz cell_padding; // Horizontal inset per side, within each column's width.
 	bool has_header;
 	glaze::Style header_style;
 	glaze::Style cursor_style;
@@ -160,17 +162,21 @@ fn sz Table.visible_rows(&self) {
 // instead would split a multi-byte glyph and misalign every column after it.
 // Truncating can stop short of the width when a wide glyph does not fit, so
 // the result is padded again.
-fn String fit_cell(String cell, sz width) @local {
+fn String fit_cell(String cell, sz width, sz padding = 0) @local {
+	// Give the last available column to content before reserving padding.
+	sz pad = padding > 0 && width > 2 ? math::min(padding, (width - 1) / 2) : 0;
+	width -= 2 * pad;
 	String s = cell;
 	sz w     = glaze::string_width(s);
 	if (w > width) {
 		s = glaze::truncate_to_width(s, width);
 		w = glaze::string_width(s);
 	}
-	if (w == width) return s;
+	if (!pad && w == width) return s;
 	DString padded = dstring::temp();
+	for (sz p = 0; p < pad; p++) padded.append_char(' ');
 	padded.append_string(s);
-	for (sz p = w; p < width; p++) padded.append_char(' ');
+	for (sz p = w; p < width + pad; p++) padded.append_char(' ');
 	return padded.str_view();
 }
 
@@ -184,7 +190,7 @@ fn String Table.header(&self, bool style_rule = false) {
 	DString out = dstring::temp();
 	if (self.has_header) {
 		for (sz c = 0; c < self.col_count; c++) {
-			String cell = fit_cell(self.columns[c].title, self.columns[c].width);
+			String cell = fit_cell(self.columns[c].title, self.columns[c].width, self.cell_padding);
 			out.append_string(self.header_style.render(cell));
 			if (c < self.col_count - 1) out.append_char(' ');
 		}
@@ -225,7 +231,7 @@ fn String Table.render_rows(&self, sz count, bool include_header) {
 		DString* dest = highlight ? &line : &out;
 		for (sz c = 0; c < self.col_count; c++) {
 			String cell = c < row.cell_count ? row.cells[c] : "";
-			String fitted = fit_cell(cell, self.columns[c].width);
+			String fitted = fit_cell(cell, self.columns[c].width, self.cell_padding);
 			dest.append_string(highlight ? fitted : rs.render(fitted));
 			if (c < self.col_count - 1) dest.append_char(' ');
 		}
