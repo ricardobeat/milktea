@@ -16,6 +16,7 @@ struct TextInput (xray::Content) {
 	bool focused;
 	bool is_password;
 	sz max_width;
+	sz first_col; // display columns skipped to keep the caret in view
 	// Size the rendered box, in cells. Zero means "fit the text", which is
 	// what a string-built view wants; the layout tree sets both from the rect
 	// it solved so a bordered style is drawn at the size the layout chose.
@@ -65,6 +66,7 @@ fn TextInput TextInput.with_styles(self, glaze::Style focused_s, glaze::Style bl
 
 // clear empties the input.
 fn void TextInput.clear(&self) {
+	self.first_col = 0;
 	self.len = 0;
 	self.cursor_pos = 0;
 }
@@ -168,6 +170,21 @@ fn sz TextInput.cursor_col(&self) {
 	return glaze::string_width((String)self.buf[:end]);
 }
 
+// Move to a column in the displayed slice, keeping UTF-8 boundaries intact.
+fn void TextInput.move_to_col(&self, sz col) {
+	sz target = self.first_col + col;
+	sz i = 0;
+	sz x = 0;
+	while (i < self.len && x < target) {
+		uint cp;
+		sz n = utf8::decode(self.text()[i..], &cp);
+		x += self.is_password ? 1 : utf8::width(cp);
+		if (x > target) break;
+		i += n;
+	}
+	self.cursor_pos = i;
+}
+
 // handle_key processes a key message and returns true if the input consumed it.
 fn bool TextInput.handle_key(&self, milktea::KeyMsg k) {
 	switch (k.code) {
@@ -236,7 +253,19 @@ fn String TextInput.view(&self) {
 	glaze::Style s = self.box_style();
 	if (self.width > 0) s = s.with_width(self.width);
 	if (self.height > 0) s = s.with_height(self.height);
-	return s.render(self.display_text());
+	String displayed = self.display_text();
+	self.first_col = 0;
+	sz available = self.width - milktea::frame_width(s);
+	if (self.focused && self.len > 0 && available > 0) {
+		sz skip = self.cursor_col() - available + 1;
+		while (self.first_col < skip && displayed.len > 0) {
+			uint cp;
+			sz n = utf8::decode(displayed, &cp);
+			self.first_col += utf8::width(cp);
+			displayed = displayed[n..];
+		}
+	}
+	return s.render(displayed);
 }
 
 // ── layout tree ──────────────────────────────────────────────────────────────
@@ -258,7 +287,7 @@ fn xray::ContentCursor TextInput.cursor(&self, xray::Rect r) @dynamic {
 	if (!self.focused) return {};
 	return milktea::place_cursor(
 		milktea::content_rect(self.box_style(), r),
-		self.cursor_col(), 0, self.cursor_style);
+		self.cursor_col() - self.first_col, 0, self.cursor_style);
 }
 
 fn xray::Node* TextInput.node(&self) => xray::content_node(self);

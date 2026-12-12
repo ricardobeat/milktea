@@ -307,6 +307,7 @@ fn MenuEvent MenuBar.key(&self, milktea::KeyMsg k) {
 	if (self.open) return self.key_open(k);
 	if (self.is_active()) return self.key_bar(k);
 	if (k.code == milktea::KeyCode.F10) {
+		if (!self.titles_with_native && milktea::has_native_menus()) return {};
 		self.activate();
 		return { .kind = CONSUMED };
 	}
@@ -529,7 +530,7 @@ fn xray::Node* MenuBar.node(&self, xray::Node* lead = null, xray::Node* trail = 
 				.style({ .bg = s.bg, .fg = s.fg }, hover: current ? (glaze::Style){} : self.title_hover_style)
 				.fit_width();
 			if (self.title_shape.kind != xray::DecorationKind.NONE) t.decorate(self.title_shape);
-			t.id("menu").key(m.title.trim()).role(MENU);
+			t.id("menu").key(m.title.trim()).role(MENU).pointer(HAND);
 			t.ref(&self.title_slots[i]).on_click(&menubar_title_clicked).on_hover_in(&menubar_title_hovered);
 			row.add(t);
 		}
@@ -545,9 +546,9 @@ fn xray::Node* MenuBar.node(&self, xray::Node* lead = null, xray::Node* trail = 
 fn xray::Node* MenuBar.controls(&self) {
 	glaze::Style s = self.controls_style;
 	return milktea::hstack().width(milktea::cells(9))
-		.add(milktea::text(" – ", s).width(milktea::cells(3)).id("minimize").role(BUTTON).on_click(&menubar_minimize))
-		.add(milktea::text(" □ ", s).width(milktea::cells(3)).id("zoom").role(BUTTON).on_click(&menubar_zoom))
-		.add(milktea::text(" × ", s).width(milktea::cells(3)).id("close").role(BUTTON).on_click(&menubar_close));
+		.add(milktea::text(" – ", s).width(milktea::cells(3)).id("minimize").role(BUTTON).pointer(HAND).on_click(&menubar_minimize))
+		.add(milktea::text(" □ ", s).width(milktea::cells(3)).id("zoom").role(BUTTON).pointer(HAND).on_click(&menubar_zoom))
+		.add(milktea::text(" × ", s).width(milktea::cells(3)).id("close").role(BUTTON).pointer(HAND).on_click(&menubar_close));
 }
 
 // dropdown is the open menu, or null when none is: add it over the rest of
@@ -583,6 +584,7 @@ fn xray::Node* MenuBar.dropdown(&self, xray::Node* lead = null) {
 		self.item_slots[i] = { .bar = self, .index = i };
 		xray::Node* r = self.item_row(it, i == self.item);
 		r.id("item").key(it.label.trim()).role(MENU_ITEM);
+		if (!it.separator) r.pointer(HAND);
 		r.ref(&self.item_slots[i]).on_click(&menubar_item_clicked).on_hover_in(&menubar_item_hovered);
 		panel.add(r);
 	}

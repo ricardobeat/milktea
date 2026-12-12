@@ -153,3 +153,21 @@ fn void test_viewport_momentum_past_end_bounces() @test {
 	v.scroll_pixels(3, true, milktea::ScrollPhase.MOMENTUM);
 	assert(v.scroll.springing, "out of bounds under momentum springs");
 }
+
+sz native_count @local;
+fn void count_native(milktea::NativeMenu[] menus) @local { native_count = menus.len; }
+
+fn void test_system_only_titles_fall_back_without_a_native_menu_hook() @test {
+	boba::MenuBar b = bar().with_titles_with_native(false);
+	defer b.free();
+	milktea::install_window_hooks({ .set_native_menus = &count_native });
+	defer milktea::install_window_hooks({});
+	native_count = 0;
+	xray::Node* native = b.node();
+	assert(native_count == 2 && native.child_count == 1, "only the draggable spacer remains");
+	assert(b.update(key(F10)).kind == NONE);
+	assert(b.update({ .kind = MENU, .tag = 2 }).id == OPEN);
+	milktea::install_window_hooks({});
+	assert(b.node().child_count == 3, "the two in-window titles are available again");
+	assert(b.update(key(F10)).kind == CONSUMED);
+}

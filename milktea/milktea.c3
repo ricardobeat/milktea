@@ -311,6 +311,8 @@ struct Program {
 	ClockFn clock; // null = the monotonic clock; see with_clock
 	// Paint every frame until this time on the frame_ms() clock; see frames_until.
 	sz frames_until_ms;
+	// Recomputed by every view. A transition on a hidden page goes quiet.
+	bool motion_frame;
 
 	// Test / injection support
 	bool test_mode;
@@ -583,9 +585,11 @@ fn void dispatch_click(sz col, sz row) {
 }
 
 // pointer_at is the pointer shape the last drawn frame asks for at (col,
-// row), in the backend's layout units (see xray::Node.pointer).
+// row), in the backend's layout units (see xray::Node.pointer). A drag
+// keeps its target's explicit pointer until release, even off the target.
 fn xray::PointerShape pointer_at(sz col, sz row) {
 	if (g_program == null) return xray::PointerShape.DEFAULT;
+	if (g_program.dragging && g_program.drag_target.pointer != DEFAULT) return g_program.drag_target.pointer;
 	return xray::pointer_at(g_program.click_targets.array_view(), col, row);
 }
 
@@ -829,9 +833,9 @@ fn sz frame_ms() {
 }
 
 // frames_until keeps the runtime painting every frame until `deadline_ms` on
-// the frame_ms() clock. It is for a value that goes on changing by itself after
-// update() set it going — a tween running to its end, a spring settling — so
-// the model need not run a frame timer for it. Requests merge, the latest
+// the frame_ms() clock. This is an explicit program-wide request. Tweens
+// and springs instead request one frame at a time when the active view
+// reads them. Explicit requests merge, the latest
 // deadline winning. Outside a program it does nothing.
 fn void frames_until(sz deadline_ms) {
 	if (g_program == null) return;
@@ -1968,6 +1972,23 @@ fn void Program.resize_inline(Program* self, xray::Renderer* r, sz rows, sz cols
 	r.resize(cols, rows);
 }
 
+// All backends start a fresh set of animation requests before building the
+// view. Sampling a moving value anywhere in the active tree, including a
+// Content.render callback, requests just the next frame. Reads in update()
+// or a click callback cannot keep an inactive component alive.
+fn View Program.draw_model(&self, Model model, bool inline_mode = false) {
+	self.stamp_now();
+	self.motion_frame = false;
+	Node* root = model.view();
+	View v = inline_mode ? draw_inline(root) : draw(root);
+	if (self.motion_frame && (v.repaint_ms <= 0 || v.repaint_ms > FRAME_MS)) v.repaint_ms = FRAME_MS;
+	return v;
+}
+
+fn void motion_frame() @private {
+	if (g_program != null) g_program.motion_frame = true;
+}
+
 // schedule_repaint arms the runtime's one repaint timer after each frame: at
 // the rate the drawn tree animates at (`ms`, from Node.animate), or every
 // frame while something is still on its way (see frames_until), whichever is
@@ -1997,11 +2018,7 @@ fn Msg repaint_msg() @local => {};
 fn void Program.render_current_view(Program* self) @feat(!MILKTEA_WEB) {
 	self.frame_no++;
 	@pool() {
-		self.stamp_now();
-		// The alternate screen is the program's to fill; inline, the block is
-		// as tall as the tree.
-		Node* root = self.model.view();
-		View v = self.options.alt_screen ? draw(root) : draw_inline(root);
+		View v = self.draw_model(self.model, !self.options.alt_screen);
 		self.schedule_repaint(v.repaint_ms);
 		// Enable/disable mouse reporting when mouse_mode changes
 		if (self.want_mouse_mode != self.mouse_mode) {

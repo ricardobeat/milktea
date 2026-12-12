@@ -85,8 +85,7 @@ fn int web_frame() @wasm("mt_frame") {
 		Program* p = g_program;
 		// Paint startup before zero-delay timers, matching the terminal loop.
 		if (web_view.cells.ptr == null) {
-			p.stamp_now();
-			web_view = draw(p.model.view());
+			web_view = p.draw_model(p.model);
 			web_collect_diff();
 			p.schedule_repaint(web_view.repaint_ms);
 			web_dirty = false;
@@ -112,8 +111,7 @@ fn int web_frame() @wasm("mt_frame") {
 		}
 		if (!web_running) return 0;
 		if (web_dirty) {
-			p.stamp_now();
-			web_view = draw(p.model.view());
+			web_view = p.draw_model(p.model);
 			web_collect_diff();
 			p.schedule_repaint(web_view.repaint_ms);
 			web_dirty = false;

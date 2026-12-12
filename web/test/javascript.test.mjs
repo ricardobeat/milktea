@@ -46,12 +46,16 @@ test('JavaScript descriptors and commands preserve values for native bindings',(
 });
 
 test('native tween requests repaint frames and reverses without a JS tick loop',async()=>{
-  let w, now=0, tween;
+  let w, now=0, tween, visible=true;
+  const samples=[];
   w=await instantiateMilktea(await readFile(new URL('../build/milktea.wasm',import.meta.url)),{
     now:()=>now,callbacks:{
       init:()=>{tween=w.mt_js_tween(0,100,0);w.mt_js_tween_update(tween,1);return false;},
       update:()=>false,
-      view:()=>w.mt_js_container(2),
+      view:()=>{
+        if (visible) samples.push(w.mt_js_tween_value(tween));
+        return w.mt_js_container(2);
+      },
       destroy:()=>w.mt_js_free(tween)
     }
   });
@@ -64,5 +68,15 @@ test('native tween requests repaint frames and reverses without a JS tick loop',
     now=60;assert.equal(w.mt_frame(),2);assert.equal(w.mt_js_tween_value(tween),.2);
     now=80;assert.equal(w.mt_frame(),2);assert.equal(w.mt_js_tween_value(tween),0);
     assert.equal(w.mt_js_tween_moving(tween),0);assert.equal(w.mt_js_tween_alpha(tween),0);
+    assert.deepEqual(samples,[0,.4,.2,0]);
+    w.mt_js_tween_update(tween,1);
+    w.mt_key(1,97,0,0);assert.equal(w.mt_frame(),2);
+    visible=false;
+    now=100;assert.equal(w.mt_frame(),2,'final repaint removes the active child');
+    now=120;assert.equal(w.mt_frame(),1,'a hidden tween requests no frames');
+    visible=true;
+    w.mt_key(1,98,0,0);assert.equal(w.mt_frame(),2);
+    assert.equal(samples.at(-1),.4,'a returning view samples elapsed time');
+    now=140;assert.equal(w.mt_frame(),2,'the active child requests frames again');
   } finally {w.mt_stop();}
 });

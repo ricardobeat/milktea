@@ -171,6 +171,7 @@ fn void Node.solve(&self, Rect area, LayoutMetrics metrics = {}) {
 
 fn void Node.solve_layout(&self, Rect area) {
 	self.computed_rect = area;
+	if (self.bounds_out != null) *self.bounds_out = area;
 
 	if (self.child_count == 0) return;
 
@@ -291,7 +292,8 @@ fn void Node.solve_layout(&self, Rect area) {
 // axis gets that size, positioned by its own justify (horizontally) and align
 // (vertically) — which is what place() sets both of.
 fn Rect Node.stack_child_rect(&self, Rect area, Node* child) {
-	sz w = resolve_axis(child.layout_constraint(true), area.w, area.h);
+	sz w = child.anchor && child.match_anchor_width
+		? child.anchor.computed_rect.w : resolve_axis(child.layout_constraint(true), area.w, area.h);
 	if (w > area.w) w = area.w;
 	if (w < 0) w = 0;
 	// Height is measured at the width just settled on, not the area's:
@@ -308,6 +310,18 @@ fn Rect Node.stack_child_rect(&self, Rect area, Node* child) {
 	sz y = child.pinned
 		? child.offset_y * (child.pinned_px ? 1 : self.layout_metrics.unit_h())
 		: align_offset(child.align, area.h - h);
+
+	if (child.anchor) {
+		Rect a = child.anchor.computed_rect;
+		x = a.x - area.x;
+		if (x + w > area.w) x = area.w - w;
+		if (x < 0) x = 0;
+		sz above = a.y - area.y;
+		y = above + a.h;
+		if (y + h > area.h && above > area.h - y) y = above - h;
+		if (y + h > area.h) y = area.h - h;
+		if (y < 0) y = 0;
+	}
 
 	// offset() displaces the child from wherever it landed, pinned or placed,
 	// without having resized it. The shift is in cells.

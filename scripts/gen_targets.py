@@ -153,6 +153,19 @@ OVERRIDES = {
         "c_sources": GUI_C_SOURCES,
         "c_include_dirs": GUI_INCLUDE_DIRS,
     },
+    "controls": {
+        "sources": [
+            "examples/controls-gui/controls_gui.c3",
+            "examples/controls-gui/general.c3",
+            "examples/controls-gui/pages.c3",
+            "examples/controls/**",
+        ],
+    },
+    "controls-gui": {
+        "extra_dirs": ["gui"],
+        "c_sources": GUI_C_SOURCES,
+        "c_include_dirs": GUI_INCLUDE_DIRS,
+    },
     "viewport-gui": {
         "extra_dirs": ["gui"],
         "c_sources": GUI_C_SOURCES,

@@ -10,13 +10,16 @@ import std::core::string;
 const sz CHROME_GAP @private = 8;
 
 fn void install_hooks() @private {
-	milktea::install_window_hooks({
+	milktea::WindowHooks hooks = {
 		.chrome = &chrome,
 		.set_chrome_height = &chrome_height,
-		.set_native_menus = &native_menus,
 		.minimize = &minimize_window,
 		.zoom = &toggle_zoom,
-	});
+	};
+	$if env::DARWIN:
+		if (!g.headless) hooks.set_native_menus = &native_menus;
+	$endif
+	milktea::install_window_hooks(hooks);
 	// Every app gets the platform's application and Window menus, and with
 	// them Quit on ⌘Q, before it adds menus of its own.
 	native_menus({});

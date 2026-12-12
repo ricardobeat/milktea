@@ -10,8 +10,8 @@ import dye;
 // A Tween is used the way a Spring is. It is plain data the model owns, and
 // reading it never writes it: it stores where it set off from and when, and
 // every read solves where it is from there. So update() is the only call that
-// changes it and view() only reads. Each change also asks the runtime for
-// frames until the run ends (see frames_until), so the model runs no timer:
+// changes it and view() only reads. Reading the tween in a view asks
+// for another frame while it moves, so an inactive page needs no timer:
 //
 //     // init()
 //     self.open = tween(0, 180);
@@ -117,7 +117,6 @@ fn void Tween.update_at(&self, double target, sz now_ms) {
 	self.target   = target;
 	self.start_ms = now_ms;
 	self.run_ms   = run;
-	frames_until(self.settles_at());
 }
 
 // set places the tween at `value` and keeps it there: a jump with no
@@ -133,7 +132,11 @@ fn void Tween.set_at(&self, double value, sz now_ms) {
 
 // value is where the tween is now. EASE_OUT_BACK carries it past the target
 // mid-flight; see `ease`.
-fn double Tween.value(self) => self.value_at(frame_ms());
+fn double Tween.value(self) {
+	sz now = frame_ms();
+	if (self.moving_at(now)) motion_frame();
+	return self.value_at(now);
+}
 
 fn double Tween.value_at(self, sz now_ms) {
 	if (!self.moving_at(now_ms)) return self.target;
@@ -143,7 +146,11 @@ fn double Tween.value_at(self, sz now_ms) {
 }
 
 // moving reports whether the tween has yet to reach its target.
-fn bool Tween.moving(self) => self.moving_at(frame_ms());
+fn bool Tween.moving(self) {
+	if (!self.moving_at(frame_ms())) return false;
+	motion_frame();
+	return true;
+}
 
 fn bool Tween.moving_at(self, sz now_ms) => now_ms < self.settles_at();
 
@@ -153,7 +160,7 @@ fn sz Tween.settles_at(self) => self.start_ms + self.run_ms;
 // showing reports whether whatever a tween over 0..1 presents is on screen:
 // on its way in, in, or still on its way out. Only a tween resting at 0 is
 // hidden.
-fn bool Tween.showing(self) => self.target != 0 || self.moving();
+fn bool Tween.showing(self) => self.moving() || self.target != 0;
 
 // The helpers below map a tween running over 0..1 onto other ranges.
 

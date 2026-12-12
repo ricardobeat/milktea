@@ -14,6 +14,7 @@ struct ClickTarget {
 	Rect rect;
 	LayoutMetrics metrics;
 	sz inset_x, inset_y;
+	sz item_index;
 	String id_str;
 	void* id_ptr;
 	ClickFn on_click;
@@ -47,6 +48,7 @@ fn void collect_click_targets(Node* n, Vec{ClickTarget}* out) {
 			.inset_y = n.layout_metrics.pixels ? n.decoration.pad_top : 0,
 			.id_str = n.id_str,
 			.id_ptr = n.id_ptr,
+			.item_index = n.item_index,
 			.on_click = n.on_click_fn,
 			.on_click_outside = n.on_click_outside_fn,
 			.on_hover_in = n.on_hover_in_fn,
@@ -123,6 +125,10 @@ fn PointerShape pointer_at(ClickTarget[] targets, sz col, sz row) {
 // target's content in layout units, before local() rounds it to a cell.
 sz g_event_px @local;
 sz g_event_py @local;
+sz g_event_index @local;
+
+// The position set by Node.with_index on the target of a click or drag.
+fn sz event_index() => g_event_index;
 
 // event_px and event_py are, inside an on_click or on_drag handler, the
 // pointer's position local to the node's content in layout units: points in
@@ -135,6 +141,7 @@ fn sz event_py() => g_event_py;
 // local turns a point in layout units into a cell of the target's content,
 // and records it unrounded for event_px and event_py.
 fn void ClickTarget.local(&self, sz col, sz row, sz* lc, sz* lr) {
+	g_event_index = self.item_index;
 	g_event_px = col - self.rect.x - self.inset_x;
 	g_event_py = row - self.rect.y - self.inset_y;
 	*lc = floor_cell(g_event_px, self.metrics.unit_w());

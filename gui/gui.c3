@@ -25,7 +25,7 @@ struct GuiOptions {
 	String title;
 	int cols;
 	int rows;
-	int cell_w;
+	int cell_w; // zero uses the selected font’s monospace advance
 	int cell_h;
 	int font_size;
 	float font_height_ratio; // ascent-to-descent height / em; 0 keeps pixel-height sizing
@@ -57,7 +57,7 @@ fn GuiOptions default_options() {
 	return {
 		.title = "milktea",
 		.cols = 80, .rows = 24,
-		.cell_w = 10, .cell_h = 19,
+		.cell_h = 19,
 		.font_size = 17,
 	};
 }
@@ -140,10 +140,10 @@ Gui g @private = { .font_ratio = 1.0f, .buttons_right = CHROME_BUTTONS_RIGHT, .p
 
 // set_cell_size asks for a new cell size and point size from the next pass
 // on. The window keeps its size; the model hears how many cells now fit
-// through an ordinary WINDOW_SIZE message. Values below 1 are ignored.
+// through an ordinary WINDOW_SIZE message. A zero width follows the font.
 fn void set_cell_size(int cell_w, int cell_h, int font_size) {
-	if (cell_w < 1 || cell_h < 1 || font_size < 1) return;
-	g.req_cell_w = cell_w;
+	if (cell_w < 0 || cell_h < 1 || font_size < 1) return;
+	g.req_cell_w = cell_w == 0 ? font_cell_width(font_size, g.font_ratio) : cell_w;
 	g.req_cell_h = cell_h;
 	g.req_font_size = font_size;
 	g.size_request = true;
@@ -153,7 +153,7 @@ fn void set_cell_size(int cell_w, int cell_h, int font_size) {
 // look fonts up by name) along with a new cell size. An empty path goes back
 // to the default fonts.
 fn void set_font(String path, int cell_w, int cell_h, int font_size, float height_ratio = 1.0f) {
-	if (cell_w < 1 || cell_h < 1 || font_size < 1) return;
+	if (cell_w < 0 || cell_h < 1 || font_size < 1) return;
 	String next = path.len ? path.copy(mem) : "";
 	if (g.font_path.ptr) mem::free(g.font_path);
 	g.font_path = next;
@@ -231,6 +231,19 @@ fn String font_spec() @private {
 		if (e.len > 0 && file::exists(e)) return e;
 	}
 	return "";
+}
+
+// Measure before creating the window so its initial size and layout agree.
+// Supersampling avoids rounding the advance down before fitting whole points.
+fn int font_cell_width(int font_size, float height_ratio = 1.0f) {
+	float ratio = height_ratio > 0 ? height_ratio : 1.0f;
+	void* face = mt_font_open(font_spec().zstr_tcopy(), font_size * ratio * 8, 0);
+	if (!face) return math::max(1, font_size / 2);
+	defer mt_font_close(face);
+	MtGlyphInfo glyph;
+	// Both backends return the advance even for a zero-capacity bitmap.
+	mt_font_glyph(face, 'M', &glyph, null, 0);
+	return glyph.advance > 0 ? (glyph.advance + 7) / 8 : math::max(1, font_size / 2);
 }
 
 // load_fonts opens the text face, and a face for box-drawing rules when the
@@ -486,6 +499,7 @@ fn void on_event(MtEvent* e) @private {
 		case MOUSE_LEAVE:
 			pointer_to(-1, -1);
 		case MOUSE_DOWN:
+			blur_fields();
 			pointer_to(e.x, e.y);
 			if (e.button != 0) return;
 			g.button_down = true;
@@ -744,8 +758,8 @@ fn bool step() @private {
 	}
 	if (g.dirty) {
 		g.dirty = false;
-		p.stamp_now();
-		milktea::View v = milktea::draw(g.m.view());
+		milktea::View v = p.draw_model(g.m);
+		sync_fields();
 		p.schedule_repaint(v.repaint_ms);
 		if (!unchanged(v)) {
 			remember(v);
@@ -864,12 +878,23 @@ fn bool start() @private {
 }
 
 fn void stop() @private {
+	sync_fields(); // remove any AppKit fields before their model is destroyed
+	if (&g.m.on_destroy) g.m.on_destroy();
 	milktea::Program* p = &g.prog;
 	if (g.prev_cells.ptr) mem::free(g.prev_cells);
 	if (g.prev_paint.ptr) mem::free(g.prev_paint);
 	g.prev_cells = {};
 	g.prev_paint = {};
-	if (p.draw_buf != null && p.draw_buf.paint_ops.is_initialized()) p.draw_buf.paint_ops.free();
+	if (p.draw_buf) {
+		p.draw_buf.destroy();
+		mem::free(p.draw_buf);
+		p.draw_buf = null;
+	}
+	if (p.draw_scratch) {
+		p.draw_scratch.destroy();
+		mem::free(p.draw_scratch);
+		p.draw_scratch = null;
+	}
 	p.click_targets.free();
 	if (xray::g_focus_runtime != null) xray::g_focus_runtime.free();
 	if (g.drag_regions.is_initialized()) g.drag_regions.free();
@@ -920,6 +945,7 @@ fn void app_cleanup() @private {
 // an app does, so run() does not return to its caller.
 fn void run(milktea::Model m, GuiOptions opts = default_options()) {
 	g.m = m;
+	if (opts.cell_w == 0) opts.cell_w = font_cell_width(opts.font_size, opts.font_height_ratio);
 	g.opts = opts;
 	g.quit = false;
 	g.dirty = true;

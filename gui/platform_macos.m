@@ -33,6 +33,21 @@ typedef struct {
 	int advance;
 } MtGlyphInfo;
 
+// A variable font can list its lightest instance first (Thin for JetBrains
+// Mono, Light for SF Mono). Prefer Regular when the file offers it.
+static CTFontDescriptorRef regular_face(CFArrayRef descs) {
+	CFIndex count = CFArrayGetCount(descs);
+	for (CFIndex i = 0; count > 1 && i < count; i++) {
+		CTFontDescriptorRef desc = CFArrayGetValueAtIndex(descs, i);
+		CFStringRef style = CTFontDescriptorCopyAttribute(desc, kCTFontStyleNameAttribute);
+		if (!style) continue;
+		bool regular = CFEqual(style, CFSTR("Regular"));
+		CFRelease(style);
+		if (regular) return desc;
+	}
+	return CFArrayGetValueAtIndex(descs, 0);
+}
+
 static CTFontRef font_from(const char *spec, CGFloat size) {
 	CTFontRef font = NULL;
 	if (spec && spec[0]) {
@@ -42,7 +57,7 @@ static CTFontRef font_from(const char *spec, CGFloat size) {
 			CFRelease(url);
 			if (descs) {
 				if (CFArrayGetCount(descs) > 0) {
-					font = CTFontCreateWithFontDescriptor((CTFontDescriptorRef)CFArrayGetValueAtIndex(descs, 0), size, NULL);
+					font = CTFontCreateWithFontDescriptor(regular_face(descs), size, NULL);
 				}
 				CFRelease(descs);
 			}
@@ -254,7 +269,11 @@ void mt_window_setup(int borderless, int transparent, int min_w, int min_h) {
 }
 - (void)redrawButtons {
 	for (NSView *v in self.subviews) {
-		if ([v isKindOfClass:[NSButton class]]) [v setNeedsDisplay:YES];
+		if (![v isKindOfClass:[NSButton class]] || [v isKindOfClass:[NSPopUpButton class]]) continue;
+		// Layer-backed window buttons also query _mouseInGroup: during
+		// layout. A display pass alone can reuse the previous glyphs.
+		[v setNeedsLayout:YES];
+		[v setNeedsDisplay:YES];
 	}
 }
 - (void)setButtonStrip:(NSRect)r {
@@ -284,16 +303,7 @@ void mt_window_setup(int borderless, int transparent, int min_w, int min_h) {
 - (void)mouseExited:(NSEvent *)e { (void)e; [self redrawButtons]; }
 @end
 
-// mt_window_inline_titlebar takes the title bar away but keeps the window
-// buttons, moved into the content view and centred on a row_height strip at
-// the top. Returns how far the buttons reach from the window's left edge in
-// points (0 when they are hidden), or -1 with no window.
-int mt_window_inline_titlebar(int row_height, int hide_buttons) {
-	NSWindow *w = window();
-	if (!w) return -1;
-	w.styleMask |= NSWindowStyleMaskFullSizeContentView;
-	w.titlebarAppearsTransparent = YES;
-	w.titleVisibility = NSWindowTitleHidden;
+static NSView *field_host(NSWindow *w) {
 	// sokol's view hosts its Metal layer itself, and AppKit does not lay out
 	// subviews inside a layer-hosting view properly: they draw flipped and
 	// away from where they take clicks. So the buttons go in a plain
@@ -315,6 +325,20 @@ int mt_window_inline_titlebar(int row_height, int hide_buttons) {
 		[w makeFirstResponder:content];
 		content = box;
 	}
+	return content;
+}
+
+// mt_window_inline_titlebar takes the title bar away but keeps the window
+// buttons, moved into the content view and centred on a row_height strip at
+// the top. Returns how far the buttons reach from the window's left edge in
+// points (0 when they are hidden), or -1 with no window.
+int mt_window_inline_titlebar(int row_height, int hide_buttons) {
+	NSWindow *w = window();
+	if (!w) return -1;
+	w.styleMask |= NSWindowStyleMaskFullSizeContentView;
+	w.titlebarAppearsTransparent = YES;
+	w.titleVisibility = NSWindowTitleHidden;
+	NSView *content = field_host(w);
 	// The window's own buttons stay where AppKit keeps them, hidden: AppKit
 	// lays them out again with its title bar's geometry whenever it likes,
 	// over anything done to them here. Standalone copies of the same native
@@ -518,4 +542,139 @@ void mt_menu_end(void) {
 	[g_menu_building release];
 	g_menu_building = nil;
 	g_menu_current = nil;
+}
+
+// ---- inline native fields ---------------------------------------------------
+
+typedef void (*MtFieldChange)(void *, const char *, int);
+static MtFieldChange field_change;
+
+// Keep the field editor, selection and IME composition alive across redraws.
+// Dropping a node from the next tree removes its control and its target.
+@interface MtField : NSObject <NSTextFieldDelegate> {
+@public
+	NSControl *control;
+	void *context;
+	int capacity;
+	BOOL seen;
+}
+@end
+
+@implementation MtField
+- (void)dealloc {
+	control.target = nil;
+	if ([control isKindOfClass:[NSTextField class]]) ((NSTextField *)control).delegate = nil;
+	[control removeFromSuperview];
+	[control release];
+	[super dealloc];
+}
+- (void)pick:(NSPopUpButton *)sender {
+	field_change(context, NULL, (int)sender.indexOfSelectedItem);
+}
+- (void)controlTextDidChange:(NSNotification *)note {
+	NSTextField *field = note.object;
+	NSTextView *editor = (NSTextView *)field.currentEditor;
+	if (editor.hasMarkedText) return;
+	NSString *s = field.stringValue;
+	if ([s lengthOfBytesUsingEncoding:NSUTF8StringEncoding] > capacity) {
+		// Trim on a UTF-8 boundary to match TextInput's fixed buffer.
+		const char *bytes = s.UTF8String;
+		int n = capacity;
+		while (n > 0 && (bytes[n] & 0xc0) == 0x80) n--;
+		s = [[[NSString alloc] initWithBytes:bytes length:n encoding:NSUTF8StringEncoding] autorelease];
+		field.stringValue = s;
+	}
+	field_change(context, s.UTF8String, -1);
+}
+- (BOOL)control:(NSControl *)sender textView:(NSTextView *)editor doCommandBySelector:(SEL)action {
+	if (action != @selector(cancelOperation:) && action != @selector(insertNewline:)) return NO;
+	[sender.window makeFirstResponder:sender.superview.subviews.firstObject];
+	return YES;
+}
+@end
+
+static NSMutableDictionary<NSValue *, MtField *> *native_fields;
+
+void mt_fields_begin(MtFieldChange change) {
+	field_change = change;
+	if (!native_fields) native_fields = [[NSMutableDictionary alloc] init];
+	for (MtField *field in native_fields.objectEnumerator) field->seen = NO;
+}
+
+static MtField *field_for(void *ctx, Class kind, int x, int y, int w, int h) {
+	NSValue *key = [NSValue valueWithPointer:ctx];
+	MtField *entry = native_fields[key];
+	NSView *host = field_host(window());
+	NSRect rect = NSMakeRect(x, host.isFlipped ? y : NSHeight(host.bounds) - y - h, w, h);
+	if (!entry || entry->control.class != kind) {
+		entry = [[MtField alloc] init];
+		entry->context = ctx;
+		if (kind == [NSPopUpButton class]) {
+			NSPopUpButton *popup = [[NSPopUpButton alloc] initWithFrame:rect pullsDown:NO];
+			popup.target = entry;
+			popup.action = @selector(pick:);
+			entry->control = popup;
+		} else {
+			NSTextField *input = [[kind alloc] initWithFrame:rect];
+			input.delegate = entry;
+			input.usesSingleLineMode = YES;
+			input.bezelStyle = NSTextFieldRoundedBezel;
+			entry->control = input;
+		}
+		[host addSubview:entry->control];
+		native_fields[key] = entry;
+		[entry release];
+	}
+	entry->seen = YES;
+	// A tall NSTextField keeps its text at the top of its bezel. Center the
+	// native bezel itself in the layout slot, keeping AppKit's text insets.
+	if ([entry->control isKindOfClass:[NSTextField class]]) {
+		CGFloat preferred = ceil(entry->control.intrinsicContentSize.height);
+		if (preferred > 0 && preferred < h) {
+			rect.origin.y += floor((h - preferred) / 2);
+			rect.size.height = preferred;
+		}
+	}
+	if (!NSEqualRects(entry->control.frame, rect)) entry->control.frame = rect;
+	return entry;
+}
+
+void mt_field_input(void *ctx, int x, int y, int w, int h, const char *value,
+		const char *placeholder, int secure, int capacity) {
+	MtField *entry = field_for(ctx, secure ? [NSSecureTextField class] : [NSTextField class], x, y, w, h);
+	entry->capacity = capacity;
+	NSTextField *input = (NSTextField *)entry->control;
+	input.placeholderString = [NSString stringWithUTF8String:placeholder];
+	NSString *s = [NSString stringWithUTF8String:value];
+	if (!input.currentEditor && ![input.stringValue isEqualToString:s]) input.stringValue = s;
+}
+
+void mt_field_select(void *ctx, int x, int y, int w, int h, const char **options, int count, int index) {
+	MtField *entry = field_for(ctx, [NSPopUpButton class], x, y, w, h);
+	NSPopUpButton *popup = (NSPopUpButton *)entry->control;
+	while (popup.numberOfItems > count) [popup removeItemAtIndex:popup.numberOfItems - 1];
+	for (int i = 0; i < count; i++) {
+		NSString *title = [NSString stringWithUTF8String:options[i]];
+		if (i >= popup.numberOfItems) {
+			[popup.menu addItemWithTitle:title action:NULL keyEquivalent:@""];
+		} else if (![[popup itemTitleAtIndex:i] isEqualToString:title]) {
+			[popup itemAtIndex:i].title = title;
+		}
+	}
+	[popup selectItemAtIndex:index >= 0 && index < count ? index : -1];
+}
+
+void mt_fields_blur(void) {
+	NSWindow *w = window();
+	[w makeFirstResponder:w.contentView.subviews.firstObject];
+}
+
+void mt_fields_end(void) {
+	for (NSValue *key in native_fields.allKeys) {
+		MtField *field = native_fields[key];
+		if (field->seen) continue;
+		if (field->control.currentEditor || field->control.window.firstResponder == field->control) mt_fields_blur();
+		[field->control removeFromSuperview];
+		[native_fields removeObjectForKey:key];
+	}
 }

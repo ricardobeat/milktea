@@ -11,8 +11,8 @@ import xray;
 //     dialog = milktea::text(body, panel).center()
 //         .transition(milktea::slide_down(6).fade(), self.anim);
 //
-// The model's only job is to aim the tween, which also keeps frames coming
-// until it arrives:
+// Aim the tween in update(). Reading it in the transition keeps frames
+// coming while the view is active:
 //
 //     self.anim.update(1); // open; update(0) closes
 //

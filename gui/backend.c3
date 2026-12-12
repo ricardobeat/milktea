@@ -82,3 +82,13 @@ extern fn void mt_menu_end();
 extern fn void mt_clipboard_write(char* text, usz len);
 extern fn char* mt_clipboard_read();
 extern fn void mt_free(void* p);
+
+// AppKit fields are synchronized to the solved tree once per drawn frame.
+alias MtFieldChange = fn void(void* ctx, ZString text, CInt index);
+extern fn void mt_fields_begin(MtFieldChange changed);
+extern fn void mt_field_input(void* ctx, CInt x, CInt y, CInt w, CInt h, ZString value,
+	ZString placeholder, CInt secure, CInt capacity);
+extern fn void mt_field_select(void* ctx, CInt x, CInt y, CInt w, CInt h,
+	ZString* options, CInt count, CInt index);
+extern fn void mt_fields_end();
+extern fn void mt_fields_blur();

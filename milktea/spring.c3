@@ -14,8 +14,7 @@ import std::math;
 // moving when last told where to go, and every read solves the spring's
 // motion from there. So update() is the only call that changes it, view()
 // only reads, and how often frames happen to land has no effect on the path.
-// Each change also works out when the spring will settle and asks the runtime
-// for frames until then (see frames_until), so the model runs no timer:
+// Reading the spring in a view requests another frame while it moves:
 //
 //     // update()
 //     if (msg.kind == MOUSE) self.x.update(msg.mouse.col);
@@ -113,7 +112,6 @@ fn void Spring.update_at(&self, double target, sz now_ms) {
 	self.start_velocity = s.velocity;
 	self.start_ms       = now_ms;
 	self.target         = target;
-	frames_until(self.settles_at());
 }
 
 // set places the spring at `value`, moving at `velocity` units per second,
@@ -125,25 +123,36 @@ fn void Spring.set_at(&self, double value, double velocity, sz now_ms) {
 	self.start_value    = value;
 	self.start_velocity = velocity;
 	self.start_ms       = now_ms;
-	frames_until(self.settles_at());
 }
 
 // value is where the spring is now.
-fn double Spring.value(self) => self.state_at(frame_ms()).value;
+fn double Spring.value(self) => sample_spring(self).value;
 
 fn double Spring.value_at(self, sz now_ms) => self.state_at(now_ms).value;
 
 // velocity is how fast the spring is moving now, in units per second.
-fn double Spring.velocity(self) => self.state_at(frame_ms()).velocity;
+fn double Spring.velocity(self) => sample_spring(self).velocity;
 
 fn double Spring.velocity_at(self, sz now_ms) => self.state_at(now_ms).velocity;
 
 // moving reports whether the spring has yet to settle — the test a view uses
 // to decide whether it needs another frame.
-fn bool Spring.moving(self) => self.moving_at(frame_ms());
+fn bool Spring.moving(self) {
+	bool active = self.moving_at(frame_ms());
+	if (active && frame_ms() - self.start_ms < SPRING_SETTLE_LIMIT_MS) motion_frame();
+	return active;
+}
 
-fn bool Spring.moving_at(self, sz now_ms) {
-	SpringState s = self.state_at(now_ms);
+fn SpringState sample_spring(Spring self) @local {
+	sz now = frame_ms();
+	SpringState s = self.state_at(now);
+	if (now - self.start_ms < SPRING_SETTLE_LIMIT_MS && unsettled(self, s)) motion_frame();
+	return s;
+}
+
+fn bool Spring.moving_at(self, sz now_ms) => unsettled(self, self.state_at(now_ms));
+
+fn bool unsettled(Spring self, SpringState s) @local {
 	return math::abs(s.value - self.target) > self.rest || math::abs(s.velocity) > self.rest;
 }
 

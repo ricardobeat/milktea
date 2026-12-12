@@ -4,6 +4,7 @@ import milktea;
 import xray;
 import glaze;
 import std::core::dstring;
+import std::core::mem;
 
 // Capacities for Table's fixed-size storage. The add_* guards below are
 // written against these constants rather than literals: the row guard used to
@@ -28,12 +29,15 @@ struct TableRow {
 
 // Table is a structured data display component.
 struct Table (xray::Content) {
+	xray::Rect bounds; // last solved layout, for pointer events
 	TableColumn[MAX_TABLE_COLUMNS] columns;
 	sz col_count;
 	TableRow[MAX_TABLE_ROWS] rows;
 	sz row_count;
 	sz cursor;
 	sz scroll_offset;
+	Scroller scroll;
+	bool browsing; // wheel scrolling can take the selected row out of view
 	sz width;
 	sz height;
 	bool has_header;
@@ -130,7 +134,7 @@ fn bool Table.handle_key(&self, milktea::KeyMsg k) {
 // visible_rows is how many rows fit in the table's height, leaving room for
 // the header and the separator under it.
 fn sz Table.visible_rows(&self) {
-	sz n = self.height - TABLE_CHROME_ROWS;
+	sz n = self.height - (self.has_header ? TABLE_CHROME_ROWS : 0);
 	return n < 1 ? 1 : n;
 }
 
@@ -154,15 +158,11 @@ fn String fit_cell(String cell, sz width) @local {
 
 // view returns the rendered table string.
 fn String Table.view(&self) {
-	sz visible = self.visible_rows();
+	return self.render_rows(self.visible_rows(), true);
+}
 
-	// Adjust scroll
-	if (self.cursor < self.scroll_offset) self.scroll_offset = self.cursor;
-	if (self.cursor >= self.scroll_offset + visible) self.scroll_offset = self.cursor - visible + 1;
-
+fn String Table.header(&self, bool style_rule = false) {
 	DString out = dstring::temp();
-
-	// Header
 	if (self.has_header) {
 		for (sz c = 0; c < self.col_count; c++) {
 			String cell = fit_cell(self.columns[c].title, self.columns[c].width);
@@ -175,23 +175,45 @@ fn String Table.view(&self) {
 		sz total_w = 0;
 		for (sz c = 0; c < self.col_count; c++) total_w += self.columns[c].width;
 		total_w += self.col_count - 1;
-		for (sz i = 0; i < total_w; i++) out.append_string("\xe2\x94\x80");
+		DString rule = dstring::temp();
+		for (sz i = 0; i < total_w; i++) rule.append_string("─");
+		out.append_string(style_rule ? self.border.render(rule.str_view()) : rule.str_view());
 		out.append_char('\n');
 	}
 
-	// Rows
-	sz end = self.scroll_offset + visible;
+	return out.str_view();
+}
+
+fn String Table.render_rows(&self, sz count, bool include_header) {
+	sz visible = self.visible_rows();
+	if (!self.browsing) {
+		if (self.cursor < self.scroll_offset) self.scroll_offset = self.cursor;
+		if (self.cursor >= self.scroll_offset + visible) self.scroll_offset = self.cursor - visible + 1;
+	}
+	if (self.scroll_offset + visible > self.row_count) self.scroll_offset = self.row_count - visible;
+	if (self.scroll_offset < 0) self.scroll_offset = 0;
+	DString out = dstring::temp();
+	if (include_header && self.has_header) out.append_string(self.header());
+	sz end = self.scroll_offset + count;
 	if (end > self.row_count) end = self.row_count;
 
 	for (sz r = self.scroll_offset; r < end; r++) {
 		TableRow row       = self.rows[r];
 		glaze::Style rs = (r == self.cursor) ? self.cursor_style : self.row_style;
 
+		// Paint the selection as one run, including separators and trailing space.
+		bool highlight = r == self.cursor && rs.bg.kind != NONE;
+		DString line = dstring::temp();
+		DString* dest = highlight ? &line : &out;
 		for (sz c = 0; c < self.col_count; c++) {
-			String cell = "";
-			if (c < row.cell_count) cell = row.cells[c];
-			out.append_string(rs.render(fit_cell(cell, self.columns[c].width)));
-			if (c < self.col_count - 1) out.append_char(' ');
+			String cell = c < row.cell_count ? row.cells[c] : "";
+			String fitted = fit_cell(cell, self.columns[c].width);
+			dest.append_string(highlight ? fitted : rs.render(fitted));
+			if (c < self.col_count - 1) dest.append_char(' ');
+		}
+		if (highlight) {
+			String text = line.str_view();
+			out.append_string(rs.render(self.width > 0 ? fit_cell(text, self.width) : text));
 		}
 		out.append_char('\n');
 	}
@@ -211,3 +233,24 @@ fn sz Table.measure(&self, sz width) @dynamic => self.height;
 fn sz Table.measure_width(&self, sz height) @dynamic => self.width;
 
 fn xray::Node* Table.node(&self) => xray::content_node(self);
+
+// The scrolling body has a separate clip from the fixed header.
+struct TableBody (xray::Content) {
+	Table* table;
+	sz shift;
+}
+
+fn String TableBody.render(&self, xray::Rect r) @dynamic {
+	Table* table = self.table;
+	table.width = r.w;
+	table.height = r.h - (self.shift > 0 ? 1 : 0) + (table.has_header ? TABLE_CHROME_ROWS : 0);
+	return table.render_rows(r.h, false);
+}
+
+fn xray::Node* Table.scrolling_node(&self) {
+	TableBody* body = mem::tnew(TableBody);
+	*body = { .table = self, .shift = self.browsing ? self.scroll.shift() : 0 };
+	xray::Node* box = xray::vstack();
+	if (self.has_header) box.add(milktea::text(self.header(style_rule: !milktea::layout_metrics().pixels)).height(xray::cells(TABLE_CHROME_ROWS)));
+	return box.add(xray::content_node(body).fill(1).scroll_shift(body.shift));
+}

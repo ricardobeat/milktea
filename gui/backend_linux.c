@@ -410,6 +410,8 @@ void mt_set_pointer(int shape) {
 		case 1: sapp_set_mouse_cursor(SAPP_MOUSECURSOR_ARROW); break;
 		case 2: sapp_set_mouse_cursor(SAPP_MOUSECURSOR_IBEAM); break;
 		case 3: sapp_set_mouse_cursor(SAPP_MOUSECURSOR_POINTING_HAND); break;
+		case 4: sapp_set_mouse_cursor(SAPP_MOUSECURSOR_RESIZE_EW); break;
+		case 5: sapp_set_mouse_cursor(SAPP_MOUSECURSOR_RESIZE_NS); break;
 		default: sapp_set_mouse_cursor(SAPP_MOUSECURSOR_DEFAULT); break;
 	}
 }

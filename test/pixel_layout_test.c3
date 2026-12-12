@@ -138,6 +138,30 @@ fn void test_pixel_hit_boundaries_and_content_local_cells() @test {
 	assert(hit.col == 1);
 }
 
+fn void test_drag_keeps_its_pointer_until_release() @test {
+	milktea::Program program;
+	milktea::Program* previous = milktea::g_program;
+	milktea::g_program = &program;
+	defer milktea::g_program = previous;
+	program.click_targets.init(tmem);
+
+	Hit hit;
+	xray::Node* row = xray::hstack()
+		.add(xray::vstack().width(xray::cells(3)).ref(&hit).on_drag(&clicked).pointer(RESIZE_EW))
+		.add(milktea::text("Save").pointer(HAND));
+	row.solve({ .w = 100, .h = 20 }, test_pixels());
+	xray::collect_click_targets(row, &program.click_targets);
+	assert(milktea::pointer_at(29, 10) == RESIZE_EW);
+	assert(milktea::pointer_at(30, 10) == HAND);
+	assert(milktea::pointer_at(70, 10) == DEFAULT);
+
+	milktea::dispatch_click(29, 10);
+	milktea::dispatch_drag(35, 10);
+	assert(hit.count == 1 && milktea::pointer_at(35, 10) == RESIZE_EW);
+	milktea::end_drag();
+	assert(milktea::pointer_at(35, 10) == HAND);
+}
+
 struct CursorText (xray::Content) { bool unused; }
 fn String CursorText.render(&self, xray::Rect r) @dynamic => "ab";
 fn xray::ContentCursor CursorText.cursor(&self, xray::Rect r) @dynamic {

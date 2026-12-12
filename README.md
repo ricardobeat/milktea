@@ -262,6 +262,11 @@ content and puts it in the middle of its parent.
 
 ### GUI layout units
 
+Leave `GuiOptions.cell_w` at zero to size columns from the selected monospace
+font. A positive width keeps the grid fixed. To plan the window size before
+launch, `milktea_gui::font_cell_width(font_size, height_ratio)` returns the
+measured width in whole points. The height ratio defaults to 1.
+
 The GUI solves the same node tree in logical pixels. `cells(n)`, existing
 padding, gaps, and pinned offsets still use text cells; xray converts them
 using the current font metrics before solving. Terminal layout stays in cells.
@@ -304,6 +309,86 @@ Anything else implementing `xray::Content` goes in with
 `milktea::component(&thing)`. A text input also reports where the cursor belongs,
 so the terminal cursor follows the layout rather than a hand-counted row.
 
+### Controls and nested views
+
+Run the [control gallery](examples/controls-gui/controls_gui.c3) in a terminal with
+`c3c run examples/controls` or in a window with `c3c run examples/controls-gui`.
+Each page owns its values. Pass their addresses to the controls, forward messages
+to the active page, and build just that page in `view()`. Two instances of the
+same form can keep independent state.
+
+```c3
+import boba;
+import boba::controls;
+import milktea;
+
+String[3] locations = { "Lisbon", "London", "Porto" };
+
+struct Profile {
+    boba::TextInput name;
+    controls::Select city;
+    bool receipts;
+}
+
+fn void Profile.init(&self) {
+    self.name = boba::new_text_input().with_placeholder("username");
+    self.city = controls::combobox(locations[..]);
+}
+
+fn bool Profile.update(&self, milktea::Msg msg) {
+    return self.city.update(msg) || controls::update_input(&self.name, msg);
+}
+
+fn milktea::Node* Profile.view(&self, milktea::Node* overlays) {
+    return milktea::vstack()
+        .add(controls::label("Username", controls::input(&self.name, "@")))
+        .add(controls::label("Location", self.city.node(overlays)))
+        .add(controls::checkbox("Send read receipts", &self.receipts));
+}
+```
+
+In the parent's `view()`, create one overlay stack for this frame. Add it last
+so popups can cover later siblings. Each popup follows the solved position of
+its trigger, including after a resize.
+
+```c3
+milktea::Node* overlays = milktea::root();
+return milktea::root().add(self.profile.view(overlays)).add(overlays);
+```
+
+Keep the model at a stable address. Selects borrow their option strings and
+slices, including the flags passed to `multi_select`. Keep that storage alive
+for the lifetime of the control. Use `self.city.selected` for the original
+option index even when filtering. An unselected combobox starts at `-1`.
+
+| Control | State and interaction |
+|---|---|
+| `checkbox`, `radio`, `tabs`, `segmented`, `button_group`, `toggle_group` | Pass a `bool*`, a shared `sz*` index, or one `bool[]` flag per toggle. Clicks change the values directly. |
+| `select`, `multi_select`, `combobox` | Keep a `controls::Select`. Call `.update(msg)` for arrows, Enter, Escape, scrolling, typing and paste. |
+| `input`, `textarea` | Use `boba::TextInput` or `boba::Textarea` and forward messages through `update_input` or `update_textarea`. Prefix and suffix are separate from the editable value. |
+| `Button`, `icon_button` | A `controls::Button` reports a completed click from `.update(msg)`. Attach an action to an icon with `.ref(...).on_click(...)`. |
+| `slider`, `progress`, `toggle_switch` | Store a `controls::Slider` for dragging and keyboard input, pass a fraction to progress, or pass a pointer to a 0–1 tween for a switch. |
+| `table`, `viewport`, `split` | Wrap a Boba table or viewport, routing messages through `update_table` or `update_viewport`. A `controls::Split` places two nodes at its draggable ratio. Call `.free()` on the viewport when done. |
+| `tooltip`, `popover` | Pass the overlay stack, a visibility flag by address, the trigger and the hint or content node. |
+| `label`, `badge`, `avatar`, `chat_bubble` | Compose a field with its caption, a status badge, initials or a message. |
+
+In the control gallery, wheel and trackpad gestures move table rows and option
+lists independently of the selection. The table header stays fixed. The
+viewport uses a separate scrollbar and stops at the content edges.
+
+Tabs switch immediately by default. To slide the underline between tabs, keep
+a `controls::TabMotion underline` in the component and pass it to
+`controls::tabs(titles, &self.tab, motion: &self.underline)`.
+
+Most controls accept a `controls::Theme` and default to `controls::DARK`.
+On macOS, `milktea_gui::native_input(&self.name)` and
+`milktea_gui::native_select(&self.city, overlays)` host real AppKit controls
+for a text field and a single-choice `controls::select`. They use the drawn
+controls on other platforms and in screenshots. Filtered lists and multi-selects
+always use the drawn controls. Native views sit above the canvas. The
+[Native page](examples/controls-gui/pages.c3) switches to drawn fields while
+an in-window menu is open.
+
 ### Menu bar
 
 `boba::MenuBar` is an application's top bar: menus as data, keyboard and mouse
@@ -327,6 +412,12 @@ The look is set with `with_styles`/`with_panel_styles` (glaze styles, used in th
 terminal and in a window) and `with_shapes` (`xray::Decoration`s a window draws;
 `xray::solid().round(4)` rounds the matching style's background). The empty part
 of the bar drags the window.
+
+Use `.with_titles_with_native(false)` for system-only menus on macOS while
+keeping the draggable title bar. To omit the entire row when the platform
+provides menus, call `bar.publish()` instead of adding `bar.node()` when
+`milktea::has_native_menus()` is true. Continue to call `bar.update(msg)`
+for menu actions, and `bar.free()` on teardown.
 
 ### Inline mode
 
@@ -370,6 +461,19 @@ layout nests deeply, needs to overlap, or contains components.
 ---
 
 ## Timed updates
+
+For visual changes, reading a moving tween or spring in the active view asks
+for the next frame. This includes `.transition(...)`, `.value()`, `.moving()`
+and tween interpolation helpers. Use `.animate(fps)` on a node for continuous
+animation. The runtime combines the requests into one repaint timer and
+recomputes them on every draw. When the parent stops building a page, its
+animations stop requesting frames. Returning to the page samples the current
+time, so the animation may already have finished.
+
+A redraw rebuilds the visible tree from the root. There is no per-component
+view cache. Explicit `frames_until` requests and application timers still run
+independently of which page is visible. The explicit-time `_at` helpers are
+pure samples and do not request frames.
 
 Use `milktea::tick(ms)` to schedule a message after a delay, then return another tick from `update` to keep it going:
 

@@ -10,6 +10,7 @@ import std::collections::list;
 import utf8;
 
 struct Viewport (xray::Content) {
+	xray::Rect bounds; // last solved layout, for pointer events
 	sz offset;
 	sz width;
 	sz height;
@@ -36,6 +37,7 @@ struct Viewport (xray::Content) {
 
 fn Viewport new_viewport(sz width, sz height) {
 	Viewport v = { };
+	v.scroll = scroller();
 	v.width = width;
 	v.height = height;
 	v.lines.init(mem);
@@ -283,7 +285,6 @@ fn bool Viewport.handle_mouse(&self, String button, String action) {
 // scroller brings the Scroller up to date with the content and with offset,
 // which the row methods (scroll_down, page_up, ...) move directly.
 fn Scroller* Viewport.scroller(&self) {
-	self.scroll.rubber_band = true;
 	self.scroll.set_content(self.total_lines, self.height);
 	self.scroll.sync_row(self.offset);
 	return &self.scroll;
@@ -414,7 +415,7 @@ fn String Viewport.view(&self) => self.view_rows(self.height);
 // view_rows renders rows lines from offset. Rows before the content or
 // past its end (a trackpad pulling past an end, or the extra row a smooth
 // scroll asks for) are blank; without either, it stops at the last line.
-fn String Viewport.view_rows(&self, sz rows) {
+fn String Viewport.view_rows(&self, sz rows, bool overlay = false) {
 	DString out = dstring::temp();
 	sz start = self.offset;
 	sz end = start + rows;
@@ -445,7 +446,7 @@ fn String Viewport.view_rows(&self, sz rows) {
 			out.append_string(self.render_line_with_selection(i, truncated, text_w));
 		}
 
-		if (has_bar) {
+		if (has_bar && !overlay) {
 			out.append_string("  ");
 			sz row = i - start;
 			if (row == thumb_pos) {
@@ -510,8 +511,11 @@ fn String Viewport.render(&self, xray::Rect r) @dynamic {
 	// A smooth scroll part-way into a row asks for one more row than fits
 	// (see node); the viewport's own height stays the rows that fit.
 	bool extra = milktea::layout_metrics().pixels && self.scroll.shift() > 0;
-	self.height = extra ? r.h - 1 : r.h;
-	return self.view_rows(r.h);
+	sz height = extra ? r.h - 1 : r.h;
+	bool overlay = self.show_scrollbar && milktea::layout_metrics().pixels;
+	if (overlay && height != self.height) milktea::request_redraw();
+	self.height = height;
+	return self.view_rows(r.h, overlay);
 }
 
 
@@ -520,7 +524,17 @@ fn sz Viewport.measure_width(&self, sz height) @dynamic => self.width;
 
 fn xray::Node* Viewport.node(&self) {
 	xray::Node* n = xray::content_node(self);
-	self.scroller().apply(n);
-	self.offset = self.scroll.top_row();
-	return n;
+	Scroller* scroll = self.scroller();
+	if (!scroll.rubber_band && scroll.pos_px > scroll.max_px()) scroll.pos_px = scroll.max_px();
+	scroll.apply(n);
+	self.offset = scroll.top_row();
+	if (!self.show_scrollbar || !milktea::layout_metrics().pixels) return n;
+	// Keep the guide in the viewport's frame. Only the text gets the
+	// fractional shift and extra row used during smooth scrolling.
+	sz height = self.height * milktea::layout_metrics().unit_h();
+	xray::Node* bar = scroll.scrollbar(height, {
+		.width = 4, .min_thumb = 24, .track = self.track_style.fg, .thumb = self.thumb_style.fg,
+	});
+	if (!bar) return n;
+	return xray::zstack().add(n).add(bar.with_justify(JUSTIFY_END));
 }

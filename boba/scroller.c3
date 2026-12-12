@@ -88,7 +88,9 @@ fn sz Scroller.top_row(&self) => (sz)math::floor(self.pos_px / self.row_px());
 fn sz Scroller.shift(&self) {
 	float row = self.row_px();
 	float f = self.pos_px - (float)self.top_row() * row;
-	return f > 0 ? (sz)math::round(f) % (sz)row : 0;
+	// top_row floors the position. Rounding just the remainder wrapped
+	// 17.8 back to zero while the first row was still the previous one.
+	return f > 0 ? (sz)f : 0;
 }
 
 // ── Sideways ────────────────────────────────────────────────────────────────
@@ -115,7 +117,7 @@ fn sz Scroller.left_col(&self) => (sz)math::floor(self.pos_x_px / self.col_px())
 fn sz Scroller.shift_x(&self) {
 	float col = self.col_px();
 	float f = self.pos_x_px - (float)self.left_col() * col;
-	return f > 0 ? (sz)math::round(f) % (sz)col : 0;
+	return f > 0 ? (sz)f : 0;
 }
 
 // sync_col puts it at col when the view was moved across by columns some

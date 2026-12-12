@@ -248,6 +248,9 @@ struct Node {
 	bool pinned;
 	// The pinned offset is in layout units (pixels in a window), not cells.
 	bool pinned_px;
+	// A popup follows an earlier sibling or one of its descendants.
+	Node* anchor;
+	bool match_anchor_width;
 
 	// The shape a zstack child keeps, w:h, when nonzero (see aspect()).
 	sz aspect_w, aspect_h;
@@ -265,6 +268,7 @@ struct Node {
 	sz repaint_ms;
 
 	Rect computed_rect;
+	Rect* bounds_out;
 	LayoutMetrics layout_metrics;
 
 	// Mouse hit-testing, collected into Program.click_targets after solve()
@@ -279,6 +283,7 @@ struct Node {
 	String id_str;
 	void* id_ptr;
 	String key_str;
+	sz item_index;
 	Role role_value;
 	String type_name;
 	ClickFn on_click_fn;
@@ -640,6 +645,21 @@ fn Node* Node.at(&self, sz x, sz y, Unit unit = CELLS) {
 	return self;
 }
 
+// below positions a stack child against a node solved earlier in the same
+// frame. Prefer the bottom edge, flipping above when there is more room.
+fn Node* Node.below(&self, Node* trigger, bool match_width = false) {
+	self.anchor = trigger;
+	self.match_anchor_width = match_width;
+	return self.at(0, 0);
+}
+
+// track writes the final bounds in layout units to model-owned storage.
+// Useful for dragging and scrolling, where a cell coordinate loses precision.
+fn Node* Node.track(&self, Rect* bounds) {
+	self.bounds_out = bounds;
+	return self;
+}
+
 // Unit is what a position is counted in: text cells, or layout units (PX),
 // which are pixels in a window and cells in a terminal.
 enum Unit : char {
@@ -747,6 +767,13 @@ fn Node* Node.ref(&self, void* p) {
 	return self;
 }
 
+// with_index keeps an item's position alongside its model ref and public key.
+// Read it with event_index() in a click or drag handler.
+fn Node* Node.with_index(&self, sz index) {
+	self.item_index = index;
+	return self;
+}
+
 // ref_index is ref holding a number, for a row of a static list: the
 // callbacks get it back as a void* the app turns into a number with
 // (sz)(uptr).
@@ -805,6 +832,8 @@ enum PointerShape : char {
 	ARROW,
 	TEXT,  // an I-beam, over text that can be edited or selected
 	HAND,  // over a link or something else to press
+	RESIZE_EW, // left-right arrows, for a horizontal slider or divider
+	RESIZE_NS,
 }
 
 // pointer sets the mouse pointer's look over this node. The topmost node

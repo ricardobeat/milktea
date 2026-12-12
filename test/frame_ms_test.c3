@@ -2,6 +2,7 @@ module milktea;
 
 import std::core::dstring;
 import glaze;
+import std::core::mem;
 
 // A clock that moves 10ms every time the runtime reads it, so each stamp is
 // distinguishable from the last.
@@ -158,4 +159,67 @@ fn void test_repaints_do_not_reach_update() @test {
 
 fn void test_frames_until_outside_a_program_is_ignored() @test {
 	frames_until(frame_ms() + 1000); // must not crash with no program running
+}
+
+// A nested view and its state survive a page switch. Only the active
+// page should keep the repaint timer alive, even mid-transition.
+struct AnimatedPage {
+	Tween opacity;
+	Spring slide;
+	bool hidden;
+	bool use_spring;
+}
+
+fn Cmd AnimatedPage.init(&self) @dynamic {
+	self.opacity = tween(0, 1000);
+	self.slide = spring(0, spring_smooth());
+	self.opacity.update(1);
+	self.slide.update(20);
+	return null;
+}
+
+fn Cmd AnimatedPage.update(&self, Msg msg) @dynamic {
+	if (msg.kind != KEY) return null;
+	if (msg.key.rune == 'q') return quit();
+	self.hidden = msg.key.rune == 'h';
+	// Reading the state outside view must not keep the timer alive.
+	(void)self.slide.value();
+	return null;
+}
+
+fn Node* AnimatedPage.child(&self) {
+	if (self.use_spring) return text("slide").offset((sz)self.slide.value(), 0);
+	return text("fade").transition(fade_in(), self.opacity);
+}
+
+fn Node* AnimatedPage.view(&self) @dynamic {
+	return root().add(self.hidden ? null : self.child());
+}
+
+fn void test_only_active_children_request_animation_frames() @test {
+	foreach (bool spring_page : { false, true }) {
+		g_fake_clock_ms = 1000;
+		AnimatedPage m = { .use_spring = spring_page };
+		Program p = { .cached_ws = { .ws_col = 80, .ws_row = 24 }, .clock = &fake_clock };
+		Program* previous = g_program;
+		g_program = &p;
+		defer {
+			g_program = previous;
+			p.click_targets.free();
+			if (p.draw_scratch) { p.draw_scratch.destroy(); mem::free(p.draw_scratch); }
+			p.draw_buf.destroy();
+			mem::free(p.draw_buf);
+		}
+		p.stamp_now();
+		m.init();
+		foreach (char key : "shs") {
+			m.update({ .kind = KEY, .key = { .code = RUNE, .rune = key } });
+			View v = p.draw_model((Model)&m);
+			p.schedule_repaint(v.repaint_ms);
+			assert(repaint_timers(&p) == (m.hidden ? 0 : 1));
+		}
+		g_fake_clock_ms += 2000;
+		p.schedule_repaint(p.draw_model((Model)&m).repaint_ms);
+		assert(repaint_timers(&p) == 0);
+	}
 }
