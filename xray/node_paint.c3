@@ -28,7 +28,7 @@ struct PaintResult {
 // is grown as needed and reused across nodes and frames, so callers should
 // hang one off something long-lived and pass its address. Passing null
 // disables blending: those nodes paint opaque.
-fn PaintResult ScreenBuffer.paint(&self, Node* root, ScreenBuffer** scratch = null, sz now_ms = 0, Node* preview = null) {
+fn PaintResult ScreenBuffer.paint(&self, Node* root, ScreenBuffer** scratch = null, sz now_ms = 0, Node* preview = null, Node* replace = null) {
 	self.record_begin();
 	bool images = !self.recording();
 	if (images && image_hooks.begin) image_hooks.begin(self);
@@ -37,10 +37,10 @@ fn PaintResult ScreenBuffer.paint(&self, Node* root, ScreenBuffer** scratch = nu
 	self.paint_metrics = root != null ? root.layout_metrics : (LayoutMetrics){};
 	self.paint_seq = 0;
 	self.pointer_floor = 0;
-	if (self.pointer_on) self.find_pointer_floor(root);
+	if (self.pointer_on) self.find_pointer_floor(root, replace);
 	self.paint_seq = 0;
 	self.inherit_fg = {};
-	self.paint_node(root, &res, scratch);
+	self.paint_node(root, &res, scratch, replace: replace);
 	// A drag preview paints last and participates in neither hit testing nor focus.
 	if (preview) {
 		bool pointer = self.pointer_on;
@@ -98,12 +98,13 @@ fn void ScreenBuffer.draw_cursor(&self, PaintResult* res, sz now_ms) {
 // find_pointer_floor records, in pointer_floor, the paint index of the last
 // node that blocks the pointer at its position: a modal over what the pointer
 // is on. It numbers nodes exactly as paint_node does, so the two agree.
-fn void ScreenBuffer.find_pointer_floor(&self, Node* n) {
+fn void ScreenBuffer.find_pointer_floor(&self, Node* n, Node* replace) {
+	if (replace && n == replace) n = replace.drag_slot;
 	if (n == null) return;
 	sz seq = self.paint_seq++;
 	if (n.alpha_value == 0) return;
 	if ((n.blocks_pointer || n.is_disabled) && n.computed_rect.contains(self.pointer_x, self.pointer_y)) self.pointer_floor = seq;
-	for (sz i = 0; i < n.child_count; i++) self.find_pointer_floor(n.children[i]);
+	for (sz i = 0; i < n.child_count; i++) self.find_pointer_floor(n.children[i], replace);
 }
 
 // hovered reports whether the pointer is over n, painted at index seq, and
@@ -113,7 +114,8 @@ fn bool ScreenBuffer.hovered(&self, Node* n, sz seq) {
 		&& n.computed_rect.contains(self.pointer_x, self.pointer_y);
 }
 
-fn void ScreenBuffer.paint_node(&self, Node* n, PaintResult* res, ScreenBuffer** scratch, char parent_alpha = 255) {
+fn void ScreenBuffer.paint_node(&self, Node* n, PaintResult* res, ScreenBuffer** scratch, char parent_alpha = 255, Node* replace = null) {
+	if (replace && n == replace) n = replace.drag_slot;
 	if (n == null) return;
 	sz seq = self.paint_seq++;
 	Rect r = n.content_cell_rect();
@@ -279,7 +281,7 @@ fn void ScreenBuffer.paint_node(&self, Node* n, PaintResult* res, ScreenBuffer**
 
 	self.decorated_content = false;
 	for (sz i = 0; i < n.child_count; i++) {
-		self.paint_node(n.children[i], res, scratch, alpha);
+		self.paint_node(n.children[i], res, scratch, alpha, replace);
 	}
 }
 

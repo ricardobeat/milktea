@@ -252,8 +252,9 @@ fn View draw_in(Node* root, sz w, sz h, bool alt) @local {
 	xray::collect_click_targets(root, &g_program.click_targets);
 	sz capture = g_program.press_target();
 	buf.pressed = capture >= 0 ? &g_program.click_targets.array_view()[capture] : null;
-	Node* preview = g_program.previewing ? g_program.preview_node(root, area) : null;
-	xray::PaintResult res = buf.paint(root, &g_program.draw_scratch, frame_ms(), preview);
+	Node* source;
+	Node* preview = g_program.previewing ? g_program.preview_node(root, area, &source) : null;
+	xray::PaintResult res = buf.paint(root, &g_program.draw_scratch, frame_ms(), preview, source);
 	buf.pressed = null;
 	if (g_program.on_draw) g_program.on_draw(root);
 	control_on_draw(root, buf, res.repaint_ms);

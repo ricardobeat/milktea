@@ -306,6 +306,7 @@ struct Node {
 	ClickFn on_release_fn, on_activate_fn, on_scroll_fn, context_fn;
 	any drag_payload;
 	Node* drag_preview;
+	Node* drag_slot;
 	DropFn drop_fn;
 	StatePaint* pressed_paint;
 	StatePaint* disabled_paint;
@@ -841,6 +842,13 @@ fn Node* Node.drag_source(&self, any payload, Node* preview = null) {
 	self.drag_payload = payload;
 	self.drag_preview = preview;
 	if (self.pointer_shape == DEFAULT) self.pointer_shape = GRAB;
+	return self;
+}
+
+// Keep the full source as the floating preview. This node fills the exact
+// space it vacates, without affecting measurement or pointer targets.
+fn Node* Node.drag_placeholder(&self, Node* slot) {
+	self.drag_slot = slot;
 	return self;
 }
 

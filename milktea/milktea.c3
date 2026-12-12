@@ -664,13 +664,20 @@ fn void dispatch_release(sz x, sz y) {
 	sz dx = x - g_program.press_x;
 	sz dy = y - g_program.press_y;
 	bool moved = g_program.previewing || dx * dx + dy * dy >= (g_program.layout_metrics.pixels ? 9 : 1);
-	end_drag();
-	if (i < 0) return;
-	xray::ClickTarget[] targets = g_program.click_targets.array_view();
-	if (payload.ptr && moved) {
-		xray::dispatch_drop(targets, payload, x, y);
+	if (i < 0) {
+		end_drag();
 		return;
 	}
+	xray::ClickTarget[] targets = g_program.click_targets.array_view();
+	if (payload.ptr && moved) {
+		g_program.previewing = true;
+		g_program.drag_x = x;
+		g_program.drag_y = y;
+		xray::dispatch_drop(targets, payload, x, y);
+		end_drag();
+		return;
+	}
+	end_drag();
 	xray::ClickTarget target = targets[i];
 	bool inside = xray::hit_target(targets, x, y) == i;
 	target.fire(target.on_release, x, y);

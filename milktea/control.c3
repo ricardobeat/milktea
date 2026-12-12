@@ -285,6 +285,8 @@ CtlCmd[*] g_ctl_cmds @local = {
 	{ "click", 1, &ctl_click },
 	{ "move", 1, &ctl_move },
 	{ "drag", 2, &ctl_drag },
+	{ "press", 1, &ctl_press },
+	{ "release", 1, &ctl_release },
 	{ "scroll", 2, &ctl_scroll },
 	{ "key", 1, &ctl_key },
 	{ "type", 1, &ctl_type },
@@ -515,6 +517,8 @@ fn void ctl_pointer(String[] a, String steps) @local {
 
 fn void ctl_click(String[] a, String line) @local => ctl_pointer(a, "mpr");
 fn void ctl_move(String[] a, String line) @local => ctl_pointer(a, "m");
+fn void ctl_press(String[] a, String line) @local => ctl_pointer(a, "mp");
+fn void ctl_release(String[] a, String line) @local => ctl_pointer(a, "mr");
 fn void ctl_drag(String[] a, String line) @local => ctl_pointer(a, "mpMR");
 
 fn void ctl_scroll(String[] a, String line) @local {

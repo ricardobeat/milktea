@@ -3,7 +3,6 @@ module controls_gui;
 import milktea;
 import xray;
 import glaze;
-import dye;
 import boba;
 import boba::controls;
 import std::core::string;
@@ -235,21 +234,23 @@ struct Track {
 
 struct Arrange {
 	Track[4] tracks;
+	controls::ReorderList order;
 	controls::Dialog dialog;
 }
 
 fn void Arrange.init(&self) {
 	self.dialog = controls::dialog(milktea::slide_up(1).fade());
+	self.order = controls::reorder_list(self, &move_track);
 	self.tracks = { { "First light" }, { "In transit" }, { "Low tide" }, { "After hours" } };
 }
 
-fn void swap_tracks(void* ctx, any payload, sz x, sz y) @local {
-	if (payload.type != Track) return;
-	Track* a = ctx;
-	Track* b = payload.ptr;
-	Track old = *a;
-	*a = *b;
-	*b = old;
+fn void move_track(void* ctx, sz from, sz to) @local {
+	Arrange* page = ctx;
+	Track track = page.tracks[from];
+	sz step = from < to ? 1 : -1;
+	for (sz i = from; i != to; i += step) page.tracks[i] = page.tracks[i + step];
+	page.tracks[to] = track;
+	page.dialog.result = PENDING;
 }
 
 fn void confirm_order(void* ctx, String id, sz x, sz y) @local {
@@ -259,28 +260,21 @@ fn void confirm_order(void* ctx, String id, sz x, sz y) @local {
 
 fn xray::Node* Arrange.view(&self) {
 	controls::Theme t = controls::current_theme();
-	xray::Node* tracks = xray::vstack().fit_height();
-	foreach (i, &track : self.tracks) {
-		if (i) tracks.add(gap(8));
-		bool moving = milktea::drag_payload().ptr == track;
-		bool target = !moving && milktea::drop_hovered(track);
-		xray::Node* preview = milktea::text(string::tformat(" ⠿  %s ", track.name), { .fg = t.ink, .bg = t.accent })
-			.fit_width().height(xray::cells(1)).shadow(milktea::shadow(1, 1, 115, half_blocks: true))
-			.decorate(xray::solid().round(t.button.radius).with_shadow(0, 4, 12, dye::color_rgba(0,0,0,104)).padding(6, 6, 6, 6));
-		String prefix = target ? "⇄" : "⠿";
-		tracks.add(milktea::text(string::tformat(" %s  %02d    %s", prefix, i + 1, track.name))
-			.height(xray::cells(1)).ref(track).drag_source(track, preview).on_drop(&swap_tracks)
-			.style({ .fg = moving ? t.muted : target ? t.ink : t.text, .bg = moving ? t.ink : target ? t.accent : t.face },
-				hover: { .bg = target ? t.accent : moving ? t.ink : t.edge })
-			.decorate(xray::solid().round(t.button.radius).padding(8, 8, 8, 8)));
+	xray::Node*[4] rows;
+	foreach (i, track : self.tracks) {
+		rows[i] = milktea::text(string::tformat(" ⠿  %02d    %s", i + 1, track.name))
+			.height(xray::cells(1))
+			.style({ .fg = t.text, .bg = t.face }, hover: { .bg = t.edge })
+			.decorate(xray::solid().round(t.button.radius).padding(8, 8, 8, 8));
 	}
+	xray::Node* tracks = self.order.node(rows[..]);
 	if (self.dialog.showing()) {
 		self.dialog.present("Save track order?", milktea::text("Apply this order to the preview?", { .fg = t.text }).fit_height(), "Save");
 	}
 	xray::Node* tags = milktea::wrap().fit_height();
 	String[5] labels = { "Instrumental", "Ambient", "Studio", "2026", "Favorites" };
 	foreach (label : labels) tags.add(controls::badge(label));
-	return xray::vstack().fill(1).add(hint(milktea::drag_payload().ptr ? "Release to swap · Esc to cancel" : "Drag a track onto another to swap them."))
+	return xray::vstack().fill(1).add(hint(milktea::drag_payload().ptr ? "Release to insert · Esc to cancel" : "Drag a track to change the order."))
 		.add(gap(16)).add(tracks).add(gap(22)).add(tags).add(gap(24))
 		.add(xray::hstack().fit_height().with_align(ALIGN_CENTER)
 			.add(hint(self.dialog.result == ACCEPTED ? "Order saved" : "4 tracks").width(xray::fill(1)))
