@@ -205,7 +205,6 @@ fn xray::Node* Model.terminal_view(&self, xray::Node* layer, String title) {
 	sz inset = h >= 24 ? 1 : 0;
 	xray::Node* bar = xray::zstack().height(xray::cells(1)).add(self.menu.node());
 	if (w >= 44) bar.add(milktea::text("◆ Controls", { .fg = ACCENT, .bold = true }).center());
-	if (self.page == 5) self.data.fit_columns(w - 2 * mx - (wide ? NAV_WIDTH + 1 : 0) - 6);
 	xray::Node* content = xray::vstack().fill(1)
 		.add(milktea::text(string::tformat("▸ %s", title), { .fg = TEXT, .bold = true }).height(xray::cells(1)))
 		.add(gap(16)).add(self.body(layer));

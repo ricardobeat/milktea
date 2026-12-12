@@ -19,6 +19,7 @@ const sz TABLE_CHROME_ROWS = 2;
 struct TableColumn {
 	String title;
 	sz width;
+	xray::Constraint size;
 }
 
 // TableRow represents a row of data.
@@ -58,11 +59,28 @@ fn Table new_table() {
 	return t;
 }
 
-// add_column adds a column with the given title and width.
-fn void Table.add_column(&self, String title, sz width) {
+// Keep integer column widths source-compatible with the original API.
+macro void Table.add_column(&self, String title, width) {
+	$if $Typeof(width) == xray::Constraint:
+		self.add_sized_column(title, width);
+	$else
+		self.add_sized_column(title, xray::cells(width));
+	$endif
+}
+
+fn void Table.add_sized_column(&self, String title, xray::Constraint size) {
 	if (self.col_count >= MAX_TABLE_COLUMNS) return;
-	self.columns[self.col_count] = { .title = title, .width = width };
-	self.col_count++;
+	self.columns[self.col_count++] = { .title = title, .width = size.kind == CLEN ? size.value : 0, .size = size };
+}
+
+// Resolve from the space the parent actually gave us, in text columns.
+fn void Table.resolve_columns(&self, sz width) {
+	self.width = width;
+	xray::Constraint[MAX_TABLE_COLUMNS] sizes;
+	xray::Rect[MAX_TABLE_COLUMNS] slots;
+	for (sz i = 0; i < self.col_count; i++) sizes[i] = self.columns[i].size;
+	xray::layout_h_gap({ .w = width, .h = 1 }, sizes[:self.col_count], 1, slots[..]);
+	for (sz i = 0; i < self.col_count; i++) self.columns[i].width = slots[i].w;
 }
 
 // add_row adds a row with the given cell values.
@@ -158,6 +176,7 @@ fn String fit_cell(String cell, sz width) @local {
 
 // view returns the rendered table string.
 fn String Table.view(&self) {
+	if (self.width > 0) self.resolve_columns(self.width);
 	return self.render_rows(self.visible_rows(), true);
 }
 
@@ -234,6 +253,15 @@ fn sz Table.measure_width(&self, sz height) @dynamic => self.width;
 fn xray::Node* Table.node(&self) => xray::content_node(self);
 
 // The scrolling body has a separate clip from the fixed header.
+struct TableHeader (xray::Content) {
+	Table* table;
+}
+
+fn String TableHeader.render(&self, xray::Rect r) @dynamic {
+	self.table.resolve_columns(r.w);
+	return self.table.header(style_rule: !milktea::layout_metrics().pixels);
+}
+
 struct TableBody (xray::Content) {
 	Table* table;
 	sz shift;
@@ -241,7 +269,7 @@ struct TableBody (xray::Content) {
 
 fn String TableBody.render(&self, xray::Rect r) @dynamic {
 	Table* table = self.table;
-	table.width = r.w;
+	table.resolve_columns(r.w);
 	table.height = r.h - (self.shift > 0 ? 1 : 0) + (table.has_header ? TABLE_CHROME_ROWS : 0);
 	return table.render_rows(r.h, false);
 }
@@ -250,6 +278,10 @@ fn xray::Node* Table.scrolling_node(&self) {
 	TableBody* body = mem::tnew(TableBody);
 	*body = { .table = self, .shift = self.browsing ? self.scroll.shift() : 0 };
 	xray::Node* box = xray::vstack();
-	if (self.has_header) box.add(milktea::text(self.header(style_rule: !milktea::layout_metrics().pixels)).height(xray::cells(TABLE_CHROME_ROWS)));
+	if (self.has_header) {
+		TableHeader* header = mem::tnew(TableHeader);
+		header.table = self;
+		box.add(xray::content_node(header).height(xray::cells(TABLE_CHROME_ROWS)));
+	}
 	return box.add(xray::content_node(body).fill(1).scroll_shift(body.shift));
 }

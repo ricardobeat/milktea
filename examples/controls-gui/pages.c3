@@ -174,8 +174,8 @@ struct Data {
 fn void Data.init(&self) {
 	self.split = controls::split(0.52, vertical: true, min_ratio: 0.25);
 	self.table = boba::new_table();
-	self.table.add_column("Location", 16);
-	self.table.add_column("Workstream", 14);
+	self.table.add_column("Location", xray::fill(1));
+	self.table.add_column("Workstream", xray::fill(1));
 	self.table.add_column("Alerts", 8);
 	self.log = boba::new_viewport(40, 8).with_mouse_wheel();
 	self.log.show_scrollbar = true;
@@ -186,14 +186,6 @@ fn void Data.init(&self) {
 		self.log.add_line(milktea::layout_metrics().pixels ? "  Documents up to date" : "  ├─ Documents up to date");
 		self.log.add_line(milktea::layout_metrics().pixels ? "  Sync complete" : "  ╰─ Sync complete");
 	}
-}
-
-// Leave two separators and a short status column, then share the rest.
-fn void Data.fit_columns(&self, sz width) {
-	if (width < 12) return;
-	sz names = width - 10;
-	self.table.columns[0].width = names / 2;
-	self.table.columns[1].width = names - names / 2;
 }
 
 fn bool Data.update(&self, milktea::Msg msg) {

@@ -364,3 +364,20 @@ fn void test_terminal_overlays_cover_underlying_text_and_cast_shadows() @test {
 		assert(pad.content_str() == " " || !pad.content_str().len);
 	}
 }
+
+fn void test_flexible_columns_share_the_solved_width_across_resizes() @test {
+	boba::Table table = boba::new_table();
+	table.add_column("City", xray::fill(1));
+	table.add_column("Notes", xray::fill(2));
+	table.add_column("Size", 4);
+	table.add_row3("Rome", "One", "1");
+	xray::Node* box = table.scrolling_node();
+	foreach (sz width : { 36, 21 }) {
+		box.solve({ .w = width, .h = 5 });
+		box.children[0].content.render(box.child_rect(0));
+		assert(table.columns[0].width == (width - 6) / 3);
+		box.children[1].content.render(box.child_rect(1));
+		assert(table.columns[1].width == (width - 6) * 2 / 3);
+		assert(table.columns[2].width == 4);
+	}
+}
