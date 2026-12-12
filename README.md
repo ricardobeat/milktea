@@ -578,6 +578,19 @@ A scope lasts until its block exits, including an early return. It is for
 synchronous view construction on the UI thread. A custom `Content.render`
 runs later, so copy the values it needs into the content when building it.
 
+### Proportional desktop labels (prototype)
+
+Try the gallery on macOS with `MILKTEA_LABEL_FONT="Helvetica Neue" c3c run examples/controls-gui`.
+An app can set `GuiOptions.label_font` to a font name or file path. Leave
+it empty to use the original monospace renderer.
+
+Existing layout calls still work. With automatic cell width, the advance
+of `0` sets the horizontal reference unit. Rows keep the configured
+`cell_h`. Ordinary `milktea::text` labels use measured glyph advances for
+fit, wrapping and drawing. Editors, tables, code blocks, ANSI strings and
+cell grids retain their monospace rendering. The prototype uses individual
+glyphs and does not yet shape complex scripts or apply kerning.
+
 ### Native controls
 
 On macOS, `milktea_gui::native_input(&self.name)` and
