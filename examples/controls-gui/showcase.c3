@@ -200,29 +200,60 @@ fn String highlight(String line, controls::Theme t) @local {
 
 fn void Media.init(&self) {
 	self.code = controls::code_block("// A view returns an ordinary node\nfn Node* view(Model* model) {\n    return controls::rating(&model.stars);\n}", highlight: &highlight);
-	char[] pixels = mem::talloc_array(char, 256 * 96 * 4);
-	for (sz y = 0; y < 96; y++) {
-		for (sz x = 0; x < 256; x++) {
-			sz i = (y * 256 + x) * 4;
-			char[4] color = { (char)(65 + y * 2), (char)(55 + y), (char)(145 + y / 2), 255 };
-			if ((x - 166) * (x - 166) + (y - 40) * (y - 40) <= 23 * 23) color = { 255, 221, 153, 255 };
-			if (y > 52 + (sz)(12 * math::sin((double)x / 30))) color = { 135, 85, 151, 255 };
-			if (y > 63 + (sz)(9 * math::sin((double)x / 21))) color = { 82, 66, 131, 255 };
-			if (y > 78 + (sz)(8 * math::cos((double)x / 23))) color = { 45, 44, 87, 255 };
-			pixels[i:4] = color[..];
+}
+
+// Keep the landscape in design coordinates and smooth each contour over
+// one source pixel. Generate the texture once, when this page is first shown.
+fn void paint_layer(char[] pixel, char[3] color, float distance) @local {
+	if (distance <= -0.5f) return;
+	if (distance >= 0.5f) {
+		pixel[:3] = color[..];
+		return;
+	}
+	foreach (i, c : color) {
+		pixel[i] = (char)((float)pixel[i] * (0.5f - distance) + (float)c * (0.5f + distance) + 0.5f);
+	}
+}
+
+fn xray::Image* landscape() @local {
+	const sz SCALE = 8;
+	const sz W = 256 * SCALE;
+	const sz H = 96 * SCALE;
+	char[] pixels = mem::new_array(char, W * H * 4);
+	defer mem::free(pixels);
+	float[W] far, middle, near;
+	for (sz x = 0; x < W; x++) {
+		float u = ((float)x + 0.5f) / SCALE;
+		far[x] = 52 + 12 * math::sin(u / 30);
+		middle[x] = 63 + 9 * math::sin(u / 21);
+		near[x] = 78 + 8 * math::cos(u / 23);
+	}
+	for (sz y = 0; y < H; y++) {
+		float v = ((float)y + 0.5f) / SCALE;
+		char[4] sky = { (char)(65 + v * 2), (char)(55 + v), (char)(145 + v / 2), 255 };
+		for (sz x = 0; x < W; x++) {
+			char[] pixel = pixels[(y * W + x) * 4:4];
+			pixel[..] = sky[..];
+			float dx = ((float)x + 0.5f) / SCALE - 166;
+			float dy = v - 40;
+			paint_layer(pixel, { 255, 221, 153 }, (23 - math::sqrt(dx * dx + dy * dy)) * SCALE);
+			paint_layer(pixel, { 135, 85, 151 }, (v - far[x]) * SCALE);
+			paint_layer(pixel, { 82, 66, 131 }, (v - middle[x]) * SCALE);
+			paint_layer(pixel, { 45, 44, 87 }, (v - near[x]) * SCALE);
 		}
 	}
-	self.picture = controls::image_view(xray::new_image(pixels, 256, 96), COVER);
+	return xray::new_image(pixels, W, H);
 }
 
 fn void Media.free(&self) {
 	self.code.free();
-	self.picture.image.destroy();
+	if (self.picture.image) self.picture.image.destroy();
 }
 
 fn bool Media.update(&self, milktea::Msg msg) => self.code.update(msg) || self.picture.update(msg);
 
 fn xray::Node* Media.view(&self) {
+	if (!self.picture.image) self.picture = controls::image_view(landscape(), COVER);
 	return xray::vstack().fill(1).add(self.picture.node().fill(1))
 		.add(gap(10)).add(hint(string::tformat("%d%%   Scroll to zoom · Drag to pan · 0 to reset", (sz)(self.picture.zoom * 100))))
 		.add(gap(22)).add(self.code.node("stars.c3").fill(1));
