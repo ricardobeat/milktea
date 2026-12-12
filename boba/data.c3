@@ -13,12 +13,16 @@ fn void pick_row(void* ctx, String id, sz col, sz row) @local {
 	if (index < table.row_count) table.cursor = index;
 }
 
+fn void wheel_table(void* ctx, String id, sz col, sz row) @local {
+	scroll_table(ctx, milktea::scroll_event());
+}
+
 fn xray::Node* table(boba::Table* data, Theme t = DARK) {
 	data.header_style = { .fg = t.muted, .bold = true };
 	data.row_style = { .fg = t.text };
 	data.cursor_style = { .fg = t.ink, .bg = t.accent };
 	data.border = { .fg = t.edge };
-	return data.scrolling_node().ref(data).focusable().role(LIST).on_click(&pick_row).pointer(HAND).track(&data.bounds);
+	return data.scrolling_node().ref(data).focusable().role(LIST).on_click(&pick_row).on_scroll(&wheel_table).pointer(HAND).track(&data.bounds);
 }
 
 fn bool local_mouse(xray::Rect r, milktea::MouseMsg* mouse) @local {
@@ -38,15 +42,25 @@ fn bool update_table(boba::Table* data, milktea::Msg msg) {
 	}
 	if (msg.kind != MOUSE || !local_mouse(data.bounds, &msg.mouse)) return false;
 	if (msg.mouse.button != MOUSE_WHEEL_UP && msg.mouse.button != MOUSE_WHEEL_DOWN) return false;
+	scroll_table(data, msg.mouse);
+	return true;
+}
+
+fn void scroll_table(boba::Table* data, milktea::MouseMsg mouse) @local {
+	if (mouse.button != MOUSE_WHEEL_UP && mouse.button != MOUSE_WHEEL_DOWN) return;
 	data.scroll.set_content(data.row_count, data.visible_rows());
 	if (!data.browsing) data.scroll.scroll_to_row(data.scroll_offset);
 	data.scroll.sync_row(data.scroll_offset);
-	if (!data.scroll.handle(msg.mouse)) {
-		data.scroll.scroll_to_row(data.scroll_offset + (msg.mouse.button == MOUSE_WHEEL_UP ? -1 : 1));
+	if (!data.scroll.handle(mouse)) {
+		data.scroll.scroll_to_row(data.scroll_offset + (mouse.button == MOUSE_WHEEL_UP ? -1 : 1));
 	}
 	data.scroll_offset = data.scroll.top_row();
 	data.browsing = true;
-	return true;
+}
+
+fn void wheel_viewport(void* ctx, String id, sz col, sz row) @local {
+	boba::Viewport* view = ctx;
+	view.handle_mouse_msg(milktea::scroll_event());
 }
 
 fn xray::Node* viewport(boba::Viewport* view, Theme t = DARK) {
@@ -54,7 +68,7 @@ fn xray::Node* viewport(boba::Viewport* view, Theme t = DARK) {
 	view.content_style.fg = t.text;
 	view.track_style.fg = t.edge;
 	view.thumb_style.fg = t.accent;
-	return view.node().ref(view).focusable().track(&view.bounds).pointer(TEXT);
+	return view.node().ref(view).focusable().on_scroll(&wheel_viewport).track(&view.bounds).pointer(TEXT);
 }
 
 fn bool update_viewport(boba::Viewport* view, milktea::Msg msg) {

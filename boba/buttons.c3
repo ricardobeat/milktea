@@ -62,7 +62,8 @@ fn xray::Node* button_face(String label, glaze::Color face, glaze::Color fg,
 	if (down && !milktea::layout_metrics().pixels) face = lit = dye::color_rgba(0, 0, 0, 65).blend_over(face);
 	String title = string::tformat(icon || !milktea::layout_metrics().pixels ? " %s " : "  %s  ", label);
 	xray::Node* item = milktea::text(title, { .fg = fg })
-		.style({ .fg = fg, .bg = face }, hover: { .bg = lit })
+		.style({ .fg = fg, .bg = face }, hover: { .bg = lit }, focus: { .bg = lit },
+			pressed: { .bg = dye::color_rgba(0, 0, 0, 60).blend_over(face) })
 		.fit_width().height(milktea::cells(1)).pointer(HAND).decorate(d);
 	if (join_left != join_right && milktea::layout_metrics().pixels) {
 		// Fill the inside corners behind the rounded end cap.
@@ -72,6 +73,10 @@ fn xray::Node* button_face(String label, glaze::Color face, glaze::Color fg,
 		item = xray::zstack().fit_width().fit_height().add(edge).add(item);
 	}
 	return item.key(label).role(BUTTON).pointer(HAND);
+}
+
+fn xray::Node* button(String label, glaze::Color face = DARK.face, glaze::Color fg = DARK.text) {
+	return button_face(label, face, fg).id(label);
 }
 
 fn xray::Node* Button.node(&self, String label, glaze::Color face = DARK.face, glaze::Color fg = DARK.text) {

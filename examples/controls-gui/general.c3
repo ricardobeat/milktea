@@ -14,7 +14,6 @@ struct General {
 	sz segment;
 	milktea::Tween[3] switches;
 	controls::Slider volume;
-	controls::Button[3] buttons;
 	String last;
 }
 
@@ -28,10 +27,12 @@ fn void General.init(&self) {
 	self.volume = controls::slider(0.6);
 }
 
+fn void clicked(void* ctx, String id, sz col, sz row) @local {
+	General* page = ctx;
+	page.last = BUTTONS[xray::event_index()];
+}
+
 fn bool General.update(&self, milktea::Msg msg) {
-	foreach (i, &button : self.buttons) {
-		if (button.update(msg)) self.last = BUTTONS[i];
-	}
 	return self.volume.update(msg);
 }
 
@@ -49,9 +50,9 @@ fn xray::Node* labelled(String label, xray::Node* control) {
 
 fn xray::Node* General.view(General* m) {
 	xray::Node* buttons = xray::hstack().fit_height().with_gap(1)
-		.add(m.buttons[0].node(BUTTONS[0], FACE, TEXT))
-		.add(m.buttons[1].node(BUTTONS[1], ACCENT, INK))
-		.add(m.buttons[2].node(BUTTONS[2], DANGER, INK));
+		.add(controls::button(BUTTONS[0], FACE, TEXT).ref(m).with_index(0).on_activate(&clicked))
+		.add(controls::button(BUTTONS[1], ACCENT, INK).ref(m).with_index(1).on_activate(&clicked))
+		.add(controls::button(BUTTONS[2], DANGER, INK).ref(m).with_index(2).on_activate(&clicked));
 	xray::Decoration spacing;
 	xray::Node* switches = xray::vstack().fit_height().with_gap(milktea::screen_height() >= 28 ? 1 : 0)
 		.decorate(spacing.gap(12));

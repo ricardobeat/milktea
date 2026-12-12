@@ -367,7 +367,7 @@ option index even when filtering. An unselected combobox starts at `-1`.
 | `checkbox`, `radio`, `tabs`, `segmented`, `button_group`, `toggle_group` | Pass a `bool*`, a shared `sz*` index, or one `bool[]` flag per toggle. Clicks change the values directly. |
 | `select`, `multi_select`, `combobox` | Keep a `controls::Select`. Call `.update(msg)` for arrows, Enter, Escape, scrolling, typing and paste. |
 | `input`, `textarea` | Use `boba::TextInput` or `boba::Textarea` and forward messages through `update_input` or `update_textarea`. Prefix and suffix are separate from the editable value. |
-| `Button`, `icon_button` | A `controls::Button` reports a completed click from `.update(msg)`. Attach an action to an icon with `.ref(...).on_click(...)`. |
+| `button`, `icon_button` | Attach an action with `.ref(...).on_activate(...)`. The older `Button` struct also supports polling `.update(msg)`. |
 | `slider`, `progress`, `toggle_switch` | Store a `controls::Slider` for dragging and keyboard input, pass a fraction to progress, or pass a pointer to a 0–1 tween for a switch. |
 | `table`, `viewport`, `split` | Wrap a Boba table or viewport, routing messages through `update_table` or `update_viewport`. A `controls::Split` places two nodes at its draggable ratio. Call `.free()` on the viewport when done. |
 | `tooltip`, `popover` | Pass the overlay stack, a visibility flag by address, the trigger and the hint or content node. |
@@ -380,6 +380,23 @@ viewport uses a separate scrollbar and stops at the content edges.
 Tabs switch immediately by default. To slide the underline between tabs, keep
 a `controls::TabMotion underline` in the component and pass it to
 `controls::tabs(titles, &self.tab, motion: &self.underline)`.
+
+Use `.on_click(fn)` for a press, `.on_release(fn)` for the matching release
+(even outside), or `.on_activate(fn)` for a release inside or a focused
+Enter/Space press. Give each focusable control a stable `.ref()` or `.id()`.
+Use `.with_index(i)` for siblings sharing a ref. Read `xray::event_index()`
+inside the handler. `.disabled(true)` excludes the control from focus and
+pointer input. Style it with `.style(base, hover: h, focus: f, pressed: p,
+disabled: d)`. These states change paint without moving the layout.
+
+An `.on_scroll(fn)` handler consumes wheel events over its node before
+`update()`. It receives local cells like a click. `milktea::scroll_event()`
+also carries the local position, precise deltas and trackpad phase.
+For tables, `table.add_column("Name", xray::fill(1))` shares remaining space
+with other flexible columns. Integer widths still specify fixed columns.
+Use `glaze::hline(glaze::THICK, color)` or `glaze::vline()` for a line node
+that fills its allocated span. Standalone Glaze offers `glaze::THICK.line(8)`
+for a string of a known length.
 
 Most controls accept a `controls::Theme` and default to `controls::DARK`.
 On macOS, `milktea_gui::native_input(&self.name)` and

@@ -82,7 +82,6 @@ fn void Model.on_destroy(&self) @dynamic {
 
 fn void Model.visit(&self, sz index) {
 	if (self.page == index) return;
-	self.general.buttons = {};
 	self.choices.dismiss();
 	self.actions.tip = self.actions.more = false;
 	self.native.region.dismiss();
@@ -96,6 +95,7 @@ fn void page_clicked(void* ctx, String id, sz col, sz row) @local {
 }
 
 fn milktea::Cmd Model.update(&self, milktea::Msg msg) @dynamic {
+	if (msg.kind == KEY && msg.key.code == F10) milktea::blur();
 	boba::MenuEvent event = self.menu.update(msg);
 	if (event.kind == PICKED) self.visit(event.id);
 	if (event.kind != NONE) return null;
