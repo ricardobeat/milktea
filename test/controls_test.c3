@@ -460,3 +460,34 @@ fn void test_file_input_owns_choice_across_cancel() @test {
 	file.update(key(ESC));
 	assert(file.path() == "./file");
 }
+
+fn void test_action_menu_navigation_and_palette() @test {
+	bool flag;
+	controls::Action[2] nested = { { .label = "Print", .id = 4 }, { .label = "Hidden", .id = 5, .disabled = true } };
+	controls::Action[4] actions = {
+		{ .label = "New", .id = 1, .disabled = true },
+		{ .label = "Export", .children = nested[..] },
+		{ .separator = true },
+		{ .label = "Pin", .id = 3, .checked = &flag },
+	};
+	controls::ActionMenu menu = controls::action_menu(actions[..]);
+	menu.show();
+	assert(menu.levels[0].cursor == 1);
+	menu.update(key(RIGHT));
+	assert(menu.depth == 1);
+	menu.update(key(LEFT));
+	menu.update(key(DOWN));
+	menu.update(key(ENTER));
+	assert(flag && menu.take() == 3 && menu.take() == -1 && !menu.popup.open);
+	controls::ActionMenu palette = controls::command_palette(actions[..]);
+	palette.show();
+	palette.update({ .kind = PASTE, .paste = "PrT" });
+	assert(palette.rows().len == 1);
+	palette.update(key(ENTER));
+	assert(palette.take() == 4 && !palette.popup.open);
+	palette.show();
+	palette.update({ .kind = PASTE, .paste = "zzz" });
+	palette.update(key(ENTER));
+	assert(palette.popup.open && palette.take() == -1);
+	palette.update(key(ESC));
+}

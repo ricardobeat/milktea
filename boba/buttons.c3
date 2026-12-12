@@ -44,7 +44,7 @@ fn xray::Decoration highlight(xray::Decoration face) @local {
 
 // Joined buttons share one shadow. Only the two outside ends are rounded.
 fn xray::Node* button_face(String label, glaze::Color face, glaze::Color fg,
-		bool down = false, bool icon = false, bool join_left = false, bool join_right = false, Theme t = current_theme()) @local {
+		bool down = false, bool icon = false, bool join_left = false, bool join_right = false, Theme t = current_theme()) @private {
 	if (face.kind == NONE) face = t.face;
 	if (fg.kind == NONE) fg = t.text;
 	glaze::Color lit = dye::color_rgba(255, 255, 255, 36).blend_over(face);
