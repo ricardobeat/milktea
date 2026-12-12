@@ -553,3 +553,30 @@ fn void test_image_view_zoom_pan_and_reset() @test {
 	view.reset();
 	assert(view.x == 0 && view.zoom == 1);
 }
+
+fn void test_dialog_default_enter_and_keyboard_focus() @test {
+	controls::Dialog dialog;
+	dialog.show();
+	xray::Node* layer = xray::zstack();
+	dialog.present("Confirm", milktea::text("Continue?").fit_height(), layer: layer);
+	layer.solve({ .w = 70, .h = 20 });
+	xray::g_focus_runtime.update(layer);
+	defer xray::g_focus_runtime.free();
+	assert(!milktea::dispatch_focus_key({ .code = ENTER }));
+	assert(dialog.update(key(ENTER)) && dialog.take() == ACCEPTED);
+}
+
+fn void test_check_group_is_derived_from_children() @test {
+	bool[3] enabled = { true, false, false };
+	controls::CheckGroup group = { .flags = enabled[..] };
+	assert(group.state() == MIXED);
+	xray::Node* all = group.node("All");
+	all.solve({ .w = 20, .h = 1 });
+	xray::g_focus_runtime.update(all);
+	defer xray::g_focus_runtime.free();
+	milktea::focus(&group);
+	assert(milktea::dispatch_focus_key({ .code = ENTER }));
+	assert(group.state() == CHECKED && enabled[1] && enabled[2]);
+	assert(milktea::dispatch_focus_key({ .code = ENTER }));
+	assert(group.state() == UNCHECKED);
+}

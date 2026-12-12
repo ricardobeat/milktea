@@ -31,6 +31,8 @@ struct ActionMenu {
 	bool searchable;
 	boba::TextInput filter;
 	sz picked, primary, x, y;
+	PickFn on_pick;
+	void* ctx;
 }
 
 const sz ACTION_ROWS @local = 8;
@@ -40,6 +42,11 @@ fn ActionMenu command_palette(Action[] actions) => {
 	.actions = actions, .picked = -1, .searchable = true,
 	.filter = boba::new_text_input().with_placeholder("Search commands…")
 };
+
+fn void ActionMenu.emit(&self, sz id) {
+	self.picked = id;
+	if (self.on_pick) self.on_pick(self.ctx, id);
+}
 
 fn sz ActionMenu.take(&self) {
 	sz id = self.picked;
@@ -121,8 +128,8 @@ fn void ActionMenu.choose(&self, sz index, bool descend_only = false) {
 		self.move_to(0, 1);
 	} else if (!descend_only) {
 		if (a.checked) *a.checked = !*a.checked;
-		self.picked = a.id;
 		self.popup.finish(ACCEPTED);
+		self.emit(a.id);
 	}
 }
 
@@ -150,7 +157,7 @@ fn void menu_click(void* ctx, String id, sz x, sz y) @local {
 	ActionMenu* menu = ctx;
 	sz index = xray::event_index();
 	switch (index) {
-		case -4: menu.picked = menu.primary;
+		case -4: menu.emit(menu.primary);
 		case -3: menu.show();
 		case -2: menu.popup.finish();
 		case -1: if (menu.depth) menu.depth--;
@@ -163,6 +170,11 @@ fn void menu_context(void* ctx, String id, sz x, sz y) @local {
 	menu.x = x;
 	menu.y = y;
 	menu.show();
+}
+
+fn void menu_hover(void* ctx, String id, sz x, sz y) @local {
+	ActionMenu* menu = ctx;
+	menu.levels[menu.depth].cursor = xray::event_index();
 }
 
 fn void menu_scroll(void* ctx, String id, sz x, sz y) @local {
@@ -189,13 +201,13 @@ fn xray::Node* ActionMenu.list(&self, Theme t) {
 		}
 		bool active = level.cursor == i;
 		String label = string::tformat("%s %s", a.checked && *a.checked ? "✓" : " ", a.label);
-		xray::Node* row = xray::hstack().height(xray::cells(1)).role(MENU_ITEM).key(a.label)
+		xray::Node* row = xray::hstack().with_gap(1).height(xray::cells(1)).role(MENU_ITEM).key(a.label)
 			.style({ .fg = a.disabled ? t.muted : active ? t.ink : t.text, .bg = active ? t.accent : t.panel },
 				hover: { .bg = active ? t.accent : t.face })
 			.with_padding(0, 1, 0, 0).decorate(xray::solid().round(t.button.radius).padding(5, 9, 5, 0))
 			.add(milktea::text(label, { .nowrap = true }).width(xray::fill(1)))
 			.add(milktea::text(a.children.len ? "›" : a.shortcut, { .fg = active ? t.ink : t.muted }).fit_width());
-		if (!a.disabled) row.pointer(HAND).ref(self).with_index(i).on_click(&menu_click);
+		if (!a.disabled) row.pointer(HAND).ref(self).with_index(i).on_hover_in(&menu_hover).on_click(&menu_click);
 		list.add(row);
 	}
 	return list;
@@ -215,7 +227,7 @@ fn void ActionMenu.present(&self, Theme t = current_theme(), xray::Node* layer =
 }
 
 fn xray::Node* ActionMenu.dropdown(&self, String title, Theme t = current_theme(), xray::Node* layer = null) {
-	xray::Node* trigger = button(string::tformat("%s  ▾", title), t: t).ref(self).with_index(-3).on_activate(&menu_click);
+	xray::Node* trigger = button(string::tformat("%s  ▾", title), t: t).id(title).ref(self).with_index(-3).on_activate(&menu_click);
 	self.present(t, layer, trigger);
 	return trigger;
 }

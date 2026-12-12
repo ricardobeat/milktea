@@ -1,6 +1,7 @@
 module boba::controls;
 
 import milktea;
+import boba @norecurse;
 import xray;
 import glaze;
 import std::core::string;
@@ -20,6 +21,15 @@ fn xray::Node* shortcut(String keys, Theme t = current_theme()) {
 		.fit_width().height(xray::cells(1))
 		.decorate(xray::solid().round(t.button.radius).with_border(1, t.edge).padding(2, 0, 2, 0));
 }
+
+// Match the primary modifier used by the platform menu.
+fn bool shortcut_pressed(milktea::Msg msg, uint rune) {
+	if (msg.kind != KEY || msg.key.action != KEY_PRESS || msg.key.code != RUNE) return false;
+	milktea::KeyMsg key = msg.key;
+	return (key.ctrl || key.super) && !key.alt && !key.shift && key.rune == rune;
+}
+
+fn xray::Node* keycap(uint rune, Theme t = current_theme()) => shortcut(boba::shortcut_label(rune), t);
 
 fn xray::Node* status_bar(xray::Node* left, xray::Node* right = null, Theme t = current_theme()) {
 	xray::Node* row = xray::hstack().role(STATUS).height(xray::cells(1)).with_gap(1)
@@ -52,6 +62,28 @@ fn void cycle_check(void* ctx, String id, sz col, sz row) @local {
 fn xray::Node* tri_checkbox(String title, CheckState* value, Theme t = current_theme()) {
 	return mark(false, title, *value != UNCHECKED, t, *value == MIXED)
 		.role(CHECKBOX).key(title).ref(value).on_activate(&cycle_check);
+}
+
+// Group state is derived from the child flags on each draw.
+struct CheckGroup {
+	bool[] flags;
+}
+
+fn CheckState CheckGroup.state(&self) {
+	sz n = 0;
+	foreach (checked : self.flags) if (checked) n++;
+	return n == 0 ? UNCHECKED : n == self.flags.len ? CHECKED : MIXED;
+}
+
+fn void check_all(void* ctx, String id, sz x, sz y) @local {
+	CheckGroup* group = ctx;
+	group.flags[..] = group.state() != CHECKED;
+}
+
+fn xray::Node* CheckGroup.node(&self, String title, Theme t = current_theme()) {
+	CheckState state = self.state();
+	return mark(false, title, state != UNCHECKED, t, state == MIXED)
+		.role(CHECKBOX).key(title).ref(self).on_activate(&check_all).disabled(!self.flags.len);
 }
 
 fn xray::Node* rating(sz* value, sz maximum = 5, Theme t = current_theme()) {

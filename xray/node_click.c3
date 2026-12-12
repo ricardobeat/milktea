@@ -212,7 +212,10 @@ fn bool dispatch_hover(ClickTarget[] targets, sz col, sz row,
 		if (t.on_hover_in == null && t.on_hover_out == null && !t.hover_style) continue;
 		bool inside_now = (sz)i >= floor_now && t.rect.contains(col, row);
 		bool inside_prev = (sz)i >= floor_prev && t.rect.contains(prev_col, prev_row);
-		if (inside_now != inside_prev) changed = true;
+		if (inside_now != inside_prev) {
+			changed = true;
+			g_event_index = t.item_index;
+		}
 		if (inside_now && !inside_prev && t.on_hover_in != null) {
 			t.on_hover_in(t.id_ptr, t.id_str, floor_cell(col - t.rect.x - t.inset_x, t.metrics.unit_w()),
 				floor_cell(row - t.rect.y - t.inset_y, t.metrics.unit_h()));

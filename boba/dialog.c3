@@ -61,17 +61,18 @@ fn void Dialog.present(&self, String title, xray::Node* body, String confirm = "
 		String cancel = "Cancel", sz width = 42, Theme t = current_theme(), xray::Node* layer = null) {
 	if (!self.open) return;
 	xray::Node* box = popup_box(xray::vstack(), t).width(xray::cells(width)).fit_height().center()
-		.block_pointer().role(DIALOG).key(title)
-		.add(milktea::text(title, { .fg = t.text, .bold = true }).height(xray::cells(1)))
-		.add(gap(12)).add(body);
+		.decorate(popup_shape(t).padding(16, 16, 14, 16))
+		.block_pointer().ref(self).focusable().role(DIALOG).key(title)
+		.add(milktea::text(title, { .fg = t.text, .bold = true }).height(xray::cells(1)).width(xray::fill(1)))
+		.add(gap(12)).add(body.width(xray::fill(1)));
 	if (confirm.len || cancel.len) {
-		xray::Node* actions = xray::hstack().fit_height().with_gap(1).with_justify(JUSTIFY_END);
+		xray::Node* actions = xray::hstack().width(xray::fill(1)).fit_height().with_gap(1).with_justify(JUSTIFY_END);
 		if (cancel.len) actions.add(button(cancel, t: t).ref(self).with_index(1).on_activate(&dismiss_dialog));
 		if (confirm.len) actions.add(button(confirm, t.accent, t.ink, t).ref(self).with_index(2).on_activate(&accept_dialog));
 		box.add(gap(14)).add(actions);
 	}
 	milktea::overlay(xray::zstack().block_pointer().ref(self).on_click(&dismiss_dialog)
-		.style({ .bg = dye::color_rgba(0, 0, 0, 105) }).add(box), layer);
+		.style({ .bg = dye::color_rgba(0, 0, 0, 105) }).decorate(xray::solid(dye::color_rgba(0, 0, 0, 105))).add(box), layer);
 }
 
 struct FileInput {
@@ -100,11 +101,28 @@ fn void FileInput.show(&self) {
 
 fn void FileInput.choose(&self) {
 	boba::FilePicker* p = &self.picker;
+	if (p.cursor < p.count && p.is_dirs[p.cursor] && (String)p.names[p.cursor][:p.name_lens[p.cursor]] == "..") {
+		self.parent();
+		return;
+	}
 	p.handle_key({ .code = ENTER });
 	if (!p.selected_name.len) return;
 	self.selection.free();
 	self.selection = dstring::new(mem, string::tformat("%s/%s", p.current_dir, p.selected_name));
 	self.dialog.finish(ACCEPTED);
+}
+
+fn void FileInput.parent(&self) {
+	boba::FilePicker* p = &self.picker;
+	String path = p.current_dir;
+	if (path == "/") return;
+	if (path == "." || path == ".." || path.ends_with("/..")) {
+		p.load_dir(string::tformat("%s/..", path));
+	} else if (!path.contains("/")) {
+		p.load_dir(".");
+	} else {
+		p.handle_key({ .code = LEFT });
+	}
 }
 
 fn bool FileInput.update(&self, milktea::Msg msg) {
@@ -113,6 +131,8 @@ fn bool FileInput.update(&self, milktea::Msg msg) {
 		boba::FilePicker* p = &self.picker;
 		switch (msg.key.code) {
 			case ENTER: self.choose();
+			case LEFT:
+			case BACKSPACE: self.parent();
 			case ESC: self.dialog.finish();
 			default:
 				if (p.handle_key(msg.key)) p.scroll = math::clamp(p.scroll, p.cursor - p.height + 1, p.cursor);
@@ -162,6 +182,8 @@ fn xray::Node* FileInput.node(&self, Theme t = current_theme(), xray::Node* laye
 }
 
 fn xray::Node* option_row(String label, bool active, Theme t) @private {
-	return milktea::text(label, { .fg = active ? t.ink : t.text, .bg = active ? t.accent : t.panel, .nowrap = true })
-		.height(xray::cells(1)).pointer(HAND).role(MENU_ITEM);
+	return milktea::text(label).style({ .fg = active ? t.ink : t.text, .bg = active ? t.accent : t.panel, .nowrap = true },
+		hover: { .bg = active ? t.accent : t.face })
+		.height(xray::cells(1)).pointer(HAND).role(MENU_ITEM)
+		.decorate(xray::solid().round(t.button.radius).padding(4, 8, 4, 8));
 }

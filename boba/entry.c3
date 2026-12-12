@@ -127,7 +127,7 @@ fn xray::Node* TagsInput.node(&self, Theme t = current_theme()) {
 	xray::Node* tags = xray::wrap().fit_height();
 	for (sz i = 0; i < self.count; i++) {
 		tags.add(button(string::tformat("%s ×", self.tag(i)), t: t)
-			.ref(self).with_index(i).on_activate(&remove_tag));
+			.id("tag").ref(self).with_index(i).on_activate(&remove_tag));
 	}
 	return xray::vstack().fit_height().add(self.count ? tags : null).add(gap(6))
 		.add(input(&self.draft, t: t));
