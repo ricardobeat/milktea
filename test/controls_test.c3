@@ -563,6 +563,24 @@ fn void test_virtual_list_only_formats_the_visible_slice() @test {
 	assert(list.render({ .w = 20, .h = 8 }) == "");
 }
 
+fn void test_tree_guides_follow_visible_siblings() @test {
+	controls::Branch[6] items = {
+		{ "root", 0, true }, { "src", 1, true }, { "a", 2, false }, { "b", 2, false },
+		{ "test", 1, false }, { "c", 2, false }
+	};
+	controls::TreeView tree = controls::tree_view(items[..]);
+	defer tree.free();
+	tree.node();
+	assert(tree.list.row(&tree, 1) == "├─⊟ src");
+	assert(tree.list.row(&tree, 2) == "│ ├── a");
+	assert(tree.list.row(&tree, 3) == "│ └── b");
+	assert(tree.list.row(&tree, 4) == "└─⊞ test");
+	tree.list.pick(&tree, 1);
+	assert(tree.list.row(&tree, 1) == "├─⊞ src");
+	tree.list.pick(&tree, 2);
+	assert(tree.list.row(&tree, 3) == "  └── c");
+}
+
 fn void test_tree_navigation_preserves_nested_expansion() @test {
 	controls::Branch[4] branches = { { "root", 0, false }, { "src", 1, true }, { "main.c3", 2, false }, { "test", 0, false } };
 	controls::TreeView tree = controls::tree_view(branches[..]);

@@ -144,7 +144,14 @@ struct Branch {
 	bool expanded;
 }
 
+// Indexed by visible row. Guides remain available when ancestors scroll away.
+struct TreeLink {
+	sz parent;
+	bool more;
+}
+
 struct TreeView {
+	TreeLink[] links;
 	Branch[] branches;
 	sz[] visible;
 	VirtualList list;
@@ -152,21 +159,34 @@ struct TreeView {
 
 fn TreeView tree_view(Branch[] branches) {
 	TreeView tree = { .branches = branches, .visible = mem::new_array(sz, branches.len),
-		.list = virtual_list(0, &tree_row) };
+		.links = mem::new_array(TreeLink, branches.len), .list = virtual_list(0, &tree_row) };
 	tree.list.pick = &tree_pick;
 	tree.rebuild();
 	return tree;
 }
 
-fn void TreeView.free(&self) => mem::free(self.visible);
+fn void TreeView.free(&self) {
+	mem::free(self.visible);
+	mem::free(self.links);
+}
 
 fn sz TreeView.selected(&self) => self.list.count ? self.visible[self.list.cursor] : -1;
 
 fn void TreeView.rebuild(&self) {
 	sz n = 0;
 	sz depth = 0;
+	sz ancestor = -1;
 	foreach (i, b : self.branches) {
 		if (b.depth > depth) continue;
+		// Pop completed subtrees. A peer continues the previous sibling's line.
+		while (ancestor >= 0) {
+			sz level = self.branches[self.visible[ancestor]].depth;
+			if (level < b.depth) break;
+			if (level == b.depth) self.links[ancestor].more = true;
+			ancestor = self.links[ancestor].parent;
+		}
+		self.links[n] = { .parent = ancestor };
+		ancestor = n;
 		self.visible[n++] = i;
 		depth = b.depth + (b.expanded ? 1 : 0);
 	}
@@ -181,8 +201,17 @@ fn String tree_row(void* ctx, sz index) @local {
 	sz i = tree.visible[index];
 	Branch b = tree.branches[i];
 	DString out = dstring::temp();
-	for (sz j = 0; j < b.depth; j++) out.append_string("  ");
-	out.append_string(tree.parent(i) ? (b.expanded ? "▾ " : "▸ ") : "· ");
+	if (b.depth > 0) {
+		String[] guides = mem::talloc_array(String, b.depth - 1);
+		sz ancestor = tree.links[index].parent;
+		for (sz j = guides.len; j > 0; j--) {
+			guides[j - 1] = tree.links[ancestor].more ? "│ " : "  ";
+			ancestor = tree.links[ancestor].parent;
+		}
+		foreach (guide : guides) out.append_string(guide);
+		out.append_string(tree.links[index].more ? "├─" : "└─");
+	}
+	out.append_string(tree.parent(i) ? (b.expanded ? "⊟ " : "⊞ ") : b.depth ? "─ " : "• ");
 	out.append_string(b.label);
 	return out.str_view();
 }
@@ -207,9 +236,7 @@ fn bool TreeView.update(&self, milktea::Msg msg) {
 		} else if (right && self.parent(i)) {
 			self.list.move_to(self.list.cursor + 1);
 		} else if (!right && b.depth) {
-			sz pos = self.list.cursor;
-			while (pos && self.branches[self.visible[pos]].depth >= b.depth) pos--;
-			self.list.move_to(pos);
+			self.list.move_to(self.links[self.list.cursor].parent);
 		}
 		return true;
 	}
