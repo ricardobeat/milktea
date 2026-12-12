@@ -83,7 +83,7 @@ fn void ScreenBuffer.draw_cursor(&self, PaintResult* res, sz now_ms) {
 	if (drawn.len == 0) return;
 	// overlay_char writes exactly one cell slot, so a wide glyph — an emoji,
 	// a katakana character — cannot displace its neighbour.
-	self.overlay_char((sz)c.x, (sz)c.y, drawn, default_style());
+	self.overlay_char((sz)c.x, (sz)c.y, drawn, c.draw_style);
 }
 
 // find_pointer_floor records, in pointer_floor, the paint index of the last

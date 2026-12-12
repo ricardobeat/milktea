@@ -165,7 +165,7 @@ fn void test_drag_keeps_its_pointer_until_release() @test {
 struct CursorText (xray::Content) { bool unused; }
 fn String CursorText.render(&self, xray::Rect r) @dynamic => "ab";
 fn xray::ContentCursor CursorText.cursor(&self, xray::Rect r) @dynamic {
-	return xray::place_cursor(r, 1, 0, { .draw = &draw_cursor });
+	return xray::place_cursor(r, 1, 0, { .draw = &draw_cursor, .draw_style = { .bg = xray::color_rgb(137, 180, 250) } });
 }
 fn String draw_cursor(sz x, sz y, bool blink, String under) => "_";
 
@@ -185,6 +185,7 @@ fn void test_pixel_paint_and_cursor_origins_are_not_cell_snapped() @test {
 	assert(ops[1].pixels && ops[1].col == 4 && ops[1].row == 3);
 	assert(ops[2].col == 14 && ops[2].row == 3);
 	assert(ops[3].col == 14 && ops[3].row == 3 && ops[3].cell.content[0] == '_');
+	assert(ops[3].cell.style.bg.b == 250);
 }
 
 fn void test_pixel_padding_does_not_change_terminal_cells() @test {

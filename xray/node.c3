@@ -100,6 +100,7 @@ fn ContentCursor place_cursor(Rect text, sz col, sz row, CursorStyle cs = { }) {
 		.y = text.y + row,
 		.has_cursor = true,
 		.draw = cs.draw,
+		.draw_style = cs.draw_style,
 		.blink_ms = cs.blink_ms,
 		.shape = cs.shape,
 		.blink = cs.blink,
@@ -119,6 +120,7 @@ struct CursorStyle {
 	String color;
 	DrawCursorFn draw;
 	sz blink_ms;
+	Style draw_style;
 }
 
 // ContentCursor is what Content.cursor returns. x and y are absolute screen
@@ -140,6 +142,7 @@ struct ContentCursor {
 	sz shape;
 	bool blink;
 	String color;
+	Style draw_style;
 }
 
 // JustifyContent positions children along a container's main axis;

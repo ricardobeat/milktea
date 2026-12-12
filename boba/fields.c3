@@ -4,11 +4,10 @@ import boba @norecurse;
 import xray;
 import milktea;
 import glaze;
-import std::core::string;
 
 fn String caret(sz x, sz y, bool blink, String under) @private {
 	if (!blink) return "";
-	return string::tformat("\x1b[7m%s\x1b[0m", under.len ? under : " ");
+	return under.len ? under : " ";
 }
 
 fn xray::Decoration field_shape(bool focused, Theme t) @private {
@@ -29,7 +28,10 @@ fn xray::Node* editor(boba::TextInput* value, bool focused, Theme t) @private {
 	value.focused = focused;
 	value.apply_theme(t);
 	value.focused_style.nowrap = value.blurred_style.nowrap = true;
-	if (milktea::layout_metrics().pixels) value.cursor_style.draw = &caret;
+	if (milktea::layout_metrics().pixels) {
+		value.cursor_style.draw = &caret;
+		value.cursor_style.draw_style = { .fg = t.ink, .bg = t.accent };
+	}
 	return value.node().ref(value).on_click(&edit_at).pointer(TEXT).fill(1);
 }
 
@@ -55,7 +57,10 @@ fn xray::Node* textarea(boba::Textarea* value, sz rows = 4, Theme t = current_th
 	value.focused = milktea::is_focused(value);
 	value.show_cursor = false;
 	value.apply_theme(t);
-	if (milktea::layout_metrics().pixels) value.caret.draw = &caret;
+	if (milktea::layout_metrics().pixels) {
+		value.caret.draw = &caret;
+		value.caret.draw_style = { .fg = t.ink, .bg = t.accent };
+	}
 	xray::Node* body = value.node().ref(value).pointer(TEXT).on_click(&edit_line_at);
 	if (!milktea::layout_metrics().pixels) {
 		return field_box(xray::hstack(), value.focused, t).height(xray::cells(rows))
