@@ -5,29 +5,6 @@ import xray;
 import glaze;
 import dye;
 import std::math;
-import std::core::dstring;
-import std::core::mem;
-
-// Render exactly the solved span, including a one-cell track near an endpoint.
-struct Rule (xray::Content) {
-	bool across;
-}
-
-fn String Rule.render(&self, xray::Rect r) @dynamic {
-	DString line = dstring::temp();
-	sz n = self.across ? r.w : r.h;
-	for (sz i = 0; i < n; i++) {
-		if (i && !self.across) line.append_char('\n');
-		line.append_string(self.across ? "━" : "┃");
-	}
-	return line.str_view();
-}
-
-fn xray::Node* cell_rule(bool across, glaze::Color color, glaze::Color hover = {}) @local {
-	Rule* line = mem::tnew(Rule);
-	line.across = across;
-	return xray::content_node(line).style({ .fg = color }, hover: { .fg = hover });
-}
 
 const sz SCALE @local = 10000;
 
@@ -36,7 +13,7 @@ fn sz weight(double fraction) @local => (sz)(math::clamp(fraction, 0.0, 1.0) * S
 fn xray::Node* track(sz w, glaze::Color color, sz thickness) @local {
 	if (!w) return null;
 	if (!milktea::layout_metrics().pixels) {
-		return cell_rule(true, color).width(xray::fill(w)).height(xray::cells(1));
+		return glaze::hline(glaze::THICK, color).width(xray::fill(w));
 	}
 	return xray::vstack().width(xray::fill(w)).height(xray::pixels(thickness, 1))
 		.style({ .bg = color }).decorate(xray::solid(color).round((float)thickness / 2));
@@ -151,7 +128,8 @@ fn xray::Node* Split.node(&self, xray::Node* first, xray::Node* second, Theme t 
 	xray::Node* rule = xray::vstack().style({ .bg = t.edge }, hover: { .bg = t.accent })
 		.decorate(xray::solid().round(1));
 	if (!milktea::layout_metrics().pixels) {
-		rule = cell_rule(self.vertical, t.muted, t.accent);
+		rule = self.vertical ? glaze::hline(glaze::THICK) : glaze::vline(glaze::THICK);
+		rule.style({ .fg = t.muted }, hover: { .fg = t.accent });
 	}
 	rule.pointer(self.vertical ? RESIZE_NS : RESIZE_EW);
 	if (self.vertical) {

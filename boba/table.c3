@@ -175,9 +175,8 @@ fn String Table.header(&self, bool style_rule = false) {
 		sz total_w = 0;
 		for (sz c = 0; c < self.col_count; c++) total_w += self.columns[c].width;
 		total_w += self.col_count - 1;
-		DString rule = dstring::temp();
-		for (sz i = 0; i < total_w; i++) rule.append_string("─");
-		out.append_string(style_rule ? self.border.render(rule.str_view()) : rule.str_view());
+		String rule = glaze::NORMAL.line(total_w);
+		out.append_string(style_rule ? self.border.render(rule) : rule);
 		out.append_char('\n');
 	}
 
