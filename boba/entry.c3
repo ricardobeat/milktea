@@ -65,9 +65,9 @@ fn xray::Node* OtpInput.node(&self, Theme t = current_theme()) {
 	for (sz i = 0; i < self.size; i++) {
 		bool active = milktea::is_focused(self) && i == math::min(self.cursor, self.size - 1);
 		String digit = i < self.len ? (String)self.digits[i:1] : "·";
-		row.add(milktea::text(string::tformat(" %s ", digit))
+		row.add(milktea::text(digit).with_padding(0, 1, 0, 1)
 			.style({ .fg = active ? t.ink : t.text, .bg = active ? t.highlight() : t.ink })
-			.decorate(xray::solid().round(t.field.radius).padding(6, 2, 6, 2))
+			.decorate(xray::solid().round(t.field.radius).padding(6, 10, 6, 10))
 			.fit_width().height(xray::cells(1)).ref(self).with_index(i).on_click(&digit_clicked).pointer(TEXT));
 	}
 	return row;

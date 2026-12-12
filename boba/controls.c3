@@ -70,11 +70,11 @@ fn xray::Node* tabs(String[] titles, sz* choice, Theme t = current_theme(), TabM
 		bool active = *choice == i;
 		xray::Decoration shape = xray::solid();
 		if (active && !slide) shape = shape.with_inner_shadow(0, -2, 0, t.accent);
-		row.add(milktea::text(string::tformat(" %s ", title))
+		row.add(milktea::text(title).with_padding(0, 1, 0, 1)
 			.style({ .fg = active ? t.accent : t.muted, .bg = active && !metrics.pixels ? t.face : t.panel },
 				hover: { .bg = dye::color_rgba(255,255,255,24).blend_over(t.panel) })
 			.fit_width().height(xray::cells(1)).key(title).role(TAB).pointer(HAND)
-			.ref(choice).with_index(i).on_click(&choose).decorate(shape.padding(6, 0, 6, 0)));
+			.ref(choice).with_index(i).on_click(&choose).decorate(shape.padding(6, 9, 6, 9)));
 	}
 	if (!slide) return row;
 
@@ -99,8 +99,8 @@ fn xray::Node* tabs(String[] titles, sz* choice, Theme t = current_theme(), TabM
 }
 
 fn xray::Node* badge(String value, Theme t = current_theme()) {
-	return milktea::text(string::tformat(" %s ", value), { .fg = t.accent, .bg = t.face, .bold = true })
-		.fit_width().height(xray::cells(1)).decorate(xray::solid().round(16).padding(2, 0, 2, 0));
+	return milktea::text(value, { .fg = t.accent, .bg = t.face, .bold = true })
+		.with_padding(0, 1, 0, 1).fit_width().height(xray::cells(1)).decorate(xray::solid().round(16).padding(2, 10, 2, 10));
 }
 
 fn xray::Node* avatar(String initials, Theme t = current_theme()) {
@@ -142,7 +142,7 @@ fn xray::Decoration popup_shape(Theme t) @private {
 }
 
 fn xray::Node* popup_box(xray::Node* box, Theme t, bool list = false) @private {
-	if (milktea::layout_metrics().pixels) return box.decorate(popup_shape(t));
+	if (milktea::layout_metrics().pixels) return box.decorate(list ? popup_shape(t) : popup_shape(t).padding(6, 10, 6, 10));
 	// List rows carry their own padding and highlight all the way to the frame.
 	glaze::Color bg = list ? t.panel : t.face;
 	sz pad = list ? 0 : 1;

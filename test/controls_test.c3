@@ -315,6 +315,25 @@ fn void test_select_wheel_scroll_leaves_the_keyboard_choice_alone() @test {
 	assert(choice.first == 2 && choice.cursor == 0 && choice.selected == 0);
 }
 
+fn void test_single_label_controls_pad_horizontally() @test {
+	milktea::Program p;
+	milktea::Program* previous = milktea::g_program;
+	milktea::g_program = &p;
+	defer milktea::g_program = previous;
+	p.layout_metrics = xray::pixel_metrics(8, 18);
+	sz choice;
+	controls::OtpInput code = controls::otp_input();
+	xray::Node*[*] items = {
+		controls::button("Save"), controls::badge("Draft"), controls::shortcut("Esc"),
+		controls::tabs({ "Table" }, &choice).children[0],
+		controls::segmented({ "Dark" }, &choice).children[0], code.node().children[0]
+	};
+	foreach (item : items) {
+		xray::Decoration d = item.decoration;
+		assert(d.pad_left == d.pad_right && d.pad_left > d.pad_top && d.pad_left > d.pad_bottom);
+	}
+}
+
 fn void test_joined_buttons_share_the_standalone_button_height() @test {
 	milktea::Program program;
 	milktea::Program* previous = milktea::g_program;

@@ -48,26 +48,26 @@ fn xray::Node* button_face(String label, glaze::Color face, glaze::Color fg,
 	if (face.kind == NONE) face = t.face;
 	if (fg.kind == NONE) fg = t.text;
 	glaze::Color lit = dye::color_rgba(255, 255, 255, 36).blend_over(face);
-	xray::Decoration d = highlight(xray::solid()).padding(t.button.top, 0, t.button.bottom, 0);
+	sz pad = icon ? 9 : 16;
+	xray::Decoration d = highlight(xray::solid()).padding(t.button.top, pad, t.button.bottom, pad);
 	if (down) {
 		d = xray::solid(dye::color_rgba(0, 0, 0, 54).blend_over(face))
 			.with_inner_shadow(0, 2, 3, dye::color_rgba(0, 0, 0, 130))
-			.padding(t.button.top + 1, 0, t.button.bottom - 1, 0);
+			.padding(t.button.top + 1, pad, t.button.bottom - 1, pad);
 	} else if (!join_left && !join_right) {
 		d = raised(d);
 	}
 	if (!join_left || !join_right) d = d.round(t.button.radius);
 	if (down && !milktea::layout_metrics().pixels) face = lit = dye::color_rgba(0, 0, 0, 65).blend_over(face);
-	String title = string::tformat(icon || !milktea::layout_metrics().pixels ? " %s " : "  %s  ", label);
-	xray::Node* item = milktea::text(title, { .fg = fg });
+	xray::Node* item = milktea::text(label, { .fg = fg });
 	if (trailing) {
-		item = xray::hstack().with_align(ALIGN_CENTER)
+		item = xray::hstack().with_align(ALIGN_CENTER).with_gap(1)
 			.add(label.len ? item.fit_width() : null).add(trailing);
-		d = d.padding(t.button.top, 9, t.button.bottom, label.len ? 0 : 9);
+		d = d.padding(t.button.top, 9, t.button.bottom, pad);
 	}
 	item.style({ .fg = fg, .bg = face }, hover: { .bg = lit }, focus: { .bg = lit },
 			pressed: { .bg = dye::color_rgba(0, 0, 0, 60).blend_over(face) })
-		.fit_width().height(milktea::cells(1)).pointer(HAND).decorate(d);
+		.with_padding(0, 1, 0, 1).fit_width().height(milktea::cells(1)).pointer(HAND).decorate(d);
 	if (join_left != join_right && milktea::layout_metrics().pixels) {
 		// Fill the inside corners behind the rounded end cap.
 		xray::Node* edge = xray::vstack().width(xray::pixels((sz)t.button.radius))
@@ -153,7 +153,7 @@ fn xray::Node* segmented(String[] options, sz* chosen, Theme t = current_theme()
 			.padding(INSET, INSET, INSET, INSET));
 	foreach (i, label : options) {
 		bool sel = i == *chosen;
-		xray::Node* seg = milktea::text(string::tformat("  %s  ", label), { .fg = sel ? t.text : t.muted })
+		xray::Node* seg = milktea::text(label, { .fg = sel ? t.text : t.muted })
 			.fit_width().height(milktea::cells(1))
 			.ref(chosen).with_index(i).on_click(&choose).pointer(HAND);
 		xray::Decoration face = sel
@@ -161,7 +161,7 @@ fn xray::Node* segmented(String[] options, sz* chosen, Theme t = current_theme()
 				.with_shadow(0.0f, 1.0f, 2.0f, dye::color_rgba(0, 0, 0, 120))
 				.with_inner_shadow(0.0f, 1.0f, 0.0f, dye::color_rgba(255, 255, 255, 30))
 			: xray::solid(xray::color_transparent());
-		seg.decorate(face.padding(t.button.top - INSET, 0, t.button.bottom - INSET, 0));
+		seg.decorate(face.padding(t.button.top - INSET, 14, t.button.bottom - INSET, 14));
 		row.add(seg);
 	}
 	return row;
