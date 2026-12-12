@@ -158,6 +158,7 @@ OVERRIDES = {
             "examples/controls-gui/controls_gui.c3",
             "examples/controls-gui/general.c3",
             "examples/controls-gui/pages.c3",
+            "examples/controls-gui/showcase.c3",
             "examples/controls/**",
         ],
     },

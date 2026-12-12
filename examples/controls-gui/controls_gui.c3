@@ -16,7 +16,13 @@ const sz CONTROL_PAD_Y = 6;
 const sz SECTION_GAP = 24;
 
 const sz NAV_WIDTH = 18;
-const String[7] PAGES = { "General", "Choices", "Forms", "Actions", "Messages", "Data", "Native" };
+const String[13] PAGES = {
+	"General", "Choices", "Forms", "Actions", "Messages", "Data",
+	"Inputs", "Values", "Commands", "Explorer", "Media", "Arrange", "Native"
+};
+const String PAGE_KEYS = "123456789xmr";
+const sz HELP_PAGE = PAGES.len;
+const sz NATIVE_PAGE = PAGES.len - 1;
 const sz TUI_PAGES = PAGES.len - 1; // Native is window-only.
 
 fn sz page_count() => milktea::layout_metrics().pixels ? PAGES.len : TUI_PAGES;
@@ -30,6 +36,12 @@ struct Model {
 	Actions actions;
 	Messages messages;
 	Data data;
+	Inputs inputs;
+	Values values;
+	Commands commands;
+	Explorer explorer;
+	Media media;
+	Arrange arrange;
 	Native native;
 }
 
@@ -40,11 +52,17 @@ fn milktea::Cmd Model.init(&self) @dynamic {
 	self.messages.draft = boba::new_text_input().with_placeholder("Reply to Maya");
 	if (milktea::layout_metrics().pixels) self.native.init();
 	self.data.init();
+	self.inputs.init();
+	self.values.init();
+	self.commands.init();
+	self.explorer.init();
+	self.media.init();
+	self.arrange.init();
 	boba::MenuItem[PAGES.len] items;
-	foreach (i, label : PAGES) items[i] = boba::item(label, (uint)('1' + i), (int)i);
+	foreach (i, label : PAGES) items[i] = boba::item(label, i < 9 ? (uint)('1' + i) : 0, (int)i);
 	self.menu = boba::menu_bar({
 		boba::menu(" View ", items[:page_count()]),
-		boba::menu(" Help ", { boba::item("Keyboard shortcuts", '/', 7) }),
+		boba::menu(" Help ", { boba::item("Keyboard shortcuts", '/', (int)HELP_PAGE) }),
 	});
 	if (!milktea::layout_metrics().pixels) {
 		self.menu.panel_style.border = glaze::ROUNDED;
@@ -56,11 +74,17 @@ fn milktea::Cmd Model.init(&self) @dynamic {
 fn void Model.on_destroy(&self) @dynamic {
 	self.menu.free();
 	self.data.log.free();
+	self.inputs.file.free();
+	self.explorer.tree.free();
+	self.media.free();
 }
 
 fn void Model.visit(&self, sz index) {
 	if (self.page == index) return;
 	self.choices.dismiss();
+	self.commands.dismiss();
+	self.inputs.file.dialog.finish();
+	self.arrange.dialog.finish();
 	self.actions.tip = self.actions.more = false;
 	self.native.region.dismiss();
 	self.page = index;
@@ -73,6 +97,9 @@ fn void page_clicked(void* ctx, String id, sz col, sz row) @local {
 }
 
 fn milktea::Cmd Model.update(&self, milktea::Msg msg) @dynamic {
+	if (self.inputs.file.dialog.open && self.inputs.file.update(msg)) return null;
+	if (self.commands.active() && self.commands.update(msg)) return null;
+	if (self.arrange.dialog.open && self.arrange.dialog.update(msg)) return null;
 	if (msg.kind == KEY && msg.key.code == F10) milktea::blur();
 	boba::MenuEvent event = self.menu.update(msg);
 	if (event.kind == PICKED) self.visit(event.id);
@@ -84,22 +111,28 @@ fn milktea::Cmd Model.update(&self, milktea::Msg msg) @dynamic {
 		case 3: if (self.actions.update(msg)) return null;
 		case 4: if (self.messages.update(msg)) return null;
 		case 5: if (self.data.update(msg)) return null;
-		case 6: if (self.native.update(msg)) return null;
+		case 6: if (self.inputs.update(msg)) return null;
+		case 7: if (self.values.range.update(msg)) return null;
+		case 8: if (!self.commands.active() && self.commands.update(msg)) return null;
+		case 9: if (self.explorer.update(msg)) return null;
+		case 10: if (self.media.update(msg)) return null;
+		case NATIVE_PAGE: if (self.native.update(msg)) return null;
 		default:
 	}
 	if (msg.kind != KEY || msg.key.action == KEY_RELEASE) return null;
 	if (!milktea::layout_metrics().pixels && msg.key.code == RUNE && !msg.key.ctrl && !msg.key.alt) {
 		uint k = msg.key.rune;
-		if (k >= '1' && k < '1' + TUI_PAGES) {
-			self.visit((sz)k - '1');
+		foreach (i, shortcut : PAGE_KEYS) {
+			if (k != shortcut) continue;
+			self.visit(i);
 			return null;
 		}
 		if (k == '?') {
-			self.visit(7);
+			self.visit(HELP_PAGE);
 			return null;
 		}
 	}
-	if (msg.key.code == ESC && self.page == 7) {
+	if (msg.key.code == ESC && self.page == HELP_PAGE) {
 		self.visit(0);
 		return null;
 	}
@@ -128,14 +161,14 @@ fn xray::Node* sidebar(Model* m) {
 	controls::Theme t = controls::current_theme();
 	bool terminal = !milktea::layout_metrics().pixels;
 	xray::Node* list = xray::vstack().width(milktea::cells(terminal ? NAV_WIDTH : 20));
-	if (terminal) list.add(milktea::text(" PAGES", { .fg = t.muted, .bold = true }).height(xray::cells(1))).add(gap(16));
+	if (terminal && milktea::screen_height() >= 18) list.add(milktea::text(" PAGES", { .fg = t.muted, .bold = true }).height(xray::cells(1))).add(gap(16));
 	foreach (i, label : PAGES[:page_count()]) {
 		if (!terminal && i > 0) list.add(gap(3));
 		bool sel = i == m.page;
 		xray::Node* item = milktea::text(string::tformat(" %s", label), { .fg = sel ? t.ink : t.text });
 		if (terminal) {
 			item = xray::hstack()
-				.add(milktea::text(string::tformat(" %d ", i + 1), { .fg = sel ? t.ink : t.accent, .bold = true }).fit_width())
+				.add(milktea::text(string::tformat(" %s ", PAGE_KEYS[i:1]), { .fg = sel ? t.ink : t.accent, .bold = true }).fit_width())
 				.add(item.fill(1));
 		}
 		list.add(item
@@ -161,7 +194,13 @@ fn xray::Node* Model.body(&self) {
 		case 3: return self.actions.view();
 		case 4: return self.messages.view();
 		case 5: return self.data.view();
-		case 6: return self.native.view(!self.menu.open);
+		case 6: return self.inputs.view();
+		case 7: return self.values.view();
+		case 8: return self.commands.view();
+		case 9: return self.explorer.view();
+		case 10: return self.media.view();
+		case 11: return self.arrange.view();
+		case NATIVE_PAGE: return self.native.view(!self.menu.open);
 		default: return milktea::text("Tab       Next field\nShift-Tab Previous field\nF10       Menu bar\nArrows    Navigate a list or slider\nEnter     Choose an item\nEsc       Dismiss or leave the field\nq         Quit outside a field", { .fg = t.text });
 	}
 }
@@ -172,10 +211,7 @@ fn xray::Node* Model.status(&self, String title) {
 	if (self.page == 0 && self.general.last.len) left = string::tformat("Clicked “%s”", self.general.last);
 	String right = self.page == 0 ? string::tformat("%s · volume %d%%",
 		SEGMENTS[self.general.segment], self.general.volume.position.lerp(0, 100)) : title;
-	return xray::hstack().height(milktea::cells(1)).with_padding(0, 2, 0, 2)
-		.decorate(xray::solid(t.panel).with_inner_shadow(0, 1, 0, t.edge).padding(5, 16, 5, 16))
-		.add(milktea::text(left, { .fg = t.muted }).fill(1))
-		.add(milktea::text(right, { .fg = t.muted }).fit_width());
+	return controls::status_bar(milktea::text(left, { .fg = t.muted }), milktea::text(right, { .fg = t.muted }));
 }
 
 fn xray::Node* Model.terminal_view(&self, String title) {
@@ -194,7 +230,7 @@ fn xray::Node* Model.terminal_view(&self, String title) {
 	if (wide) main.add(sidebar(self));
 	main.add(panel(content, 0, 0));
 	xray::Node* footer = self.status(title).style({ .bg = t.panel });
-	if (w >= 52) footer.add(milktea::text(wide ? "    ? Help   q Quit" : string::tformat("   1–%d Pages", TUI_PAGES), { .fg = t.accent }).fit_width());
+	if (w >= 52) footer.add(milktea::text(wide ? "    ? Help   q Quit" : "   F10 Pages", { .fg = t.accent }).fit_width());
 	xray::Node* base = xray::vstack().style({ .bg = t.background }).add(bar).add(main).add(footer);
 	if (self.menu.open) milktea::overlay(xray::zstack().with_padding(0, mx, 0, mx).add(self.menu.dropdown()));
 	return milktea::root().style({ .bg = t.background }).with_padding(0, mx, 0, mx).add(base);
