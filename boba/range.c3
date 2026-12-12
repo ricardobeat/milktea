@@ -98,7 +98,6 @@ struct Split {
 	double ratio, min_ratio;
 	bool vertical;
 	xray::Rect bounds;
-	sz grab;
 	double start;
 }
 
@@ -109,15 +108,14 @@ fn Split split(double ratio = 0.5, bool vertical = false, double min_ratio = 0.1
 
 fn void press_handle(void* ctx, String id, sz col, sz row) @local {
 	Split* s = ctx;
-	s.grab = s.vertical ? xray::event_py() : xray::event_px();
 	s.start = s.ratio;
 }
 
 fn void drag_handle(void* ctx, String id, sz col, sz row) @local {
 	Split* s = ctx;
-	sz p = s.vertical ? xray::event_py() : xray::event_px();
+	sz delta = s.vertical ? xray::drag_dy() : xray::drag_dx();
 	sz size = (s.vertical ? s.bounds.h : s.bounds.w) - (milktea::layout_metrics().pixels ? 12 : 1);
-	if (size > 0) s.ratio = math::clamp(s.start + (double)(p - s.grab) / (double)size, s.min_ratio, 1.0 - s.min_ratio);
+	if (size > 0) s.ratio = math::clamp(s.start + (double)delta / (double)size, s.min_ratio, 1.0 - s.min_ratio);
 }
 
 fn xray::Node* Split.node(&self, xray::Node* first, xray::Node* second, Theme t = current_theme()) {

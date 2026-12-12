@@ -389,6 +389,10 @@ inside the handler. `.disabled(true)` excludes the control from focus and
 pointer input. Style it with `.style(base, hover: h, focus: f, pressed: p,
 disabled: d)`. These states change paint without moving the layout.
 
+In an `.on_drag(fn)` handler, `xray::drag_dx()` and `xray::drag_dy()` give
+the total displacement since the press in layout units, even when the
+dragged node moves during the gesture.
+
 An `.on_scroll(fn)` handler consumes wheel events over its node before
 `update()`. It receives local cells like a click. `milktea::scroll_event()`
 also carries the local position, precise deltas and trackpad phase.

@@ -249,7 +249,8 @@ fn View draw_in(Node* root, sz w, sz h, bool alt) @local {
 	if (!g_program.click_targets.is_initialized()) g_program.click_targets.init(mem);
 	g_program.click_targets.clear();
 	xray::collect_click_targets(root, &g_program.click_targets);
-	buf.pressed = g_program.press_target() >= 0 ? &g_program.pressed_target : null;
+	sz capture = g_program.press_target();
+	buf.pressed = capture >= 0 ? &g_program.click_targets.array_view()[capture] : null;
 	xray::PaintResult res = buf.paint(root, &g_program.draw_scratch, frame_ms());
 	buf.pressed = null;
 	if (g_program.on_draw) g_program.on_draw(root);

@@ -130,6 +130,9 @@ fn void web_stop() @wasm("mt_stop") {
 	};
 	if (g_program.draw_buf) { g_program.draw_buf.destroy(); mem::free(g_program.draw_buf); }
 	if (g_program.draw_scratch) { g_program.draw_scratch.destroy(); mem::free(g_program.draw_scratch); }
+	g_program.cancel_press();
+	g_program.click_targets.free();
+	if (xray::g_focus_runtime) xray::g_focus_runtime.free();
 	mem::free(g_program.send_queue.ptr);
 	mem::free((void*)g_program.model);
 	mem::free(g_program);

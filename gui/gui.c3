@@ -897,6 +897,7 @@ fn void stop() @private {
 		mem::free(p.draw_scratch);
 		p.draw_scratch = null;
 	}
+	p.cancel_press();
 	p.click_targets.free();
 	if (xray::g_focus_runtime != null) xray::g_focus_runtime.free();
 	if (g.drag_regions.is_initialized()) g.drag_regions.free();

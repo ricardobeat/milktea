@@ -139,6 +139,12 @@ fn PointerShape pointer_at(ClickTarget[] targets, sz col, sz row) {
 sz g_event_px @local;
 sz g_event_py @local;
 sz g_event_index @local;
+sz g_drag_dx @local;
+sz g_drag_dy @local;
+
+// Total displacement since the press in layout units, during on_drag.
+fn sz drag_dx() => g_drag_dx;
+fn sz drag_dy() => g_drag_dy;
 
 // The position set by Node.with_index on the target of a click or drag.
 fn sz event_index() => g_event_index;
@@ -163,11 +169,13 @@ fn void ClickTarget.local(&self, sz col, sz row, sz* lc, sz* lr) {
 
 // drag fires the target's on_drag for the pointer at (col, row), in local
 // cells, wherever the pointer is.
-fn void ClickTarget.drag(&self, sz col, sz row) {
+fn void ClickTarget.drag(&self, sz col, sz row, sz dx = 0, sz dy = 0) {
 	if (self.on_drag == null) return;
 	sz lc;
 	sz lr;
 	self.local(col, row, &lc, &lr);
+	g_drag_dx = dx;
+	g_drag_dy = dy;
 	self.on_drag(self.id_ptr, self.id_str, lc, lr);
 }
 

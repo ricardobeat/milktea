@@ -259,8 +259,7 @@ struct Program {
 	// and the target asked for drags (see xray::Node.on_drag).
 	xray::ClickTarget drag_target;
 	bool pressing;
-	xray::ClickTarget pressed_target;
-	ulong pressed_name_hash;
+	sz press_x, press_y;
 	MouseMsg scroll_event;
 	Node* frame_overlays;
 	bool dragging;
@@ -585,16 +584,17 @@ fn void dispatch_click(sz col, sz row) {
 	if (xray::g_focus_runtime != null) xray::g_focus_runtime.click(col, row);
 	xray::ClickTarget[] targs = g_program.click_targets.array_view();
 	sz hit = xray::dispatch_click(targs, col, row);
-	g_program.dragging = hit >= 0 && targs[hit].on_drag != null;
-	if (g_program.dragging) g_program.drag_target = targs[hit];
-	g_program.pressing = false;
+	end_drag();
 	if (hit < 0) return;
 	xray::ClickTarget t = targs[hit];
-	if (!t.on_activate && !t.on_release && !t.press_style) return;
-	// Never retain a name in the frame arena across a redraw.
-	g_program.pressed_name_hash = name_hash(t.id_str);
-	t.id_str = "";
-	g_program.pressed_target = t;
+	if (!t.on_drag && !t.on_activate && !t.on_release && !t.press_style) return;
+	// Keep the original bounds throughout a drag, even if the handle moves.
+	// A target name may belong to a frame arena that is about to be reset.
+	if (t.id_str.len) t.id_str = t.id_str.copy(mem);
+	g_program.drag_target = t;
+	g_program.press_x = col;
+	g_program.press_y = row;
+	g_program.dragging = t.on_drag != null;
 	g_program.pressing = true;
 }
 
@@ -613,35 +613,32 @@ fn xray::PointerShape pointer_at(sz col, sz row) {
 // calls dispatch_click. Returns whether a target took the move.
 fn bool dispatch_drag(sz col, sz row) {
 	if (g_program == null || !g_program.dragging) return false;
-	g_program.drag_target.drag(col, row);
+	g_program.drag_target.drag(col, row, col - g_program.press_x, row - g_program.press_y);
 	return true;
 }
 
-fn void end_drag() {
-	if (g_program == null) return;
-	g_program.dragging = false;
-	g_program.pressing = false;
+fn void Program.cancel_press(&self) {
+	if (self.pressing && self.drag_target.id_str.len) mem::free(self.drag_target.id_str.ptr);
+	self.drag_target = {};
+	self.dragging = self.pressing = false;
 }
 
-fn ulong name_hash(String name) @local {
-	ulong hash = 0;
-	foreach (c : name) hash = hash * 33 + c;
-	return hash;
+fn void end_drag() {
+	if (g_program) g_program.cancel_press();
 }
 
 // Reconcile against the current tree so a disabled or removed control
 // cannot activate on a later release.
 fn sz Program.press_target(&self) {
 	if (!self.pressing) return -1;
-	xray::ClickTarget* p = &self.pressed_target;
+	xray::ClickTarget* p = &self.drag_target;
 	foreach (i, t : self.click_targets.array_view()) {
-		if (p.id_ptr != t.id_ptr || p.item_index != t.item_index || self.pressed_name_hash != name_hash(t.id_str)
+		if (p.id_ptr != t.id_ptr || p.item_index != t.item_index || p.id_str != t.id_str || p.on_drag != t.on_drag
 			|| p.on_activate != t.on_activate || p.on_release != t.on_release || p.press_style != t.press_style) continue;
 		if (!t.id_ptr && !t.id_str.len && (t.rect.x != p.rect.x || t.rect.y != p.rect.y)) continue;
-		p.rect = t.rect;
 		return i;
 	}
-	self.pressing = false;
+	self.cancel_press();
 	return -1;
 }
 
@@ -1416,6 +1413,7 @@ fn void? Program.run(Program* self) @feat(!MILKTEA_WEB) {
 			mem::free(self.draw_scratch);
 			self.draw_scratch = null;
 		}
+		self.cancel_press();
 		self.click_targets.free();
 		if (xray::g_focus_runtime != null) xray::g_focus_runtime.free();
 
