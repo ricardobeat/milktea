@@ -113,7 +113,7 @@ fn bool ScreenBuffer.hovered(&self, Node* n, sz seq) {
 		&& n.computed_rect.contains(self.pointer_x, self.pointer_y);
 }
 
-fn void ScreenBuffer.paint_node(&self, Node* n, PaintResult* res, ScreenBuffer** scratch) {
+fn void ScreenBuffer.paint_node(&self, Node* n, PaintResult* res, ScreenBuffer** scratch, char parent_alpha = 255) {
 	if (n == null) return;
 	sz seq = self.paint_seq++;
 	Rect r = n.content_cell_rect();
@@ -131,7 +131,14 @@ fn void ScreenBuffer.paint_node(&self, Node* n, PaintResult* res, ScreenBuffer**
 	// what keeps that last painted frame from leaving a ghost behind. The
 	// repaint request is collected above first: a fade-in's opening frame
 	// also sits at alpha 0, and it must still ask for the next frame.
-	if (n.alpha_value == 0) return;
+	char alpha = scale_opacity(n.alpha_value, parent_alpha);
+	if (alpha == 0) return;
+	// In the GUI, preserve the unblended surfaces until the renderer composites
+	// them. The terminal blends each cell against its existing background.
+	char fade = self.recording() ? alpha : 255;
+	sz first = fade < 255 ? self.paint_ops.len() : 0;
+	defer if (fade < 255) fade_paints(self.paint_ops.array_view()[first..], fade);
+	if (fade < 255) alpha = 255;
 
 	// The cursor is drawn after everything else (see draw_cursor), so a node
 	// painted later over the cursor's cell — a menu, a dialog — has to take it
@@ -152,7 +159,7 @@ fn void ScreenBuffer.paint_node(&self, Node* n, PaintResult* res, ScreenBuffer**
 		self.paint_dx = outer.x - x * w;
 		self.paint_dy = outer.y - y * h;
 		Shadow s = n.layer_style.shadow;
-		s.opacity = scale_opacity(s.opacity, n.alpha_value);
+		s.opacity = scale_opacity(s.opacity, alpha);
 		if (s.opacity > 0) self.render_shadow(x, y, outer.w / w, outer.h / h, s);
 		self.paint_dx = content_area.x - r.x * w;
 		self.paint_dy = content_area.y - r.y * h;
@@ -193,19 +200,19 @@ fn void ScreenBuffer.paint_node(&self, Node* n, PaintResult* res, ScreenBuffer**
 	if (box_paints(box) && r.w > 0 && r.h > 0) {
 		Color bg = box.bg;
 		if (bg.kind == ColorKind.TRUECOLOR && bg.effective_alpha() < 255) {
-			self.paint_translucent_box(r, box, n.alpha_value, scratch);
+			self.paint_translucent_box(r, box, alpha, scratch);
 		} else if (box_paint_hook != null) {
 			Style opaque = default_style();
 			String box_string = box_paint_hook(box, r.w, r.h);
-			if (n.alpha_value < 255 && scratch != null) {
-				self.paint_blended(r, box_string, n.alpha_value, scratch);
+			if (alpha < 255 && scratch != null) {
+				self.paint_blended(r, box_string, alpha, scratch);
 			} else {
 				self.render_ansi_string(r.x, r.y, box_string, opaque);
 			}
-		} else if (n.alpha_value < 255 && scratch != null) {
+		} else if (alpha < 255 && scratch != null) {
 			ScreenBuffer* tmp = scratch_for(scratch, r.w, r.h);
 			tmp.paint_box_native({ .w = r.w, .h = r.h }, box);
-			self.blend_from(r, tmp, n.alpha_value);
+			self.blend_from(r, tmp, alpha);
 		} else {
 			self.paint_box_native(r, box);
 		}
@@ -243,7 +250,7 @@ fn void ScreenBuffer.paint_node(&self, Node* n, PaintResult* res, ScreenBuffer**
 				self.paint_string_shifted(inner, inner_area, n.content.render(taller), shift, self.inherit_fg);
 				shifted = shift;
 			} else {
-				self.paint_string(inner, n.content.render(inner), n.alpha_value, scratch, self.inherit_fg);
+				self.paint_string(inner, n.content.render(inner), alpha, scratch, self.inherit_fg);
 			}
 		}
 
@@ -266,13 +273,36 @@ fn void ScreenBuffer.paint_node(&self, Node* n, PaintResult* res, ScreenBuffer**
 	self.paint_extent = content_area;
 	if (n.layer_style.inner_shadow.enabled) {
 		InnerShadow is = n.layer_style.inner_shadow;
-		is.opacity = scale_opacity(is.opacity, n.alpha_value);
+		is.opacity = scale_opacity(is.opacity, alpha);
 		if (is.opacity > 0) self.render_inner_shadow(r.x, r.y, r.w, r.h, is);
 	}
 
 	self.decorated_content = false;
 	for (sz i = 0; i < n.child_count; i++) {
-		self.paint_node(n.children[i], res, scratch);
+		self.paint_node(n.children[i], res, scratch, alpha);
+	}
+}
+
+fn void fade_color(Color* color, char alpha) @local {
+	if (color.kind == TRUECOLOR) color.a = scale_alpha(*color, alpha);
+}
+
+fn void fade_paints(PaintOp[] ops, char alpha) @local {
+	foreach (&op : ops) {
+		switch (op.kind) {
+			case CELL:
+				fade_color(&op.cell.style.fg, alpha);
+				fade_color(&op.cell.style.bg, alpha);
+			case DECORATION:
+				Decoration* d = &op.decoration;
+				fade_color(&d.color, alpha);
+				fade_color(&d.color2, alpha);
+				fade_color(&d.border_color, alpha);
+				fade_color(&d.shadow_color, alpha);
+				fade_color(&d.inner_color, alpha);
+			case TINT: fade_color(&op.tint, alpha);
+			case CLIP:
+		}
 	}
 }
 

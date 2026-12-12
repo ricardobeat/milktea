@@ -15,19 +15,30 @@ struct Dialog {
 	bool open;
 	DialogResult result;
 	xray::FocusBookmark previous;
+	milktea::Motion motion;
+	milktea::Tween progress;
 }
+
+// A zero-initialized Dialog opens and closes immediately.
+fn Dialog dialog(milktea::Motion motion = milktea::fade_in(), sz duration_ms = 160) => {
+	.motion = motion, .progress = milktea::tween(0, duration_ms)
+};
+
+fn bool Dialog.showing(&self) => self.open || (self.progress.duration_ms > 0 && self.progress.showing());
 
 fn void Dialog.show(&self) {
 	if (self.open) return;
 	self.previous = xray::save_focus();
 	self.result = PENDING;
 	self.open = true;
+	if (self.progress.duration_ms > 0) self.progress.update(1);
 	milktea::blur();
 }
 
 fn void Dialog.finish(&self, DialogResult result = CANCELLED) {
 	if (!self.open) return;
 	self.open = false;
+	if (self.progress.duration_ms > 0) self.progress.update(0);
 	self.result = result;
 	self.previous.restore();
 }
@@ -59,7 +70,7 @@ fn void accept_dialog(void* ctx, String id, sz x, sz y) @local {
 
 fn void Dialog.present(&self, String title, xray::Node* body, String confirm = "OK",
 		String cancel = "Cancel", sz width = 42, Theme t = current_theme(), xray::Node* layer = null) {
-	if (!self.open) return;
+	if (!self.showing()) return;
 	xray::Node* box = popup_box(xray::vstack(), t).width(xray::cells(width)).fit_height().center()
 		.decorate(popup_shape(t).padding(16, 16, 14, 16))
 		.block_pointer().ref(self).focusable().role(DIALOG).key(title)
@@ -71,8 +82,18 @@ fn void Dialog.present(&self, String title, xray::Node* body, String confirm = "
 		if (confirm.len) actions.add(button(confirm, t.accent, t.ink, t).ref(self).with_index(2).on_activate(&accept_dialog));
 		box.add(gap(14)).add(actions);
 	}
-	milktea::overlay(xray::zstack().block_pointer().ref(self).on_click(&dismiss_dialog)
-		.style({ .bg = dye::color_rgba(0, 0, 0, 105) }).decorate(xray::solid(dye::color_rgba(0, 0, 0, 105))).add(box), layer);
+	xray::Node* backdrop = xray::zstack().block_pointer().ref(self).on_click(&dismiss_dialog)
+		.style({ .bg = dye::color_rgba(0, 0, 0, 105) }).decorate(xray::solid(dye::color_rgba(0, 0, 0, 105)));
+	if (self.progress.duration_ms > 0) {
+		milktea::Motion slide = self.motion;
+		slide.fades = false;
+		box.transition(slide, self.progress);
+		if (self.motion.fades) {
+			backdrop.transition(milktea::fade_in(), self.progress);
+			if (self.open && !backdrop.alpha_value) backdrop.alpha(1);
+		}
+	}
+	milktea::overlay(backdrop.disabled(!self.open).add(box), layer);
 }
 
 struct FileInput {
@@ -174,7 +195,7 @@ fn void file_scroll(void* ctx, String id, sz x, sz y) @local {
 
 fn xray::Node* FileInput.node(&self, Theme t = current_theme(), xray::Node* layer = null) {
 	boba::FilePicker* p = &self.picker;
-	if (self.dialog.open) {
+	if (self.dialog.showing()) {
 		xray::Node* rows = xray::vstack().fit_height().ref(self).on_scroll(&file_scroll)
 			.add(milktea::text(p.current_dir, { .fg = t.muted, .nowrap = true }).height(xray::cells(1)));
 		if (!p.count) rows.add(milktea::text("No files", { .fg = t.muted }));

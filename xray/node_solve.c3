@@ -1,5 +1,7 @@
 module xray;
 
+import std::math;
+
 // Natural sizing.
 // 
 // A node's natural size is what it wants when nothing constrains it: for a
@@ -283,8 +285,8 @@ fn void Node.solve_layout(&self, Rect area) {
 	// axes are settled, so an animated child does not disturb its siblings'
 	// positions the way changing its size would. The shift is in cells.
 	for (sz i = 0; i < cc; i++) {
-		child_rects[i].x += self.children[i].shift_x * self.layout_metrics.unit_w();
-		child_rects[i].y += self.children[i].shift_y * self.layout_metrics.unit_h();
+		child_rects[i].x += (sz)math::round(self.children[i].shift_x * (double)self.layout_metrics.unit_w());
+		child_rects[i].y += (sz)math::round(self.children[i].shift_y * (double)self.layout_metrics.unit_h());
 	}
 
 	for (sz i = 0; i < cc; i++) {
@@ -338,8 +340,8 @@ fn Rect Node.stack_child_rect(&self, Rect area, Node* child) {
 
 	// offset() displaces the child from wherever it landed, pinned or placed,
 	// without having resized it. The shift is in cells.
-	x += child.shift_x * self.layout_metrics.unit_w();
-	y += child.shift_y * self.layout_metrics.unit_h();
+	x += (sz)math::round(child.shift_x * (double)self.layout_metrics.unit_w());
+	y += (sz)math::round(child.shift_y * (double)self.layout_metrics.unit_h());
 
 	// A child with a shape of its own shrinks on one axis to keep it, and is
 	// centred on that axis.

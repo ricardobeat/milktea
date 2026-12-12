@@ -216,7 +216,7 @@ fn xray::Node* ActionMenu.list(&self, Theme t) {
 }
 
 fn void ActionMenu.present(&self, Theme t = current_theme(), xray::Node* layer = null, xray::Node* anchor = null) {
-	if (!self.popup.open) return;
+	if (!self.popup.showing()) return;
 	if (self.searchable) {
 		xray::Node* body = xray::vstack().fit_height().add(input(&self.filter, t: t)).add(gap(8)).add(self.list(t));
 		self.popup.present("Commands", body, "", "", 48, t, layer);

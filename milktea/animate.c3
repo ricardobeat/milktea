@@ -63,12 +63,10 @@ fn Motion fade_in() => { .from_dx = 0, .from_dy = 0, .fades = true };
 fn xray::Node* xray::Node.transition(&self, Motion motion, Tween tw) {
 	if (self == null) return self;
 
-	// The motion's offsets are where the node starts; the tween carries them
-	// to zero, so the node settles exactly on its solved position rather than
-	// near it. lerp rounds to nearest, which keeps the travel smooth in both
-	// directions instead of biasing toward zero.
+	// Keep fractional cells until layout knows the pixel scale.
 	if (motion.from_dx != 0 || motion.from_dy != 0) {
-		self.offset(tw.lerp(motion.from_dx, 0), tw.lerp(motion.from_dy, 0));
+		self.shift_x = tw.lerpf((double)motion.from_dx, 0);
+		self.shift_y = tw.lerpf((double)motion.from_dy, 0);
 	}
 
 	if (motion.fades) self.alpha(tw.alpha());

@@ -659,3 +659,30 @@ fn void test_code_selection_uses_source_offsets_not_line_numbers() @test {
 	assert(code.update({ .kind = KEY, .key = { .code = RUNE, .rune = 'a', .super = true } }));
 	assert(code.selected_text() == code.source);
 }
+
+fn void test_optional_dialog_and_notice_transitions_settle() @test {
+	milktea::Program p = { .now_ms = 1000 };
+	milktea::Program* old = milktea::g_program;
+	milktea::g_program = &p;
+	defer milktea::g_program = old;
+	controls::Dialog modal = controls::dialog(milktea::slide_up(1).fade(), 120);
+	controls::Toasts stack = controls::toasts(milktea::slide_up(1).fade(), 120);
+	modal.show();
+	stack.push("Saved", SUCCESS, 800);
+	assert(!p.motion_frame);
+	p.now_ms += 60;
+	xray::Node* layer = xray::zstack();
+	modal.present("Save", milktea::text("Save?"), layer: layer);
+	assert(layer.count() == 1 && p.motion_frame);
+	assert(stack.node() != null);
+	p.now_ms = 1400;
+	p.motion_frame = false;
+	assert(stack.node().repaint_ms == 400 && !p.motion_frame);
+	modal.finish();
+	assert(!modal.open && modal.showing());
+	p.now_ms = 1850;
+	assert(!modal.showing() && stack.node() && stack.items[0].exiting);
+	p.now_ms = 2000;
+	p.motion_frame = false;
+	assert(stack.node() == null && !p.motion_frame);
+}

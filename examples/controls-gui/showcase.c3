@@ -96,6 +96,7 @@ fn void Commands.init(&self) {
 		{ .label = "Pin draft", .checked = &self.pinned, .id = 2 },
 		{ .label = "Publish", .disabled = true },
 	};
+	self.notices = controls::toasts(milktea::slide_up(2).fade());
 	self.dropdown = controls::action_menu(self.actions[..]);
 	self.dropdown.on_pick = &run_command;
 	self.dropdown.ctx = self;
@@ -104,6 +105,7 @@ fn void Commands.init(&self) {
 	self.split.actions = self.actions[1..];
 	self.palette = controls::command_palette(self.actions[..]);
 	self.palette.ctx = self;
+	self.palette.popup = controls::dialog(milktea::slide_down(1).fade());
 	self.palette.on_pick = &run_command;
 }
 
@@ -237,6 +239,7 @@ struct Arrange {
 }
 
 fn void Arrange.init(&self) {
+	self.dialog = controls::dialog(milktea::slide_up(1).fade());
 	self.tracks = { { "First light" }, { "In transit" }, { "Low tide" }, { "After hours" } };
 }
 
@@ -271,7 +274,7 @@ fn xray::Node* Arrange.view(&self) {
 				hover: { .bg = target ? t.accent : moving ? t.ink : t.edge })
 			.decorate(xray::solid().round(t.button.radius).padding(8, 8, 8, 8)));
 	}
-	if (self.dialog.open) {
+	if (self.dialog.showing()) {
 		self.dialog.present("Save track order?", milktea::text("Apply this order to the preview?", { .fg = t.text }).fit_height(), "Save");
 	}
 	xray::Node* tags = milktea::wrap().fit_height();

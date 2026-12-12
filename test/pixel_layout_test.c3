@@ -350,3 +350,19 @@ fn void test_decoration_overrides_only_explicit_dimensions_in_pixels() @test {
 	root.solve({ .w = 200, .h = 100 }, test_pixels());
 	assert(row.rect().w == 0 && row.rect().h == 80 && row.layout_gap() == 20);
 }
+
+fn void test_fractional_transition_moves_and_fades_descendants() @test {
+	xray::Node* label = milktea::text("A", { .fg = xray::color_rgb(100, 145, 210) });
+	xray::Node* panel = xray::vstack().add(label).decorate(xray::solid(xray::color_rgb(40, 50, 60)));
+	panel.transition(milktea::slide_up(1).fade(), milktea::tween(0.5, 120));
+	xray::Node* root = xray::root().add(panel);
+	root.solve({ .w = 80, .h = 60 }, test_pixels());
+	assert(panel.rect().y == 10);
+	xray::ScreenBuffer* buf = xray::new_screen_buffer(8, 3);
+	defer { buf.destroy(); mem::free(buf); }
+	buf.record_paints();
+	buf.paint(root);
+	xray::PaintOp[] ops = buf.paint_ops.array_view();
+	assert(ops[0].decoration.color.a == 128);
+	assert(ops[1].cell.style.fg.a == 128);
+}

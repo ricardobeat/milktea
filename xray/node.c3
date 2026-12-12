@@ -272,7 +272,7 @@ struct Node {
 	// not change the node's size, so shifting a node does not stretch its
 	// background — which is what makes it the right primitive for animating
 	// position.
-	sz shift_x, shift_y;
+	double shift_x, shift_y;
 
 	// Milliseconds until this node wants to be painted again, or 0 for
 	// "never on my account". paint collects the smallest non-zero value in
@@ -729,8 +729,8 @@ fn Node* Node.center(&self) {
 // The displacement is applied after the child's rect is solved, so it can push
 // a node past its parent's edge; the painter clips whatever lands outside.
 fn Node* Node.offset(&self, sz dx, sz dy) {
-	self.shift_x = dx;
-	self.shift_y = dy;
+	self.shift_x = (double)dx;
+	self.shift_y = (double)dy;
 	return self;
 }
 

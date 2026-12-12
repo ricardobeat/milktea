@@ -582,6 +582,7 @@ fn xray::Rect layout_area() {
 // Dispatch coordinates use backend layout units; callbacks receive text cells.
 fn void dispatch_click(sz col, sz row) {
 	if (g_program == null) return;
+	g_program.stamp_now();
 	if (xray::g_focus_runtime != null) xray::g_focus_runtime.click(col, row);
 	xray::ClickTarget[] targs = g_program.click_targets.array_view();
 	sz hit = xray::dispatch_click(targs, col, row);
@@ -657,6 +658,7 @@ fn sz Program.press_target(&self) {
 
 fn void dispatch_release(sz x, sz y) {
 	if (!g_program) return;
+	g_program.stamp_now();
 	sz i = g_program.press_target();
 	any payload = g_program.drag_target.payload;
 	sz dx = x - g_program.press_x;
@@ -676,7 +678,9 @@ fn void dispatch_release(sz x, sz y) {
 }
 
 fn void dispatch_context(sz x, sz y) {
-	if (g_program) xray::dispatch_context(g_program.click_targets.array_view(), x, y);
+	if (!g_program) return;
+	g_program.stamp_now();
+	xray::dispatch_context(g_program.click_targets.array_view(), x, y);
 }
 
 // A registered wheel handler consumes the event. Without one it still
@@ -755,7 +759,10 @@ fn bool dispatch_focus_key(KeyMsg k) {
 	}
 	if (!xray::g_focus_runtime) return false;
 	if (k.code == TAB) return xray::g_focus_runtime.step(k.shift);
-	if (k.action == KEY_PRESS && (k.code == ENTER || (k.code == RUNE && k.rune == ' '))) return xray::activate_focus();
+	if (k.action == KEY_PRESS && (k.code == ENTER || (k.code == RUNE && k.rune == ' '))) {
+		if (g_program) g_program.stamp_now();
+		return xray::activate_focus();
+	}
 	return false;
 }
 
