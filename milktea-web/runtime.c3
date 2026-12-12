@@ -162,7 +162,11 @@ fn void web_mouse(int button, int action, sz col, sz row, sz px, sz py, int mods
 	MouseMode mode = g_program.want_mouse_mode;
 	// Click handlers work without requiring raw mouse messages.
 	if (mode == MOUSE_MODE_NONE) {
-		if (action == 0 && button == 0) { @pool() { dispatch_click(col, row); }; web_dirty = true; }
+		@pool() {
+			if (action == 0 && button == 0) { dispatch_click(col, row); web_dirty = true; }
+			if (action == 1 && button == 0) { dispatch_release(col, row); web_dirty = true; }
+			if (button >= 4 && dispatch_scroll({ .button = (MouseButton)button, .col = col, .row = row })) web_dirty = true;
+		};
 		return;
 	}
 	if (action == 2 && button == 3 && mode != MOUSE_MODE_ALL_MOTION) return;

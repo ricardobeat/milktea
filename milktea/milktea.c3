@@ -258,6 +258,10 @@ struct Program {
 	// The target a press landed on, while the button that pressed is held
 	// and the target asked for drags (see xray::Node.on_drag).
 	xray::ClickTarget drag_target;
+	bool pressing;
+	xray::ClickTarget pressed_target;
+	ulong pressed_name_hash;
+	MouseMsg scroll_event;
 	Node* frame_overlays;
 	bool dragging;
 	// A frame is owed for a change no message brought (see request_redraw).
@@ -583,6 +587,15 @@ fn void dispatch_click(sz col, sz row) {
 	sz hit = xray::dispatch_click(targs, col, row);
 	g_program.dragging = hit >= 0 && targs[hit].on_drag != null;
 	if (g_program.dragging) g_program.drag_target = targs[hit];
+	g_program.pressing = false;
+	if (hit < 0) return;
+	xray::ClickTarget t = targs[hit];
+	if (!t.on_activate && !t.on_release && !t.press_style) return;
+	// Never retain a name in the frame arena across a redraw.
+	g_program.pressed_name_hash = name_hash(t.id_str);
+	t.id_str = "";
+	g_program.pressed_target = t;
+	g_program.pressing = true;
 }
 
 // pointer_at is the pointer shape the last drawn frame asks for at (col,
@@ -607,7 +620,64 @@ fn bool dispatch_drag(sz col, sz row) {
 fn void end_drag() {
 	if (g_program == null) return;
 	g_program.dragging = false;
+	g_program.pressing = false;
 }
+
+fn ulong name_hash(String name) @local {
+	ulong hash = 0;
+	foreach (c : name) hash = hash * 33 + c;
+	return hash;
+}
+
+// Reconcile against the current tree so a disabled or removed control
+// cannot activate on a later release.
+fn sz Program.press_target(&self) {
+	if (!self.pressing) return -1;
+	xray::ClickTarget* p = &self.pressed_target;
+	foreach (i, t : self.click_targets.array_view()) {
+		if (p.id_ptr != t.id_ptr || p.item_index != t.item_index || self.pressed_name_hash != name_hash(t.id_str)
+			|| p.on_activate != t.on_activate || p.on_release != t.on_release || p.press_style != t.press_style) continue;
+		if (!t.id_ptr && !t.id_str.len && (t.rect.x != p.rect.x || t.rect.y != p.rect.y)) continue;
+		p.rect = t.rect;
+		return i;
+	}
+	self.pressing = false;
+	return -1;
+}
+
+fn void dispatch_release(sz x, sz y) {
+	if (!g_program) return;
+	sz i = g_program.press_target();
+	end_drag();
+	if (i < 0) return;
+	xray::ClickTarget[] targets = g_program.click_targets.array_view();
+	xray::ClickTarget target = targets[i];
+	bool inside = xray::hit_target(targets, x, y) == i;
+	target.fire(target.on_release, x, y);
+	if (inside) target.fire(target.on_activate, x, y);
+}
+
+// A registered wheel handler consumes the event. Without one it still
+// reaches Model.update, including phase-only trackpad messages.
+fn bool dispatch_scroll(MouseMsg mouse) {
+	if (!g_program || (mouse.button != MOUSE_WHEEL_UP && mouse.button != MOUSE_WHEEL_DOWN
+		&& mouse.action != MOUSE_SCROLL_PHASE)) return false;
+	xray::LayoutMetrics metrics = layout_metrics();
+	sz x = metrics.pixels ? mouse.px : mouse.col;
+	sz y = metrics.pixels ? mouse.py : mouse.row;
+	xray::ClickTarget[] targets = g_program.click_targets.array_view();
+	sz hit = xray::hit_target(targets, x, y, true);
+	if (hit < 0) return false;
+	xray::ClickTarget target = targets[hit];
+	target.local(x, y, &mouse.col, &mouse.row);
+	mouse.px = xray::event_px();
+	mouse.py = xray::event_py();
+	g_program.scroll_event = mouse;
+	target.on_scroll(target.id_ptr, target.id_str, mouse.col, mouse.row);
+	return true;
+}
+
+fn MouseMsg scroll_event() => g_program.scroll_event;
 
 // dispatch_hover walks the last drawn frame's click targets and fires
 // on_hover_in / on_hover_out on targets whose rect changed side relative to
@@ -655,8 +725,10 @@ fn bool has_focus() => xray::focus_any();
 // anything focusable. Returns true when it took the key, which then does not
 // reach update().
 fn bool dispatch_focus_key(KeyMsg k) {
-	if (xray::g_focus_runtime == null || k.code != KeyCode.TAB || k.ctrl || k.alt) return false;
-	return xray::g_focus_runtime.step(k.shift);
+	if (!xray::g_focus_runtime || k.action == KEY_RELEASE || k.ctrl || k.alt || k.super) return false;
+	if (k.code == TAB) return xray::g_focus_runtime.step(k.shift);
+	if (k.action == KEY_PRESS && (k.code == ENTER || (k.code == RUNE && k.rune == ' '))) return xray::activate_focus();
+	return false;
 }
 
 // frame_no returns how many times the running program has rendered the
@@ -993,9 +1065,11 @@ fn bool Program.send_recv(Program* self, Msg* out) @feat(!MILKTEA_WEB) {
 // ever crashing or blocking the event loop.
 fn bool dispatch(Program* self, Model model, Msg m) @private {
 	if (m.kind == MsgKind.QUIT) return true;
+	if (m.kind == BLUR) end_drag();
 	// The "allow remote control?" dialog has the keyboard while it is up.
 	if (m.kind == MsgKind.KEY && control_remote_key(m.key)) return false;
 	if (m.kind == MsgKind.KEY && m.key.action != KeyAction.KEY_RELEASE && dispatch_focus_key(m.key)) return false;
+	if (m.kind == MOUSE && dispatch_scroll(m.mouse)) return false;
 	// A wheel notch arrives as a press, but it scrolls; it clicks nothing.
 	if (m.kind == MsgKind.MOUSE && m.mouse.action == MouseAction.MOUSE_PRESS
 		&& m.mouse.button != MOUSE_WHEEL_UP && m.mouse.button != MOUSE_WHEEL_DOWN) {
@@ -1005,7 +1079,7 @@ fn bool dispatch(Program* self, Model model, Msg m) @private {
 		&& m.mouse.button == MouseButton.MOUSE_LEFT) {
 		dispatch_drag(m.mouse.col, m.mouse.row);
 	}
-	if (m.kind == MsgKind.MOUSE && m.mouse.action == MouseAction.MOUSE_RELEASE) end_drag();
+	if (m.kind == MOUSE && m.mouse.action == MOUSE_RELEASE) dispatch_release(m.mouse.col, m.mouse.row);
 	self.stamp_now();
 	if (m.kind == MsgKind.MOUSE
 		&& (m.mouse.action == MouseAction.MOUSE_PRESS

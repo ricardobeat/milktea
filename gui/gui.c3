@@ -290,6 +290,7 @@ fn bool dispatch(milktea::Msg msg) @private {
 	if (msg.kind == milktea::MsgKind.KEY && milktea::control_remote_key(msg.key)) return false;
 	if (msg.kind == milktea::MsgKind.KEY && milktea::dispatch_focus_key(msg.key)) return false;
 	milktea::g_program.stamp_now();
+	if (msg.kind == MOUSE && milktea::dispatch_scroll(msg.mouse)) return false;
 	milktea::Cmd c = g.m.update(msg);
 	int chain = 0;
 	while (c != null && chain < milktea::MAX_BATCH) {
@@ -516,14 +517,14 @@ fn void on_event(MtEvent* e) @private {
 				// the release, so it is sent here instead.
 				mt_window_drag();
 				g.button_down = false;
-				milktea::end_drag();
+				milktea::dispatch_release(layout_x(g.ptr_x), layout_y(g.ptr_y));
 				send({ .kind = milktea::MsgKind.MOUSE, .mouse = mouse_at(MOUSE_LEFT, MOUSE_RELEASE) });
 			}
 		case MOUSE_UP:
 			pointer_to(e.x, e.y);
 			if (e.button == 0) {
 				g.button_down = false;
-				milktea::end_drag();
+				milktea::dispatch_release(layout_x(g.ptr_x), layout_y(g.ptr_y));
 			}
 			if (e.button == 0) send({ .kind = milktea::MsgKind.MOUSE, .mouse = mouse_at(MOUSE_LEFT, MOUSE_RELEASE) });
 		case SCROLL:
@@ -543,6 +544,7 @@ fn void on_event(MtEvent* e) @private {
 		case RESIZED:
 		case FOCUSED:
 		case UNFOCUSED:
+			if (e.type == UNFOCUSED) { g.button_down = false; milktea::end_drag(); }
 			g.dirty = true;
 		case QUIT_REQUESTED:
 			g.quit = true;

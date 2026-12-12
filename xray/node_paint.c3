@@ -93,7 +93,7 @@ fn void ScreenBuffer.find_pointer_floor(&self, Node* n) {
 	if (n == null) return;
 	sz seq = self.paint_seq++;
 	if (n.alpha_value == 0) return;
-	if (n.blocks_pointer && n.computed_rect.contains(self.pointer_x, self.pointer_y)) self.pointer_floor = seq;
+	if ((n.blocks_pointer || n.is_disabled) && n.computed_rect.contains(self.pointer_x, self.pointer_y)) self.pointer_floor = seq;
 	for (sz i = 0; i < n.child_count; i++) self.find_pointer_floor(n.children[i]);
 }
 
@@ -163,11 +163,19 @@ fn void ScreenBuffer.paint_node(&self, Node* n, PaintResult* res, ScreenBuffer**
 		merge_box_paint(&box, n.focus_box);
 		if (n.focus_fg.kind != ColorKind.NONE) self.inherit_fg = n.focus_fg;
 	}
-	if (n.has_hover() && self.hovered(n, seq)) {
+	if (!n.is_disabled && n.has_hover() && self.hovered(n, seq)) {
 		merge_box_paint(&box, n.hover_box);
 		if (n.hover_fg.kind != ColorKind.NONE) self.inherit_fg = n.hover_fg;
 	}
 
+	StatePaint* state = n.is_disabled ? n.disabled_paint : null;
+	if (!n.is_disabled && n.pressed_paint && self.pressed && self.hovered(n, seq)
+		&& self.pressed.id_ptr == n.id_ptr && self.pressed.item_index == n.item_index
+		&& self.pressed.rect.x == n.computed_rect.x && self.pressed.rect.y == n.computed_rect.y) state = n.pressed_paint;
+	if (state) {
+		merge_box_paint(&box, state.box);
+		if (state.fg.kind != NONE) self.inherit_fg = state.fg;
+	}
 	self.record_decoration(n, box.bg);
 	if (n.decoration.kind == DecorationKind.IMAGE && !self.recording() && image_hooks.decoration) {
 		image_hooks.decoration(n.decoration.image, n.decoration.fit, self, r);

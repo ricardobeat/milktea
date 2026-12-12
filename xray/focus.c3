@@ -21,12 +21,15 @@ struct FocusTarget {
 	Rect rect;
 	char[64] name;
 	char name_len;
+	ClickFn activate;
+	sz item_index;
 	void* id_ptr;
 }
 
 fn String FocusTarget.id_str(&self) => (String)self.name[:self.name_len];
 
 struct FocusState @private {
+	sz index;
 	void* ptr;
 	char[64] buf;
 	usz len;
@@ -62,6 +65,7 @@ fn void use_focus() {
 
 fn void focus_set(void* id) {
 	use_focus();
+	g_focus.index = 0;
 	g_focus.ptr = id;
 	g_focus.len = 0;
 }
@@ -71,10 +75,12 @@ fn void focus_set_named(String id) {
 	usz n = id.len < g_focus.buf.len ? id.len : g_focus.buf.len;
 	g_focus.buf[:n] = id[:n];
 	g_focus.len = n;
+	g_focus.index = 0;
 	g_focus.ptr = null;
 }
 
 fn void focus_clear() {
+	g_focus.index = 0;
 	g_focus.ptr = null;
 	g_focus.len = 0;
 }
@@ -85,7 +91,7 @@ fn bool focus_any() => g_focus.ptr != null || g_focus.len > 0;
 
 // focus_matches reports whether n is the focused node.
 fn bool Node.has_keyboard_focus(&self) {
-	if (!self.can_focus) return false;
+	if (!self.can_focus || self.is_disabled || self.item_index != g_focus.index) return false;
 	if (self.id_ptr != null) return focus_is(self.id_ptr);
 	return focus_is_named(self.id_str);
 }
@@ -98,10 +104,12 @@ fn void focus_to(FocusTarget t) @private {
 	} else {
 		focus_set_named(t.id_str());
 	}
+	g_focus.index = t.item_index;
 }
 
 fn sz focused_index() @private {
 	foreach (i, t : g_focus.targets) {
+		if (t.item_index != g_focus.index) continue;
 		if (t.id_ptr != null ? focus_is(t.id_ptr) : focus_is_named(t.id_str())) return (sz)i;
 	}
 	return -1;
@@ -111,13 +119,13 @@ fn sz focused_index() @private {
 // Tab order. A node that blocks the pointer drops everything collected
 // before it, since a modal covers those, and traps focus.
 fn void collect(Node* n) @private {
-	if (n == null || n.alpha_value == 0) return;
+	if (n == null || n.is_disabled || n.alpha_value == 0) return;
 	if (n.blocks_pointer) {
 		g_focus.targets.clear();
 		g_focus.trapped = true;
 	}
 	if (n.can_focus && (n.id_str.len > 0 || n.id_ptr != null)) {
-		FocusTarget t = { .rect = n.computed_rect, .id_ptr = n.id_ptr };
+		FocusTarget t = { .rect = n.computed_rect, .id_ptr = n.id_ptr, .activate = n.on_activate_fn, .item_index = n.item_index };
 		usz len = n.id_str.len < t.name.len ? n.id_str.len : t.name.len;
 		t.name[:len] = n.id_str[:len];
 		t.name_len = (char)len;
@@ -141,6 +149,16 @@ fn void focus_update(Node* root) @private {
 	} else {
 		focus_clear();
 	}
+}
+
+fn bool activate_focus() {
+	sz i = focused_index();
+	if (i < 0) return false;
+	FocusTarget t = g_focus.targets[i];
+	if (!t.activate) return false;
+	ClickTarget target = { .id_ptr = t.id_ptr, .id_str = t.id_str(), .item_index = t.item_index };
+	target.fire(t.activate, 0, 0);
+	return true;
 }
 
 fn bool focus_step(bool back) @private {

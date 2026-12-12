@@ -22,6 +22,8 @@ struct ClickTarget {
 	ClickFn on_hover_in;
 	ClickFn on_hover_out;
 	ClickFn on_drag;
+	ClickFn on_release, on_activate, on_scroll;
+	bool press_style;
 	PointerShape pointer;
 	// The node blocks the pointer for everything collected before it.
 	bool blocks;
@@ -37,8 +39,12 @@ struct ClickTarget {
 // out is caller-owned (Program keeps one across frames) and is appended to;
 // it grows as needed, so a busy screen never loses targets.
 fn void collect_click_targets(Node* n, Vec{ClickTarget}* out) {
-	if (n == null) return;
-	if (n.on_click_fn != null || n.on_click_outside_fn != null
+	if (n == null || n.alpha_value == 0) return;
+	if (n.is_disabled) {
+		out.push({ .rect = n.computed_rect, .blocks = true });
+		return;
+	}
+	if (n.on_activate_fn || n.on_release_fn || n.on_scroll_fn || n.pressed_paint || n.on_click_fn != null || n.on_click_outside_fn != null
 		|| n.on_hover_in_fn != null || n.on_hover_out_fn != null || n.on_drag_fn != null
 		|| n.pointer_shape != PointerShape.DEFAULT || n.blocks_pointer || n.has_hover()) {
 		out.push({
@@ -54,9 +60,13 @@ fn void collect_click_targets(Node* n, Vec{ClickTarget}* out) {
 			.on_hover_in = n.on_hover_in_fn,
 			.on_hover_out = n.on_hover_out_fn,
 			.on_drag = n.on_drag_fn,
+			.on_release = n.on_release_fn,
+			.on_activate = n.on_activate_fn,
+			.on_scroll = n.on_scroll_fn,
+			.press_style = n.pressed_paint != null,
 			.pointer = n.pointer_shape,
 			.blocks = n.blocks_pointer,
-			.hover_style = n.has_hover(),
+			.hover_style = n.has_hover() || n.pressed_paint != null,
 		});
 	}
 	for (sz i = 0; i < n.child_count; i++) {
@@ -89,28 +99,31 @@ fn sz pointer_floor(ClickTarget[] targets, sz col, sz row) @local {
 // on_drag counts as hit even without on_click, so the caller can hold on to
 // it for the drag that may follow (see ClickTarget.drag).
 fn sz dispatch_click(ClickTarget[] targets, sz col, sz row) {
-	sz hit = -1;
-	for (sz i = (sz)targets.len - 1; i >= 0; i--) {
-		bool takes = targets[i].on_click != null || targets[i].on_drag != null;
-		if (!takes && targets[i].blocks && targets[i].rect.contains(col, row)) {
-			break;
-		}
-		if (takes && targets[i].rect.contains(col, row)) {
-			hit = i;
-			if (targets[i].on_click == null) break;
-			sz lc;
-			sz lr;
-			targets[i].local(col, row, &lc, &lr);
-			targets[i].on_click(targets[i].id_ptr, targets[i].id_str, lc, lr);
-			break;
-		}
-	}
+	sz hit = hit_target(targets, col, row);
+	if (hit >= 0) targets[hit].fire(targets[hit].on_click, col, row);
 	foreach (i, t : targets) {
 		if (t.on_click_outside != null && !t.rect.contains(col, row)) {
 			t.on_click_outside(t.id_ptr, t.id_str, floor_cell(col, t.metrics.unit_w()), floor_cell(row, t.metrics.unit_h()));
 		}
 	}
 	return hit;
+}
+
+fn sz hit_target(ClickTarget[] targets, sz col, sz row, bool wheel = false) {
+	for (sz i = targets.len - 1; i >= 0; i--) {
+		ClickTarget* t = &targets[i];
+		if (!t.rect.contains(col, row)) continue;
+		if (wheel ? t.on_scroll != null : (t.on_click || t.on_drag || t.on_activate || t.on_release)) return i;
+		if (t.blocks) break;
+	}
+	return -1;
+}
+
+fn void ClickTarget.fire(&self, ClickFn handler, sz col, sz row) {
+	if (!handler) return;
+	sz x, y;
+	self.local(col, row, &x, &y);
+	handler(self.id_ptr, self.id_str, x, y);
 }
 
 // pointer_at is the pointer shape at (col, row): the topmost target's there.

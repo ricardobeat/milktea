@@ -243,14 +243,15 @@ fn View draw_in(Node* root, sz w, sz h, bool alt) @local {
 	buf.pointer_x = g_program.hover_prev_col;
 	buf.pointer_y = g_program.hover_prev_row;
 	if (xray::g_focus_runtime != null) xray::g_focus_runtime.update(root);
-	xray::PaintResult res = buf.paint(root, &g_program.draw_scratch, frame_ms());
-
 	// Mouse hit-testing wants this frame's geometry, not last frame's — clear
 	// and refill every draw() so a click always lands against what is
 	// actually on screen right now.
 	if (!g_program.click_targets.is_initialized()) g_program.click_targets.init(mem);
 	g_program.click_targets.clear();
 	xray::collect_click_targets(root, &g_program.click_targets);
+	buf.pressed = g_program.press_target() >= 0 ? &g_program.pressed_target : null;
+	xray::PaintResult res = buf.paint(root, &g_program.draw_scratch, frame_ms());
+	buf.pressed = null;
 	if (g_program.on_draw) g_program.on_draw(root);
 	control_on_draw(root, buf, res.repaint_ms);
 

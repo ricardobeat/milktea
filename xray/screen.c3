@@ -27,6 +27,7 @@ struct ScreenBuffer {
 	// Where the pointer is during paint(), in layout units, for hover styles.
 	// Set by the caller before paint(); pointer_on false means no pointer.
 	bool pointer_on;
+	ClickTarget* pressed;
 	sz pointer_x, pointer_y;
 	// Paint-order bookkeeping for one paint() call: the next node's index,
 	// the index of the topmost node blocking the pointer (nodes before it get

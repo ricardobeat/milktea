@@ -172,6 +172,11 @@ enum NodeDirection : char @private {
 // doubles. Children live in the temp allocator with the node itself.
 const sz NODE_CHILDREN_INITIAL @private = 8;
 
+struct StatePaint {
+	Box box;
+	Color fg;
+}
+
 // Node is one box in a layout tree. It can have a box style (see style()),
 // content, and children. The box is painted across the node's whole rect, and
 // the content and the children go inside its border and padding. A node with
@@ -291,6 +296,10 @@ struct Node {
 	ClickFn on_hover_in_fn;
 	ClickFn on_hover_out_fn;
 	ClickFn on_drag_fn;
+	ClickFn on_release_fn, on_activate_fn, on_scroll_fn;
+	StatePaint* pressed_paint;
+	StatePaint* disabled_paint;
+	bool is_disabled;
 	// What the mouse pointer looks like over this node, in a window.
 	PointerShape pointer_shape;
 
@@ -778,6 +787,28 @@ fn Node* Node.with_index(&self, sz index) {
 // callbacks get it back as a void* the app turns into a number with
 // (sz)(uptr).
 fn Node* Node.ref_index(&self, sz i) => self.ref((void*)(uptr)i);
+
+fn Node* Node.disabled(&self, bool off = true) {
+	self.is_disabled = off;
+	return self;
+}
+
+// Release follows the press, including outside. Activation requires a
+// release over the same control, or Enter/Space while focused.
+fn Node* Node.on_release(&self, ClickFn handler) {
+	self.on_release_fn = handler;
+	return self;
+}
+
+fn Node* Node.on_activate(&self, ClickFn handler) {
+	self.on_activate_fn = handler;
+	return self.focusable();
+}
+
+fn Node* Node.on_scroll(&self, ClickFn handler) {
+	self.on_scroll_fn = handler;
+	return self;
+}
 
 // on_click fires fn(id, id_str, col, row) when a mouse press lands inside this
 // node's solved rect. Hit-testing picks the topmost (last-painted) node whose

@@ -2,6 +2,7 @@ module milktea;
 
 import xray;
 import glaze;
+import std::core::mem;
 
 // Node.style gives a node a background, a border, padding and a text colour
 // from a glaze::Style — the ergonomic surface most views use. It converts
@@ -17,12 +18,27 @@ import glaze;
 //
 // See xray::Node.with_box for the full doc on padding accumulation, hover
 // and focus semantics; this only adds fg handling on top.
-fn xray::Node* xray::Node.style(&self, glaze::Style s, glaze::Style hover = {}, glaze::Style focus = {}) {
+fn xray::Node* xray::Node.style(&self, glaze::Style s, glaze::Style hover = {}, glaze::Style focus = {},
+		glaze::Style pressed = {}, glaze::Style disabled = {}) {
+	if (state_paints(pressed)) self.pressed_paint = state_paint(pressed);
+	if (state_paints(disabled)) self.disabled_paint = state_paint(disabled);
 	self.with_box(style_to_box(s), style_to_box(hover), style_to_box(focus));
 	if (s.fg.kind != xray::ColorKind.NONE) self.fg = s.fg;
 	if (hover.fg.kind != xray::ColorKind.NONE) self.hover_fg = hover.fg;
 	if (focus.fg.kind != xray::ColorKind.NONE) self.focus_fg = focus.fg;
 	return self;
+}
+
+fn bool state_paints(glaze::Style s) @local {
+	return s.fg.kind != NONE || s.bg.kind != NONE || s.border_color.kind != NONE
+		|| s.border_bg.kind != NONE || s.corner_color.kind != NONE || s.bg_gradient.kind != NONE
+		|| s.border_gradient.kind != NONE || s.border_animation != NONE;
+}
+
+fn xray::StatePaint* state_paint(glaze::Style s) @local {
+	xray::StatePaint* paint = mem::tnew(xray::StatePaint);
+	*paint = { .fg = s.fg, .box = style_to_box(s) };
+	return paint;
 }
 
 // style_to_box keeps the paint-only fields of a glaze::Style as an
