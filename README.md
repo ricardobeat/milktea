@@ -447,7 +447,7 @@ A zero-initialized `controls::Dialog` or `controls::Toasts` works immediately.
 To animate entry and exit, choose a motion and duration during initialization.
 
 ```c3
-self.confirm = controls::dialog(milktea::slide_up(1).fade(), 160);
+self.confirm = controls::dialog(milktea::slide_down(1).fade(), 160);
 self.notices = controls::toasts(milktea::slide_up(2).fade(), 160);
 ```
 

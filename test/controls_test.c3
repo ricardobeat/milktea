@@ -665,7 +665,7 @@ fn void test_optional_dialog_and_notice_transitions_settle() @test {
 	milktea::Program* old = milktea::g_program;
 	milktea::g_program = &p;
 	defer milktea::g_program = old;
-	controls::Dialog modal = controls::dialog(milktea::slide_up(1).fade(), 120);
+	controls::Dialog modal = controls::dialog(milktea::slide_down(1).fade(), 120);
 	controls::Toasts stack = controls::toasts(milktea::slide_up(1).fade(), 120);
 	modal.show();
 	stack.push("Saved", SUCCESS, 800);
@@ -674,12 +674,17 @@ fn void test_optional_dialog_and_notice_transitions_settle() @test {
 	xray::Node* layer = xray::zstack();
 	modal.present("Save", milktea::text("Save?"), layer: layer);
 	assert(layer.count() == 1 && p.motion_frame);
+	assert(layer.children[0].children[0].shift_y < 0);
 	assert(stack.node() != null);
 	p.now_ms = 1400;
 	p.motion_frame = false;
 	assert(stack.node().repaint_ms == 400 && !p.motion_frame);
 	modal.finish();
 	assert(!modal.open && modal.showing());
+	p.now_ms += 60;
+	layer = xray::zstack();
+	modal.present("Save", milktea::text("Save?"), layer: layer);
+	assert(layer.children[0].children[0].shift_y < 0);
 	p.now_ms = 1850;
 	assert(!modal.showing() && stack.node() && stack.items[0].exiting);
 	p.now_ms = 2000;

@@ -239,7 +239,7 @@ struct Arrange {
 }
 
 fn void Arrange.init(&self) {
-	self.dialog = controls::dialog(milktea::slide_up(1).fade());
+	self.dialog = controls::dialog(milktea::slide_down(1).fade());
 	self.order = controls::reorder_list(self, &move_track);
 	self.tracks = { { "First light" }, { "In transit" }, { "Low tide" }, { "After hours" } };
 }
