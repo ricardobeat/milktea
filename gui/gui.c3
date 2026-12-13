@@ -51,7 +51,8 @@ struct GuiOptions {
 	// Keeps the window above other apps' windows, as a dialog that waits for
 	// an answer should be. set_always_on_top changes it while running.
 	bool always_on_top;
-	String label_font; // optional proportional face for ordinary text nodes
+	String font;      // primary face for ordinary text nodes
+	String mono_font; // grid, code and editors, also the default when font is empty
 }
 
 fn GuiOptions default_options() {
@@ -93,7 +94,6 @@ struct Gui {
 	float win_w; // points
 	float win_h;
 	float font_ratio;
-	String font_path;
 	bool dirty;
 	bool quit;
 	// The last view's cells and paint stream, to tell an unchanged frame
@@ -144,20 +144,19 @@ Gui g @private = { .font_ratio = 1.0f, .buttons_right = CHROME_BUTTONS_RIGHT, .p
 // through an ordinary WINDOW_SIZE message. A zero width follows the font.
 fn void set_cell_size(int cell_w, int cell_h, int font_size) {
 	if (cell_w < 0 || cell_h < 1 || font_size < 1) return;
-	g.req_cell_w = cell_w == 0 ? font_cell_width(font_size, g.font_ratio, g.opts.label_font) : cell_w;
+	g.req_cell_w = cell_w == 0 ? font_cell_width(font_size, g.font_ratio, g.opts.font, g.opts.mono_font) : cell_w;
 	g.req_cell_h = cell_h;
 	g.req_font_size = font_size;
 	g.size_request = true;
 }
 
-// set_font switches to the font at path (or named path, on platforms that
-// look fonts up by name) along with a new cell size. An empty path goes back
-// to the default fonts.
+// Switch the primary face. Grid-only apps keep their original set_font behavior.
 fn void set_font(String path, int cell_w, int cell_h, int font_size, float height_ratio = 1.0f) {
 	if (cell_w < 0 || cell_h < 1 || font_size < 1) return;
 	String next = path.len ? path.copy(mem) : "";
-	if (g.font_path.ptr) mem::free(g.font_path);
-	g.font_path = next;
+	String* current = g.opts.font.len ? &g.opts.font : &g.opts.mono_font;
+	if (current.len) mem::free(*current);
+	*current = next;
 	g.font_ratio = height_ratio > 0 ? height_ratio : 1.0f;
 	set_cell_size(cell_w, cell_h, font_size);
 }
@@ -219,11 +218,12 @@ fn String expand_home(String path) @private {
 	return string::tformat("%s%s", home, path[1..]);
 }
 
-// font_spec picks the font to load. MILKTEA_FONT, or a font the app set,
-// wins outright even when it is a name rather than a file: someone who named
-// a font wants that one. Otherwise the first of FONT_PATHS that exists.
-fn String font_spec() @private {
-	if (g.font_path.len) return expand_home(g.font_path);
+// Keep the original MILKTEA_FONT fallback for existing grid applications.
+fn String font_spec(String mono_font) @private {
+	if (mono_font.len) return expand_home(mono_font);
+	if (try want = env::tget_var("MILKTEA_MONO_FONT")) {
+		if (want.len > 0) return expand_home(want);
+	}
 	if (try want = env::tget_var("MILKTEA_FONT")) {
 		if (want.len > 0) return expand_home(want);
 	}
@@ -236,14 +236,14 @@ fn String font_spec() @private {
 
 // Measure before creating the window so its initial size and layout agree.
 // Supersampling avoids rounding the advance down before fitting whole points.
-fn int font_cell_width(int font_size, float height_ratio = 1.0f, String label_font = "") {
+fn int font_cell_width(int font_size, float height_ratio = 1.0f, String font = "", String mono_font = "") {
 	float ratio = height_ratio > 0 ? height_ratio : 1.0f;
-	void* face = mt_font_open((label_font.len ? expand_home(label_font) : font_spec()).zstr_tcopy(), font_size * ratio * 8, 0);
+	void* face = mt_font_open((font.len ? expand_home(font) : font_spec(mono_font)).zstr_tcopy(), font_size * ratio * 8, 0);
 	if (!face) return math::max(1, font_size / 2);
 	defer mt_font_close(face);
 	MtGlyphInfo glyph;
 	// Both backends return the advance even for a zero-capacity bitmap.
-	mt_font_glyph(face, label_font.len ? '0' : 'M', &glyph, null, 0);
+	mt_font_glyph(face, font.len ? '0' : 'M', &glyph, null, 0);
 	return glyph.advance > 0 ? (glyph.advance + 7) / 8 : math::max(1, font_size / 2);
 }
 
@@ -255,13 +255,13 @@ fn void load_fonts() @private {
 	float s = g.scale;
 	bool smooth = false;
 	if (try v = env::tget_var("MILKTEA_FONT_SMOOTH")) smooth = v == "1";
-	ZString spec = font_spec().zstr_tcopy();
+	ZString spec = font_spec(o.mono_font).zstr_tcopy();
 	float ratio = g.font_ratio;
 	void* text = mt_font_open(spec, math::round(o.font_size * s * ratio), smooth ? 1 : 0);
 	bool split = o.font_size != o.cell_h;
 	void* rule = split ? mt_font_open(spec, o.cell_h * s, smooth ? 1 : 0) : text;
 	if (text == null) io::eprintn("milktea-gui: no font could be loaded; text will not draw");
-	void* label = o.label_font.len ? mt_font_open(expand_home(o.label_font).zstr_tcopy(),
+	void* label = o.font.len ? mt_font_open(expand_home(o.font).zstr_tcopy(),
 		math::round(o.font_size * s * ratio), smooth ? 1 : 0) : null;
 	atlas_set_faces(text, rule, label);
 	g_paint.scale = s;
@@ -917,10 +917,10 @@ fn void stop() @private {
 	if (g.drag_regions.is_initialized()) g.drag_regions.free();
 	g_paint.free();
 	atlas_free();
-	if (g.font_path.ptr) mem::free(g.font_path);
-	g.font_path = "";
-	if (g.opts.label_font.len) mem::free(g.opts.label_font.ptr);
-	g.opts.label_font = "";
+	if (g.opts.mono_font.len) mem::free(g.opts.mono_font);
+	g.opts.mono_font = "";
+	if (g.opts.font.len) mem::free(g.opts.font.ptr);
+	g.opts.font = "";
 	// The mirror of Program.run()'s teardown: stop accepting, wait for
 	// senders already past their check, then destroy the mutex.
 	p.send_accepting.store(false);
@@ -964,9 +964,10 @@ fn void app_cleanup() @private {
 // an app does, so run() does not return to its caller.
 fn void run(milktea::Model m, GuiOptions opts = default_options()) {
 	g.m = m;
-	if (opts.cell_w == 0) opts.cell_w = font_cell_width(opts.font_size, opts.font_height_ratio, opts.label_font);
+	if (opts.cell_w == 0) opts.cell_w = font_cell_width(opts.font_size, opts.font_height_ratio, opts.font, opts.mono_font);
 	g.opts = opts;
-	if (opts.label_font.len) g.opts.label_font = opts.label_font.copy(mem);
+	if (opts.font.len) g.opts.font = opts.font.copy(mem);
+	g.opts.mono_font = opts.mono_font.len ? opts.mono_font.copy(mem) : "";
 	g.quit = false;
 	g.dirty = true;
 	// A window's input comes from the window, not stdin, so stdin is a spare

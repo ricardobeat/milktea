@@ -11,10 +11,11 @@ fn xray::Node* city_field(Native* page) => milktea_gui::native_select(&page.regi
 
 fn int main() {
 	Model m = { };
-	String label_font = env::tget_var("MILKTEA_LABEL_FONT") ?? "";
-	int width = milktea_gui::font_cell_width(16, label_font: label_font);
+	String font = env::tget_var("MILKTEA_UI_FONT") ?? "";
+	String mono_font = env::tget_var("MILKTEA_MONO_FONT") ?? "";
+	int width = milktea_gui::font_cell_width(16, font: font, mono_font: mono_font);
 	milktea_gui::run((milktea::Model)&m, {
-		.title = "controls", .label_font = label_font,
+		.title = "controls", .font = font, .mono_font = mono_font,
 		.cols = 720 / width, .rows = 33,
 		.cell_w = width, .cell_h = CELL_H,
 		.font_size = 16,

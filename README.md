@@ -580,9 +580,10 @@ runs later, so copy the values it needs into the content when building it.
 
 ### Proportional desktop labels (prototype)
 
-Try the gallery on macOS with `MILKTEA_LABEL_FONT="Helvetica Neue" c3c run examples/controls-gui`.
-An app can set `GuiOptions.label_font` to a font name or file path. Leave
-it empty to use the original monospace renderer.
+Try the gallery on macOS with `MILKTEA_UI_FONT="Helvetica Neue" c3c run examples/controls-gui`.
+Set `GuiOptions.font` to a family, face name or file path for UI text.
+`GuiOptions.mono_font` selects the grid face (`MILKTEA_MONO_FONT` in the
+gallery). Leaving `.font` empty keeps monospace rendering throughout.
 
 Existing layout calls still work. With automatic cell width, the advance
 of `0` sets the horizontal reference unit. Rows keep the configured
