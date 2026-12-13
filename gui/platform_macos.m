@@ -48,6 +48,32 @@ static CTFontDescriptorRef regular_face(CFArrayRef descs) {
 	return CFArrayGetValueAtIndex(descs, 0);
 }
 
+// A variable file can default to its lightest master. Pin the OpenType
+// weight axis before resizing, preserving the other variation coordinates.
+static CTFontRef regular_weight(CTFontRef font) {
+	if (!font) return NULL;
+	CFArrayRef axes = CTFontCopyVariationAxes(font);
+	if (!axes) return font;
+	for (NSDictionary *axis in (NSArray *)axes) {
+		NSNumber *key = axis[(NSString *)kCTFontVariationAxisIdentifierKey];
+		if (key.unsignedIntValue != 0x77676874) continue; // wght
+		CGFloat lo = [axis[(NSString *)kCTFontVariationAxisMinimumValueKey] doubleValue];
+		CGFloat hi = [axis[(NSString *)kCTFontVariationAxisMaximumValueKey] doubleValue];
+		CTFontDescriptorRef base = CTFontCopyFontDescriptor(font);
+		CTFontDescriptorRef desc = CTFontDescriptorCreateCopyWithVariation(base,
+			(CFNumberRef)key, fmin(hi, fmax(lo, 400)));
+		CFRelease(base);
+		if (desc) {
+			CTFontRef regular = CTFontCreateWithFontDescriptor(desc, CTFontGetSize(font), NULL);
+			CFRelease(desc);
+			if (regular) { CFRelease(font); font = regular; }
+		}
+		break;
+	}
+	CFRelease(axes);
+	return font;
+}
+
 static CTFontRef font_from(const char *spec, CGFloat size) {
 	CTFontRef font = NULL;
 	if (spec && spec[0]) {
@@ -57,7 +83,7 @@ static CTFontRef font_from(const char *spec, CGFloat size) {
 			CFRelease(url);
 			if (descs) {
 				if (CFArrayGetCount(descs) > 0) {
-					font = CTFontCreateWithFontDescriptor(regular_face(descs), size, NULL);
+					font = regular_weight(CTFontCreateWithFontDescriptor(regular_face(descs), size, NULL));
 				}
 				CFRelease(descs);
 			}
@@ -67,6 +93,23 @@ static CTFontRef font_from(const char *spec, CGFloat size) {
 			CFStringRef name = CFStringCreateWithCString(NULL, spec, kCFStringEncodingUTF8);
 			if (name) {
 				font = CTFontCreateWithName(name, size, NULL);
+				CFStringRef family = font ? CTFontCopyFamilyName(font) : NULL;
+				// Explicit face names such as HelveticaNeue-Light keep their weight.
+				if (family && CFStringCompare(family, name, kCFCompareCaseInsensitive) == kCFCompareEqualTo) {
+					NSDictionary *attrs = @{ (NSString *)kCTFontFamilyNameAttribute: (NSString *)family,
+						(NSString *)kCTFontStyleNameAttribute: @"Regular" };
+					CTFontDescriptorRef desc = CTFontDescriptorCreateWithAttributes((CFDictionaryRef)attrs);
+					CTFontDescriptorRef match = CTFontDescriptorCreateMatchingFontDescriptor(desc,
+						(CFSetRef)[NSSet setWithArray:attrs.allKeys]);
+					CFRelease(desc);
+					if (match) {
+						CTFontRef regular = CTFontCreateWithFontDescriptor(match, size, NULL);
+						CFRelease(match);
+						if (regular) { CFRelease(font); font = regular; }
+					}
+					font = regular_weight(font);
+				}
+				if (family) CFRelease(family);
 				CFRelease(name);
 			}
 		}

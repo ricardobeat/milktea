@@ -17,6 +17,7 @@
 #include <fontconfig/fontconfig.h>
 #include <ft2build.h>
 #include FT_FREETYPE_H
+#include FT_MULTIPLE_MASTERS_H
 #include <math.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -88,13 +89,37 @@ static char *match(const char *pattern, int *index, const char *family) {
 	return path;
 }
 
+// A raw variable file may default to a light master. Keep other axes at
+// their defaults and leave explicitly named instances alone.
+static void regular_weight(FT_Face face) {
+	FT_MM_Var *axes;
+	if (!FT_HAS_MULTIPLE_MASTERS(face) || FT_IS_NAMED_INSTANCE(face) ||
+			FT_Get_MM_Var(face, &axes) != 0) return;
+	for (FT_UInt i = 0; i < axes->num_axis; i++) {
+		FT_Var_Axis axis = axes->axis[i];
+		if (axis.tag != FT_MAKE_TAG('w', 'g', 'h', 't')) continue;
+		FT_Fixed *coords = calloc(axes->num_axis, sizeof(*coords));
+		if (!coords) break;
+		for (FT_UInt j = 0; j < axes->num_axis; j++) coords[j] = axes->axis[j].def;
+		FT_Fixed weight = 400L << 16;
+		coords[i] = weight < axis.minimum ? axis.minimum : weight > axis.maximum ? axis.maximum : weight;
+		FT_Set_Var_Design_Coordinates(face, axes->num_axis, coords);
+		free(coords);
+		break;
+	}
+	FT_Done_MM_Var(g_ft, axes);
+}
+
 // face_from opens spec as a font file, else as a font name; an empty spec
 // is the platform's monospace font, JetBrains Mono when installed (the font
 // milktea prefers on macOS too).
 static FT_Face face_from(const char *spec) {
 	FT_Face face = NULL;
 	if (spec && spec[0]) {
-		if (FT_New_Face(g_ft, spec, 0, &face) == 0) return face;
+		if (FT_New_Face(g_ft, spec, 0, &face) == 0) {
+			regular_weight(face);
+			return face;
+		}
 		if (strchr(spec, '/')) return NULL;
 		int index = 0;
 		char *path = match(spec, &index, NULL);
@@ -102,6 +127,7 @@ static FT_Face face_from(const char *spec) {
 			if (FT_New_Face(g_ft, path, index, &face) != 0) face = NULL;
 			free(path);
 		}
+		if (face && !strchr(spec, ':')) regular_weight(face);
 		return face;
 	}
 	int index = 0;
