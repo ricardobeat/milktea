@@ -488,6 +488,27 @@ fn void test_dialog_focus_and_result() @test {
 	assert(dialog.take() == ACCEPTED && dialog.take() == PENDING);
 }
 
+fn void test_toast_hover_and_message_click() @test {
+	controls::Toasts stack;
+	stack.push("First", duration_ms: 0);
+	stack.push("Saved", duration_ms: 0);
+	milktea::Program program;
+	program.click_targets.init(tmem);
+	xray::Node* item = stack.node().children[2];
+	item.solve({ .w = 20, .h = 3 });
+	xray::collect_click_targets(item, &program.click_targets);
+	xray::ClickTarget[] hits = program.click_targets.array_view();
+	xray::Rect label = item.child_rect(1);
+	assert(item.children[2].alpha_value == 0);
+	xray::dispatch_hover(hits, label.x, label.y, hits, hits.len, -1, -1);
+	assert(stack.node().children[2].children[2].alpha_value == 255);
+	assert(!stack.items[0].hovered);
+	xray::dispatch_hover(hits, -1, -1, hits, hits.len, label.x, label.y);
+	assert(stack.node().children[2].children[2].alpha_value == 0);
+	xray::dispatch_click(hits, label.x, label.y);
+	assert(stack.count == 1 && stack.items[0].message[0] == 'F');
+}
+
 fn void test_toast_deadlines_and_eviction() @test {
 	controls::Toasts stack;
 	stack.push("First", duration_ms: 0);

@@ -69,7 +69,7 @@ fn void test_neo_keeps_depth_on_overlays_and_flat_control_faces() @test {
 		assert(notice.decoration.shadow && notice.decoration.shadow_color.a == controls::NEO.depth_shadow.a);
 		assert(notice.decoration.pad_left > notice.decoration.pad_top);
 		notice.solve({ .w = 200, .h = 32 }, p.layout_metrics);
-		assert(notice.child_rect(0).w == 18 && notice.child_rect(2).w == 15);
+		assert(notice.child_rect(0).w == 18 && notice.child_rect(2).w == 11);
 	};
 }
 

@@ -13,7 +13,7 @@ struct Notice {
 	sz len, until;
 	NoticeKind kind;
 	milktea::Tween progress;
-	bool exiting;
+	bool exiting, hovered;
 }
 
 struct Toasts {
@@ -52,8 +52,21 @@ fn void Toasts.push(&self, String text, NoticeKind kind = INFO, sz duration_ms =
 	n.until = duration_ms > 0 ? milktea::frame_ms() + duration_ms : 0;
 	n.kind = kind;
 	n.exiting = false;
+	n.hovered = false;
 	n.progress = milktea::tween(0, self.duration_ms);
 	if (self.duration_ms) n.progress.update(1);
+}
+
+fn void hover_notice(void* ctx, String id, sz x, sz y) @local {
+	Toasts* stack = ctx;
+	sz i = xray::event_index();
+	if (i >= 0 && i < stack.count) stack.items[i].hovered = true;
+}
+
+fn void leave_notice(void* ctx, String id, sz x, sz y) @local {
+	Toasts* stack = ctx;
+	sz i = xray::event_index();
+	if (i >= 0 && i < stack.count) stack.items[i].hovered = false;
 }
 
 fn void close_notice(void* ctx, String id, sz x, sz y) @local {
@@ -63,7 +76,7 @@ fn void close_notice(void* ctx, String id, sz x, sz y) @local {
 
 fn xray::Node* notice_icon(xray::Symbol shape, String fallback, glaze::Color color, sz size) @local {
 	if (!milktea::layout_metrics().pixels) {
-		return milktea::text(fallback, { .fg = color, .bold = true }).fit_width();
+		return milktea::text(fallback, { .fg = color, .bold = shape != xray::Symbol.CROSS }).fit_width();
 	}
 	return xray::vstack().width(xray::pixels(size)).height(xray::pixels(size))
 		.decorate(xray::symbol(shape, color));
@@ -91,8 +104,9 @@ fn xray::Node* Toasts.node(&self, Theme t = current_theme()) {
 			.with_padding(0, 1, 0, 1).decorate(popup_shape(t).label_padding(t, 7, t.labels.wide).gap(10))
 			.add(notice_icon(shape, n.kind == SUCCESS ? "✓" : n.kind == ERROR ? "!" : "●", color, 18))
 			.add(milktea::text((String)n.message[:n.len], { .fg = t.text }).fit_width())
-			.add(notice_icon(CROSS, "×", t.muted, 15))
-			.role(STATUS).ref(self).with_index(i).on_click(&close_notice).pointer(HAND);
+			.add(notice_icon(CROSS, "×", t.muted, 11).alpha(n.hovered ? 255 : 0))
+			.role(STATUS).ref(self).with_index(i)
+			.on_hover_in(&hover_notice).on_hover_out(&leave_notice).on_click(&close_notice).pointer(HAND);
 		if (self.duration_ms) item.transition(self.motion, n.progress);
 		stack.add(item.disabled(n.exiting));
 		if (!n.exiting && n.until && (!stack.repaint_ms || stack.repaint_ms > n.until - now)) stack.repaint_ms = n.until - now;
