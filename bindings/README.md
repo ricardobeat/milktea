@@ -1,0 +1,68 @@
+# Embedding Milktea
+
+The host owns the GPU, window and event loop. The C3 package needs
+`--libdir lib --lib milktea_embed --lib milktea`. On macOS it uses CoreText.
+The Linux targets use FreeType and fontconfig with the FreeType headers under
+`/usr/include/freetype2`. The C binding and graphics examples build separately.
+
+## C3
+
+Keep one zero-initialized surface at a stable address per view. Serialize calls
+on the UI thread. Build nodes inside the model's view or an EmbedBuilder so that
+component constructors see the surface's layout metrics.
+
+```c3
+milktea_gui::Embed ui;
+ui.init({ .font_size = 16, .cell_w = 10, .cell_h = 22, .scale = 2 });
+defer ui.free();
+ui.resize(480, 260);
+ui.attach(&model);
+```
+
+Forward messages with `ui.event(msg)`, using local points for mouse px and py.
+Use `ui.text_input(utf8)` for committed text and `ui.pointer()` for the cursor.
+Supply clipboard callbacks in EmbedOptions. Change DPI or fonts with
+`ui.configure(options)`. Pass a family or path in `.font` for proportional
+text and `.mono_font` for grid text.
+
+On each event or scheduled wake, call `ui.needs_redraw()` to pump timers and
+messages. When true, use `ui.draw()` and `ui.glyphs()`. A host managing its own
+state can skip attach and use `ui.draw(&build, data)`. Set `ui.dirty = true`
+when that state changes. Stop on `ui.quit`. Schedule the next wake after
+`frame.repaint_ms` milliseconds. Zero means idle. Wake the host loop yourself
+when sending messages from a worker.
+
+Frame slices are borrowed until the next draw, reconfiguration or teardown.
+Upload the single-channel atlas when its version changes. For each image in
+`frame.uploads`, call `ui.ack_upload(img.id, img.version)` after a successful
+upload. Retry failed uploads before presenting. Drop cached textures on device
+loss and call `ui.reset_textures()`. The host owns texture destruction.
+See [the frame contract](../gui/embed.c3) for command order and blending.
+
+## C hosts
+
+Run from the repository root with C3, make and a C compiler installed.
+
+```sh
+make -C bindings
+make -C bindings test
+make -C bindings examples
+```
+
+The first command produces `build/embed/milktea.a`. Include
+[milktea_embed.h](milktea_embed.h). A C host can build a tree with
+`mt_embed_create` as in [the C test](../test/embed_host.c), or link a C3
+model factory into the archive as in [counter.c3](examples/counter.c3).
+The Makefile shows the platform linker flags.
+
+Build a single example with `make -C bindings sokol`, `glfw` or `raylib`.
+Run the matching binary in `build/embed/`. Click **Add one** or press Space.
+
+- [Sokol](examples/sokol.c) uses the vendored headers and the desktop shader
+  pipelines with Metal on macOS and OpenGL on Linux.
+- [GLFW](examples/glfw.c) uses a compatibility OpenGL context.
+- [raylib](examples/raylib.c) converts the coverage atlas to a gray-alpha texture.
+
+GLFW and raylib require their respective pkg-config packages. Their small
+renderers handle the counter's atlas quads only. Use the Sokol renderer as a
+reference for clipping and decorations.
