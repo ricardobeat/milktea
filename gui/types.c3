@@ -1,10 +1,11 @@
 // What the painter, the glyph atlas and embed.c3 share with the C half: the
-// draw data a frame is made of, and the platform's fonts (gui/platform_macos.m,
-// gui/platform_linux.c). Nothing here needs a window or a GPU, so a host that
+// draw data a frame is made of, and the platform's fonts (gui/fonts_macos.m,
+// gui/fonts_linux.c). Nothing here needs a window or a GPU, so a host that
 // draws milktea itself (gui/embed.c3) builds with this and not gui/backend.c3.
 // The structs mirror the C ones in gui/render_common.h field for field.
-module milktea_gui @link(env::DARWIN, "Cocoa.framework", "CoreText.framework", "CoreGraphics.framework",
+module milktea_gui @link(env::DARWIN, "Foundation.framework", "CoreText.framework", "CoreGraphics.framework",
 	"CoreFoundation.framework");
+
 
 struct MtVertex {
 	float x;

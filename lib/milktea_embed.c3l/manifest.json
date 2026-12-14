@@ -1,10 +1,39 @@
 {
 	"provides": "milktea_embed",
-	"sources": ["../../gui/types.c3", "../../gui/paint.c3", "../../gui/atlas.c3", "../../gui/palette.c3", "../../gui/embed.c3"],
-	"c-sources": ["../../gui/platform_macos.m"],
-	"dependencies": ["milktea"],
+	"sources": [
+		"../../gui/types.c3",
+		"../../gui/paint.c3",
+		"../../gui/atlas.c3",
+		"../../gui/palette.c3",
+		"../../gui/embed.c3"
+	],
+	"dependencies": [
+		"milktea"
+	],
 	"targets": {
-		"macos-aarch64": { "cflags": "-mmacosx-version-min=14.0" },
-		"macos-x64": { "cflags": "-mmacosx-version-min=14.0" }
+		"macos-aarch64": {
+			"cflags": "-mmacosx-version-min=14.0",
+			"c-sources": [
+				"../../gui/fonts_macos.m"
+			]
+		},
+		"macos-x64": {
+			"cflags": "-mmacosx-version-min=14.0",
+			"c-sources": [
+				"../../gui/fonts_macos.m"
+			]
+		},
+		"linux-x64": {
+			"c-sources": [
+				"../../gui/fonts_linux.c"
+			],
+			"cflags": "-I/usr/include/freetype2"
+		},
+		"linux-aarch64": {
+			"c-sources": [
+				"../../gui/fonts_linux.c"
+			],
+			"cflags": "-I/usr/include/freetype2"
+		}
 	}
 }

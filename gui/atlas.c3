@@ -6,7 +6,7 @@
 // Rows are packed into shelves left to right. When the atlas fills it grows
 // downward; packed glyphs keep their pixel position, and texture coordinates
 // are worked out from the atlas's current size whenever a glyph is drawn.
-module milktea_gui;
+module milktea_gui @link(env::LINUX, "freetype", "fontconfig");
 
 import std::collections::map;
 import std::core::mem;
