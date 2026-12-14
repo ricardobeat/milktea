@@ -175,7 +175,7 @@ fn xray::Node* sidebar(Model* m) {
 			.style({ .bg = sel ? t.accent : t.panel }, hover: { .bg = sel ? t.accent : t.face })
 			.height(milktea::cells(1))
 			.id(label).ref(m).with_index(i).on_click(&page_clicked).pointer(HAND)
-			.decorate(xray::solid().round(t.button.radius).label_padding(t, CONTROL_PAD_Y, t.labels.title)));
+			.decorate(xray::solid().round(t.button.radius).label_padding(t, CONTROL_PAD_Y, t.labels.row)));
 	}
 	if (terminal && milktea::screen_height() >= 26) {
 		list.add(xray::vstack().fill(1))
