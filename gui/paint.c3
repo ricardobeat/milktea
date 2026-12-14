@@ -91,6 +91,7 @@ struct Painter {
 	// Cells with no background of their own stay clear, not black: for a
 	// host that draws milktea over its own picture (embed.c3).
 	bool clear_bg;
+	bool host_textures;
 }
 
 Painter g_paint @private;
@@ -174,7 +175,7 @@ fn float Painter.glyph(&self, Face face, uint cp, float x, float y, Rgba c) {
 // not have yet (its gpu_version is behind). Whoever draws the frame uploads
 // them: gui/gpu.c3, or the host through embed.c3.
 fn void Painter.want_image(&self, xray::Image* img) {
-	if (img.gpu_version == img.version) return;
+	if (!self.host_textures && img.gpu_version == img.version) return;
 	foreach (have : self.uploads) if (have == img) return;
 	self.uploads.push(img);
 }

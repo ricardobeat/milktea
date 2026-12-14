@@ -28,7 +28,7 @@ struct FocusTarget {
 
 fn String FocusTarget.id_str(&self) => (String)self.name[:self.name_len];
 
-struct FocusState @private {
+struct FocusState {
 	sz index;
 	void* ptr;
 	char[64] buf;
@@ -39,6 +39,17 @@ struct FocusState @private {
 }
 
 FocusState g_focus @private;
+
+// A host may drive several independent trees on the same UI thread.
+macro @with_focus_state(FocusState* state; @body()) {
+	FocusState previous = g_focus;
+	g_focus = *state;
+	defer {
+		*state = g_focus;
+		g_focus = previous;
+	}
+	@body();
+}
 
 alias FocusUpdateFn = fn void(Node* root);
 alias FocusStepFn = fn bool(bool back);
