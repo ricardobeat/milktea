@@ -228,7 +228,7 @@ fn View draw_in(Node* root, sz w, sz h, bool alt) @local {
 	// a fresh grid each time would churn the heap.
 	if (root == null || w < 1 || h < 1 || g_program == null) return {};
 	if (g_program.frame_overlays) root = xray::root().add(root).add(g_program.frame_overlays);
-	root = control_overlay(root);
+	if (g_program.control_overlay) root = g_program.control_overlay(root);
 
 	xray::LayoutMetrics metrics = g_program.layout_metrics;
 	xray::Rect area = xray::new_rect(0, 0, w, h);
@@ -266,7 +266,7 @@ fn View draw_in(Node* root, sz w, sz h, bool alt) @local {
 	xray::PaintResult res = buf.paint(root, &g_program.draw_scratch, frame_ms(), preview, source);
 	buf.pressed = null;
 	if (g_program.on_draw) g_program.on_draw(root);
-	control_on_draw(root, buf, res.repaint_ms);
+	if (g_program.control_draw) g_program.control_draw(root, buf, res.repaint_ms);
 
 	View v = {
 		.paint_ops = buf.recording() ? buf.paint_ops.array_view() : {},

@@ -974,7 +974,7 @@ fn void run(milktea::Model m, GuiOptions opts = default_options()) {
 	// command line: drive the app from the terminal it was launched in, or
 	// from a pipe, in headless and headed runs alike.
 	milktea::control_client();
-	milktea::control_start(true);
+	milktea::control_start(true, &g.prog);
 	milktea::control_announce();
 	// MILKTEA_GUI_SHOT=<path> takes a screenshot of any GUI app, the way
 	// screenshot_path does, without the app asking for one.

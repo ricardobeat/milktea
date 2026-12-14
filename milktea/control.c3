@@ -102,7 +102,12 @@ struct Control @local {
 Control g_ctl @local;
 
 // control_start turns commands on, from stdin too when use_stdin.
-fn void control_start(bool use_stdin) {
+fn void control_start(bool use_stdin, Program* program = null) {
+	if (!program) program = g_program;
+	if (program) {
+		program.control_overlay = &control_overlay;
+		program.control_draw = &control_on_draw;
+	}
 	if (g_ctl.on) return;
 	g_ctl.on = true;
 	g_ctl.src[0].fd = use_stdin ? STDIN_FILENO : -1;

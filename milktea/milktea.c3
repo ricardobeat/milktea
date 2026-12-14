@@ -220,6 +220,8 @@ struct TimerEntry @private {
 }
 
 alias DrawHook = fn void(xray::Node* root);
+alias ControlOverlayFn = fn Node*(Node* root);
+alias ControlDrawFn = fn void(Node* root, xray::ScreenBuffer* buf, sz repaint_ms);
 // PixelAreaFn returns the area, in layout pixels, to solve a tree in: the
 // whole window for the alt screen (alt), or only what an inline tree needs.
 alias PixelAreaFn = fn xray::Rect(xray::Node* root, bool alt);
@@ -270,6 +272,10 @@ struct Program {
 	// A backend reads what it needs from the frame here — the GUI collects
 	// its window drag handles — so the terminal links none of that.
 	DrawHook on_draw;
+	// Installed only on programs that start remote control. Direct tree
+	// rendering and embedded surfaces leave the command processor unlinked.
+	ControlOverlayFn control_overlay;
+	ControlDrawFn control_draw;
 	// pixel_area, when set, makes draw() lay out in layout_metrics' pixels.
 	PixelAreaFn pixel_area;
 	// Cached window size (including pixel dimensions) used to convert
