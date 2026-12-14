@@ -12,6 +12,9 @@
 	],
 	"c-sources": ["../../milktea/tty_winsize.c"],
 	"targets": {
+		"ios-aarch64": {},
+		"ios-aarch64-sim": {},
+		"ios-x64-sim": {},
 		"macos-aarch64": { "cflags": "-mmacosx-version-min=11.0" },
 		"macos-x64": { "cflags": "-mmacosx-version-min=11.0" },
 		"linux-x64": {},

@@ -1,7 +1,7 @@
 # Embedding Milktea
 
 The host owns the GPU, window and event loop. The C3 package needs
-`--libdir lib --lib milktea_embed --lib milktea`. On macOS it uses CoreText.
+`--libdir lib --lib milktea_embed --lib milktea`. macOS and iOS use CoreText.
 The Linux targets use FreeType and fontconfig with the FreeType headers under
 `/usr/include/freetype2`. The C binding and graphics examples build separately.
 

@@ -11,6 +11,9 @@
 		"milktea"
 	],
 	"targets": {
+		"ios-aarch64": { "c-sources": ["../../gui/fonts_macos.m"] },
+		"ios-aarch64-sim": { "c-sources": ["../../gui/fonts_macos.m"] },
+		"ios-x64-sim": { "c-sources": ["../../gui/fonts_macos.m"] },
 		"macos-aarch64": {
 			"cflags": "-mmacosx-version-min=14.0",
 			"c-sources": [
