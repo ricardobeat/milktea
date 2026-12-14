@@ -394,8 +394,8 @@
     "examples/images": {
       "type": "executable",
       "sources": ["examples/images/**", "examples/lib/stb_image.c3"],
-      "c-sources": ["examples/lib/stb_image_impl.c"],
       "opt": "Os",
+      "c-sources": ["examples/lib/stb_image_impl.c"],
       "strip-unused": true
     },
     "examples/images-gui": {

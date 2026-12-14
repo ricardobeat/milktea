@@ -69,6 +69,20 @@ OVERRIDES = {
     "clock": {"extra_dirs": ["xray"]},
     "spinners": {"extra_dirs": ["tgp"]},
     "nineslice": {"extra_dirs": ["tgp"]},
+    "images": {
+        "sources": ["examples/images/**", "examples/lib/stb_image.c3"],
+        "c_sources": ["examples/lib/stb_image_impl.c"],
+    },
+    "images-gui": {
+        "sources": [
+            "gui/**",
+            "examples/images/images.c3",
+            "examples/images-gui/**",
+            "examples/lib/stb_image.c3",
+        ],
+        "c_sources": GUI_C_SOURCES + ["examples/lib/stb_image_impl.c"],
+        "c_include_dirs": GUI_INCLUDE_DIRS,
+    },
     "squiggle": {"extra_dirs": ["tgp"]},
     # The dialogs' rounded outlines are cut by nineslice's slicer.
     "flappybird": {
