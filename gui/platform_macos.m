@@ -11,9 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-// The window, from gui/backend.m. This weak stand-in answers null when the
-// fonts are linked without it (gui/embed.c3), which makes every window call
-// here do nothing.
+// Native field tests link this unit without a window backend.
 __attribute__((weak)) const void *mt_window(void) { return NULL; }
 
 static NSWindow *window(void) { return (__bridge NSWindow *)mt_window(); }

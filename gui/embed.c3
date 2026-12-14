@@ -29,8 +29,8 @@
 //   CMD_CLIP   a scissor rect for what follows, device pixels from the top
 //              left; w <= 0 lifts it.
 //
-// The shaders milktea's own window uses for both kinds are in gui/backend.m
-// (Metal) and gui/backend_linux.c (GLSL): QUAD_VS, QUAD_FS and DECOR_FS. A
+// The shaders milktea's own window uses for both kinds are in gui/shaders_metal.h
+// (Metal) and gui/shaders_glsl.h (GLSL): QUAD_VS, QUAD_FS and DECOR_FS. A
 // host can take them as they are. They write premultiplied alpha, and what a
 // frame leaves untouched stays clear, so a frame composites over the host's
 // picture with (ONE, ONE_MINUS_SRC_ALPHA).
@@ -49,12 +49,12 @@ import std::os::env;
 
 // EmbedOptions sizes the text. Zero fields take the defaults shown.
 struct EmbedOptions {
-	String font;   // a font file or name; "" is $MILKTEA_FONT, then the system's monospace
+	String font;   // optional proportional UI face
 	int font_size; // points (14)
 	int cell_w;    // a text cell, points (8)
 	int cell_h;    // (17)
 	float scale;   // device pixels per point (1)
-	String mono_font;
+	String mono_font; // grid face, defaults to $MILKTEA_FONT or system monospace
 	milktea::ClipboardWriteFn write;
 	milktea::ClipboardReadFn read;
 }
@@ -131,6 +131,7 @@ fn double embed_advance(uint cp) @local => (double)atlas_glyph(Face.LABEL, cp).a
 
 fn void Embed.init(&self, EmbedOptions o = {}) {
 	xray::enable_paint_recording();
+	assert(!self.program);
 	self.program = mem::new(milktea::Program);
 	self.program.record_paint = true;
 	self.program.pixel_area = &embed_area;
@@ -146,6 +147,11 @@ fn void Embed.configure(&self, EmbedOptions o) {
 	if (o.cell_w < 1) o.cell_w = 8;
 	if (o.cell_h < 1) o.cell_h = 17;
 	if (o.scale <= 0) o.scale = 1;
+	// Hosts may reconfigure from their previous options, including borrowed strings.
+	if (o.font.len) o.font = o.font.copy(mem);
+	if (o.mono_font.len) o.mono_font = o.mono_font.copy(mem);
+	if (self.opts.font.len) mem::free(self.opts.font.ptr);
+	if (self.opts.mono_font.len) mem::free(self.opts.mono_font.ptr);
 	self.opts = o;
 	self.@active() {
 		String spec = o.mono_font;
@@ -288,7 +294,7 @@ fn bool Embed.needs_redraw(&self) {
 			if (msg.kind != NONE) self.dispatch(msg);
 		}
 	};
-	return !self.quit && (self.dirty || (self.deadline > 0 && milktea::time_ms() >= self.deadline));
+	return !self.quit && (self.dirty || p.redraw_wanted || (self.deadline > 0 && milktea::time_ms() >= self.deadline));
 }
 
 fn sz Embed.delay(&self) {
@@ -296,7 +302,7 @@ fn sz Embed.delay(&self) {
 	foreach (timer : self.program.timers) {
 		if (timer.active && (!next || timer.deadline_ms < next)) next = timer.deadline_ms;
 	}
-	if (self.dirty) return 1;
+	if (self.dirty || self.program.redraw_wanted) return 1;
 	return next ? math::max(next - milktea::time_ms(), (sz)1) : 0;
 }
 
@@ -319,6 +325,7 @@ fn EmbedFrame Embed.draw(&self, EmbedBuilder build = null, void* data = null) {
 	EmbedFrame frame;
 	self.@active() {
 		self.dirty = false;
+		p.redraw_wanted = false;
 		p.frame_no++;
 		milktea::View v;
 		if (build) {
@@ -330,6 +337,11 @@ fn EmbedFrame Embed.draw(&self, EmbedBuilder build = null, void* data = null) {
 		} else {
 			assert(self.attached);
 			v = p.draw_model(self.model);
+		}
+		if (!v.cells.ptr) {
+			p.click_targets.clear();
+			p.cancel_press();
+			if (xray::g_focus_runtime) xray::g_focus_runtime.free();
 		}
 		// Target ids are allocated from the view pool, but input arrives later.
 		xray::ClickTarget[] targets = p.click_targets.array_view();
@@ -392,6 +404,8 @@ fn void Embed.free(&self) {
 		p.close_send();
 	};
 	if (self.target_names.len) mem::free(self.target_names);
+	if (self.opts.font.len) mem::free(self.opts.font.ptr);
+	if (self.opts.mono_font.len) mem::free(self.opts.mono_font.ptr);
 	self.uploaded.free();
 	mem::free(p);
 	*self = {};
@@ -402,7 +416,11 @@ Embed default_embed @local;
 fn void embed_setup(EmbedOptions o = {}) {
 	// Preserve the original single-font API.
 	if (!o.mono_font.len) o.mono_font = o.font;
-	if (default_embed.program) { default_embed.configure(o); } else { default_embed.init(o); }
+	if (default_embed.program) {
+		default_embed.configure(o);
+	} else {
+		default_embed.init(o);
+	}
 }
 
 fn milktea::Node* existing_node(void* data) @local => (milktea::Node*)data;

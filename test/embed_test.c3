@@ -4,8 +4,9 @@ import milktea_gui;
 import xray;
 
 struct Counter (milktea::Model) {
-	sz clicks, keys;
-	bool animate, destroyed;
+	sz clicks, keys, ticks;
+	milktea::Tween transition;
+	bool animate, destroyed, empty;
 }
 
 fn milktea::Cmd Counter.init(&self) @dynamic {
@@ -15,6 +16,8 @@ fn milktea::Cmd Counter.init(&self) @dynamic {
 
 fn milktea::Cmd Counter.update(&self, milktea::Msg msg) @dynamic {
 	if (msg.kind == KEY) self.keys++;
+	if (msg.kind == TICK) self.ticks++;
+	if (msg.kind == FOCUS) return milktea::tick(0);
 	return null;
 }
 
@@ -30,9 +33,11 @@ fn void click(void* data, String id, sz x, sz y) {
 fn xray::Node* Counter.view(&self) @dynamic {
 	assert(milktea::layout_metrics().pixels);
 	assert(milktea::layout_area().w == 200);
+	if (self.empty) return null;
 	if (self.clicks) assert(milktea::is_focused(self));
 	xray::Node* node = milktea::text("Press").id("counter").ref(self).focusable().on_click(&click);
 	if (self.animate) node.animate(30);
+	self.transition.value();
 	return node;
 }
 
@@ -61,6 +66,17 @@ fn void main() {
 	first.animate = false;
 	assert(!a.draw().repaint_ms);
 	assert(!milktea::layout_metrics().pixels);
+	first.transition = milktea::tween(0, 1000);
+	first.transition.update(1);
+	assert(a.draw().repaint_ms > 0);
+	first.transition.set(1);
+	assert(!a.draw().repaint_ms);
+	a.event({ .kind = FOCUS });
+	assert(a.needs_redraw() && first.ticks == 1 && !second.ticks);
+	first.empty = true;
+	assert(!a.draw().vertices.len);
+	a.event({ .kind = MOUSE, .mouse = { .button = MOUSE_LEFT, .action = MOUSE_PRESS, .px = 2, .py = 2 } });
+	assert(first.clicks == 1);
 	a.free();
 	b.free();
 	assert(first.destroyed && second.destroyed);
