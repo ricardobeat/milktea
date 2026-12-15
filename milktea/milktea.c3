@@ -230,6 +230,7 @@ alias PixelAreaFn = fn xray::Rect(xray::Node* root, bool alt);
 // Enables sequential multi-instance use and proper testability.
 struct Program {
 	bool record_paint;
+	bool event_consumed;
 	xray::LayoutMetrics layout_metrics;
 	xray::Rect layout_area;
 	Model model;
@@ -548,6 +549,12 @@ alias ClockFn = fn sz();
 // Safe because only one program can run at a time (one terminal).
 Program* g_program = null;
 
+// Mark an event handled by a model or callback so an embedding host can
+// skip its own binding. This is independent of redraws and returned commands.
+fn void consume_event() {
+	if (g_program) g_program.event_consumed = true;
+}
+
 // screen_width and screen_height report the terminal size currently tracked by
 // the running program, so models do not need to store it themselves. The size
 // is refreshed on startup and on every WINDOW_SIZE change.
@@ -760,6 +767,17 @@ fn bool is_focused_named(String id) => xray::focus_is_named(id);
 // has_focus reports whether any node has focus.
 fn bool has_focus() => xray::focus_any();
 
+// Follow the tree's Tab order for another navigation binding. A pending
+// pointer release must not activate the control the keyboard just left.
+fn bool step_focus(bool backwards = false) {
+	if (!xray::g_focus_runtime || !xray::g_focus_runtime.step(backwards)) return false;
+	end_drag();
+	dispatch_hover(-1, -1);
+	consume_event();
+	request_redraw();
+	return true;
+}
+
 // dispatch_focus_key moves focus on Tab and Shift-Tab when the last frame had
 // anything focusable. Returns true when it took the key, which then does not
 // reach update().
@@ -771,7 +789,7 @@ fn bool dispatch_focus_key(KeyMsg k) {
 		return true;
 	}
 	if (!xray::g_focus_runtime) return false;
-	if (k.code == TAB) return xray::g_focus_runtime.step(k.shift);
+	if (k.code == TAB) return step_focus(k.shift);
 	if (k.action == KEY_PRESS && (k.code == ENTER || (k.code == RUNE && k.rune == ' '))) {
 		if (g_program) g_program.stamp_now();
 		return xray::activate_focus();

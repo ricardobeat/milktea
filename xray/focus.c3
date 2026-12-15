@@ -19,6 +19,7 @@ import std::core::mem;
 // allocator held the node's id.
 struct FocusTarget {
 	Rect rect;
+	Role role;
 	char[64] name;
 	char name_len;
 	ClickFn activate;
@@ -126,6 +127,12 @@ fn sz focused_index() @private {
 	return -1;
 }
 
+// Hosts can use the current role to decide when to enable text entry.
+fn Role focused_role() {
+	sz i = focused_index();
+	return i >= 0 ? g_focus.targets[i].role : NONE;
+}
+
 // collect appends every focusable node with an id, in paint order, which is
 // Tab order. A node that blocks the pointer drops everything collected
 // before it, since a modal covers those, and traps focus.
@@ -136,7 +143,8 @@ fn void collect(Node* n) @private {
 		g_focus.trapped = true;
 	}
 	if (n.can_focus && (n.id_str.len > 0 || n.id_ptr != null)) {
-		FocusTarget t = { .rect = n.computed_rect, .id_ptr = n.id_ptr, .activate = n.on_activate_fn, .item_index = n.item_index };
+		FocusTarget t = { .rect = n.computed_rect, .role = n.role_value, .id_ptr = n.id_ptr,
+			.activate = n.on_activate_fn, .item_index = n.item_index };
 		usz len = n.id_str.len < t.name.len ? n.id_str.len : t.name.len;
 		t.name[:len] = n.id_str[:len];
 		t.name_len = (char)len;

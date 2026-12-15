@@ -38,6 +38,10 @@ enum Face : char {
 	LABEL,
 }
 
+// Fill width * height bytes of coverage, one row at a time. Return 1 on
+// success, 0 for a missing glyph or the negative buffer size to retry.
+alias RasterizeFn = fn int(void* data, Face face, uint cp, int pixel_height, MtGlyphInfo* info, char[] pixels);
+
 struct Atlas {
 	char[] pixels;
 	int w;
@@ -51,6 +55,9 @@ struct Atlas {
 	uint version;
 	HashMap{ulong, Glyph} glyphs;
 	void*[3] faces;
+	RasterizeFn rasterize;
+	void* font_data;
+	int text_height, rule_height;
 	char[] scratch;
 }
 
@@ -94,6 +101,8 @@ fn void atlas_free() @private {
 	if (a != null) mt_font_close(a);
 	if (b != null && b != a) mt_font_close(b);
 	g_atlas.faces = {};
+	g_atlas.rasterize = null;
+	g_atlas.font_data = null;
 	if (g_atlas.pixels.ptr) mem::free(g_atlas.pixels);
 	g_atlas.pixels = {};
 	if (g_atlas.scratch.ptr) mem::free(g_atlas.scratch);
@@ -127,22 +136,29 @@ fn bool atlas_place(int w, int h, int* x, int* y) @private {
 	return true;
 }
 
+fn int raster_glyph(Face face, uint cp, MtGlyphInfo* info) @local {
+	void* font = g_atlas.faces[(int)face];
+	if (font) return mt_font_glyph(font, cp, info, g_atlas.scratch.ptr, (int)g_atlas.scratch.len);
+	if (!g_atlas.rasterize) return 0;
+	int height = face == RULE ? g_atlas.rule_height : g_atlas.text_height;
+	return g_atlas.rasterize(g_atlas.font_data, face, cp, height, info, g_atlas.scratch);
+}
+
 // atlas_glyph returns cp in the given face, rasterising it on first use.
 fn Glyph atlas_glyph(Face face, uint cp) @private {
 	ulong key = (ulong)face << 32 | cp;
 	if (try g = g_atlas.glyphs.get(key)) return g;
 	Glyph g = { .missing = true };
-	void* font = g_atlas.faces[(int)face];
-	if (font == null) return g;
 	if (g_atlas.scratch.len == 0) g_atlas.scratch = mem::new_array(char, 64 * 64);
 	MtGlyphInfo info;
-	int rc = mt_font_glyph(font, cp, &info, g_atlas.scratch.ptr, (int)g_atlas.scratch.len);
+	int rc = raster_glyph(face, cp, &info);
 	if (rc < 0) {
+		if (rc < -(ATLAS_WIDTH * ATLAS_MAX_HEIGHT)) return g;
 		mem::free(g_atlas.scratch);
 		g_atlas.scratch = mem::new_array(char, (sz)-rc);
-		rc = mt_font_glyph(font, cp, &info, g_atlas.scratch.ptr, (int)g_atlas.scratch.len);
+		rc = raster_glyph(face, cp, &info);
 	}
-	if (rc > 0) {
+	if (rc > 0 && info.w >= 0 && info.h >= 0 && (sz)info.w * info.h <= g_atlas.scratch.len) {
 		g = { .w = info.w, .h = info.h, .off_x = info.off_x, .off_y = info.off_y, .advance = info.advance };
 		if (info.w > 0 && info.h > 0) {
 			int x;

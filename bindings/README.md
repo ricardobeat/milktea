@@ -21,9 +21,37 @@ ui.attach(&model);
 
 Forward messages with `ui.event(msg)`, using local points for mouse px and py.
 Use `ui.text_input(utf8)` for committed text and `ui.pointer()` for the cursor.
-Supply clipboard callbacks in EmbedOptions. Change DPI or fonts with
-`ui.configure(options)`. Pass a family or path in `.font` for proportional
+Both input functions return true when the surface handles the event. Forward
+unhandled events to the rest of the application. Focus navigation, activation,
+pointer hits (including `.block_pointer()`) and captured drags count automatically.
+In an update or callback, call `milktea::consume_event()` when handling a shortcut
+or editing text. Returning a command alone doesn't claim an event. Text input
+delivers every codepoint and reports whether any was handled. To check a point
+against the last rendered tree without dispatching, use `ui.hit_test(x, y)`.
+Use `ui.wants_text()` to reserve printable keys while a `TEXT_FIELD` has
+focus. For additional keyboard navigation bindings, `milktea::step_focus()`
+and `milktea::step_focus(true)` follow the same order as Tab and Shift-Tab.
+
+Supply clipboard callbacks in EmbedOptions. Use `ui.resize(width, height, scale)`
+for a size or DPI change. Repeating the current values costs no redraw. Change
+fonts with `ui.configure(options)`. Pass a family or path in `.font` for proportional
 text and `.mono_font` for grid text.
+
+For a fixed-width bitmap font, supply one-bit rows in codepoint order. The
+leftmost pixel is the high bit and each row begins on a byte boundary. Keep
+the font and its rows alive until the surface changes fonts or is freed.
+
+```c3
+milktea_gui::BitmapFont font = { .rows = rows, .first = 32, .width = 8, .height = 8 };
+ui.configure(font.options());
+```
+
+For other formats, set `EmbedOptions.rasterize` and the borrowed `.font_data`.
+The callback receives the face, codepoint and device pixel height. Fill
+`MtGlyphInfo` and write one byte of coverage per pixel in row order. Return 1
+on success, 0 for a missing glyph, or the negative required capacity to retry.
+Each surface can use a different font. An explicit `.font` still selects a
+native face for proportional labels.
 
 On each event or scheduled wake, call `ui.needs_redraw()` to pump timers and
 messages. When true, use `ui.draw()` and `ui.glyphs()`. A host managing its own
@@ -35,7 +63,8 @@ when sending messages from a worker.
 Frame slices are borrowed until the next draw, reconfiguration or teardown.
 Upload the single-channel atlas when its version changes. For each image in
 `frame.uploads`, call `ui.ack_upload(img.id, img.version)` after a successful
-upload. Retry failed uploads before presenting. Drop cached textures on device
+upload. Retry failed uploads before presenting. After evicting an image, call
+`ui.forget_upload(id)` so a later frame can request it again. Drop cached textures on device
 loss and call `ui.reset_textures()`. The host owns texture destruction.
 See [the frame contract](../gui/embed.c3) for command order and blending.
 
@@ -54,6 +83,7 @@ The first command produces `build/embed/milktea.a`. Include
 `mt_embed_create` as in [the C test](../test/embed_host.c), or link a C3
 model factory into the archive as in [counter.c3](examples/counter.c3).
 The Makefile shows the platform linker flags.
+The mouse, key, text and focus functions return the same handled flag as C3.
 
 Build a single example with `make -C bindings sokol`, `glfw` or `raylib`.
 Run the matching binary in `build/embed/`. Click **Add one** or press Space.

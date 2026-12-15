@@ -18,8 +18,13 @@ int main(void) {
     assert(mt_embed_draw(s, &frame));
     assert(frame.width == 400 && frame.height == 160 && frame.vertex_count > 0);
     assert(frame.atlas && frame.atlas_version && frame.command_count);
-    mt_embed_mouse(s, 2, 2, MT_LEFT, MT_PRESS, 0, 0, 0);
-    mt_embed_mouse(s, 2, 2, MT_LEFT, MT_RELEASE, 0, 0, 0);
+    assert(!mt_embed_wants_text(s));
+    assert(!mt_embed_mouse(s, -1, -1, MT_LEFT, MT_PRESS, 0, 0, 0));
+    assert(mt_embed_mouse(s, 2, 2, MT_LEFT, MT_PRESS, 0, 0, 0));
+    assert(mt_embed_mouse(s, -1, -1, MT_LEFT, MT_RELEASE, 0, 0, 0));
+    assert(count == 0 && !mt_embed_key(s, MT_F1, 0, 0, MT_KEY_PRESS));
+    assert(mt_embed_mouse(s, 2, 2, MT_LEFT, MT_PRESS, 0, 0, 0));
+    assert(mt_embed_mouse(s, 2, 2, MT_LEFT, MT_RELEASE, 0, 0, 0));
     assert(count == 1 && mt_embed_dirty(s));
     mt_embed_destroy(s);
 }

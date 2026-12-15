@@ -43,18 +43,21 @@ bool mt_embed_dirty(MtSurface *);
 bool mt_embed_quit(MtSurface *);
 void mt_embed_invalidate(MtSurface *);
 int mt_embed_pointer(MtSurface *);
+bool mt_embed_wants_text(MtSurface *);
 // Frame memory is borrowed until the next draw, reconfiguration or destruction.
 // repaint_ms == 0 means wait for input. Upload the atlas when its version changes.
 bool mt_embed_draw(MtSurface *, MtFrame *);
 const uint8_t *mt_embed_image(MtSurface *, ptrdiff_t index, uint32_t *id,
                               uint32_t *version, int *width, int *height);
 void mt_embed_ack(MtSurface *, uint32_t id, uint32_t version);
+void mt_embed_forget(MtSurface *, uint32_t id);
 void mt_embed_reset_textures(MtSurface *);
-void mt_embed_mouse(MtSurface *, int x, int y, int button, int action,
+// Input returns true when handled by this surface.
+bool mt_embed_mouse(MtSurface *, int x, int y, int button, int action,
                     float scroll_x, float scroll_y, int mods);
-void mt_embed_key(MtSurface *, int code, uint32_t rune, int mods, int action);
-void mt_embed_text(MtSurface *, const char *utf8);
-void mt_embed_focus(MtSurface *, bool focused);
+bool mt_embed_key(MtSurface *, int code, uint32_t rune, int mods, int action);
+bool mt_embed_text(MtSurface *, const char *utf8);
+bool mt_embed_focus(MtSurface *, bool focused);
 
 // Nodes last for one build. The host owns actions through the next draw.
 MtNode *mt_embed_text_node(const char *utf8);

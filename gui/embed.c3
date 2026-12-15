@@ -57,6 +57,46 @@ struct EmbedOptions {
 	String mono_font; // grid face, defaults to $MILKTEA_FONT or system monospace
 	milktea::ClipboardWriteFn write;
 	milktea::ClipboardReadFn read;
+	RasterizeFn rasterize; // optional grid font, also used for labels unless .font is set
+	void* font_data; // borrowed by rasterize until reconfiguration or free
+}
+
+// Fixed-width, one-bit glyphs in codepoint order. Each row starts on a byte
+// boundary with the leftmost pixel in the high bit. Keep the font and rows
+// alive for as long as an Embed uses its options.
+struct BitmapFont {
+	char[] rows;
+	uint first;
+	int width, height;
+}
+
+fn EmbedOptions BitmapFont.options(&self) {
+	assert(self.width > 0 && self.height > 0);
+	return { .cell_w = self.width, .cell_h = self.height, .font_size = self.height,
+		.rasterize = &bitmap_glyph, .font_data = self };
+}
+
+fn int bitmap_glyph(void* data, Face face, uint cp, int height, MtGlyphInfo* info, char[] pixels) @local {
+	BitmapFont* font = data;
+	sz stride = ((sz)font.width + 7) / 8;
+	sz bytes = stride * font.height;
+	sz count = font.rows.len / bytes;
+	sz index = (sz)cp - font.first;
+	if (index < 0 || index >= count) index = (sz)'?' - font.first;
+	if (index < 0 || index >= count || height < 1 || height > ATLAS_MAX_HEIGHT) return 0;
+	sz width = math::max((sz)1, ((sz)font.width * height + font.height / 2) / font.height);
+	if (width > ATLAS_WIDTH) return 0;
+	if (pixels.len < width * height) return -(int)(width * height);
+	char[] rows = font.rows[index * bytes : bytes];
+	for (sz y = 0; y < height; y++) {
+		sz row = (y * font.height / height) * stride;
+		for (sz x = 0; x < width; x++) {
+			sz bit = x * font.width / width;
+			pixels[y * width + x] = rows[row + bit / 8] & (0x80 >> (bit % 8)) ? 255 : 0;
+		}
+	}
+	*info = { .w = (int)width, .h = height, .advance = (int)width };
+	return 1;
 }
 
 // EmbedFrame is one drawn frame. It points into the painter's lists and is
@@ -143,6 +183,11 @@ fn void Embed.init(&self, EmbedOptions o = {}) {
 
 // Change fonts or backing scale without losing the model or input state.
 fn void Embed.configure(&self, EmbedOptions o) {
+	configure_fonts(self, o);
+	set_size(self, self.program.layout_area.w, self.program.layout_area.h);
+}
+
+fn void configure_fonts(Embed* self, EmbedOptions o) @local {
 	if (o.font_size < 1) o.font_size = 14;
 	if (o.cell_w < 1) o.cell_w = 8;
 	if (o.cell_h < 1) o.cell_h = 17;
@@ -154,15 +199,23 @@ fn void Embed.configure(&self, EmbedOptions o) {
 	if (self.opts.mono_font.len) mem::free(self.opts.mono_font.ptr);
 	self.opts = o;
 	self.@active() {
-		String spec = o.mono_font;
-		if (!spec.len) spec = env::tget_var("MILKTEA_FONT") ?? "";
-		ZString z = spec.zstr_tcopy();
 		float size = math::round((float)o.font_size * o.scale);
-		void* text = mt_font_open(z, size, 0);
+		float rule_size = (float)o.cell_h * o.scale;
 		bool split = o.font_size != o.cell_h;
-		void* rule = split ? mt_font_open(z, (float)o.cell_h * o.scale, 0) : text;
+		void* text, rule;
+		if (!o.rasterize) {
+			String spec = o.mono_font;
+			if (!spec.len) spec = env::tget_var("MILKTEA_FONT") ?? "";
+			ZString z = spec.zstr_tcopy();
+			text = mt_font_open(z, size, 0);
+			rule = split ? mt_font_open(z, rule_size, 0) : text;
+		}
 		void* label = o.font.len ? mt_font_open(o.font.zstr_tcopy(), size, 0) : null;
 		atlas_set_faces(text, rule, label);
+		g_atlas.rasterize = o.rasterize;
+		g_atlas.font_data = o.font_data;
+		g_atlas.text_height = (int)size;
+		g_atlas.rule_height = (int)math::round(rule_size);
 		g_paint.scale = o.scale;
 		g_paint.cell_w = o.cell_w;
 		g_paint.cell_h = o.cell_h;
@@ -174,7 +227,6 @@ fn void Embed.configure(&self, EmbedOptions o) {
 		self.program.layout_metrics = xray::pixel_metrics(o.cell_w, o.cell_h);
 		if (label) self.program.layout_metrics.label_advance = &embed_advance;
 	};
-	self.resize(self.program.layout_area.w, self.program.layout_area.h);
 }
 
 fn CellFit embed_fit(EmbedOptions o, Face face, int font_size) @local {
@@ -188,7 +240,20 @@ fn CellFit embed_fit(EmbedOptions o, Face face, int font_size) @local {
 	return fit;
 }
 
-fn void Embed.resize(&self, sz width, sz height) {
+// A host can supply the current size and backing scale every frame. Change
+// them together so the model only receives the final window size.
+fn void Embed.resize(&self, sz width, sz height, float scale = 0) {
+	if (scale > 0 && scale != self.opts.scale) {
+		EmbedOptions opts = self.opts;
+		opts.scale = scale;
+		configure_fonts(self, opts);
+	} else if (width == self.program.layout_area.w && height == self.program.layout_area.h) {
+		return;
+	}
+	set_size(self, width, height);
+}
+
+fn void set_size(Embed* self, sz width, sz height) @local {
 	milktea::Program* p = self.program;
 	p.layout_area = xray::new_rect(0, 0, math::max(width, (sz)0), math::max(height, (sz)0));
 	p.cached_ws.ws_col = (ushort)math::max(width / self.opts.cell_w, (sz)1);
@@ -206,7 +271,7 @@ fn void Embed.attach(&self, milktea::Model model) {
 		if (&model.init) self.commands(model.init());
 		if (!self.quit && &model.on_mount) model.on_mount();
 	};
-	self.resize(self.program.layout_area.w, self.program.layout_area.h);
+	set_size(self, self.program.layout_area.w, self.program.layout_area.h);
 }
 
 fn void Embed.commands(&self, milktea::Cmd cmd) {
@@ -222,18 +287,29 @@ fn void Embed.commands(&self, milktea::Cmd cmd) {
 	}
 }
 
-fn void Embed.dispatch(&self, milktea::Msg msg) {
-	if (self.quit) return;
+// Query the last drawn tree. Bare text and empty space let the pointer through.
+fn bool Embed.hit_test(&self, sz x, sz y) {
+	foreach (t : self.program.click_targets.array_view()) if (t.rect.contains(x, y)) return true;
+	foreach (t : self.focus.targets.array_view()) if (t.rect.contains(x, y)) return true;
+	return false;
+}
+
+fn bool Embed.dispatch(&self, milktea::Msg msg) {
+	if (self.quit) return false;
+	bool previous = self.program.event_consumed;
+	defer self.program.event_consumed = previous;
+	self.program.event_consumed = false;
 	self.dirty = true;
 	self.program.stamp_now();
 	switch (msg.kind) {
 		case QUIT:
 			self.quit = true;
-			return;
+			return true;
 		case KEY:
-			if (milktea::dispatch_focus_key(msg.key)) return;
+			if (milktea::dispatch_focus_key(msg.key)) return true;
 		case MOUSE:
 			milktea::MouseMsg* m = &msg.mouse;
+			if (self.program.pressing || self.hit_test(m.px, m.py)) milktea::consume_event();
 			m.col = xray::floor_cell(m.px, self.opts.cell_w);
 			m.row = xray::floor_cell(m.py, self.opts.cell_h);
 			milktea::dispatch_hover(m.px, m.py);
@@ -243,7 +319,7 @@ fn void Embed.dispatch(&self, milktea::Msg msg) {
 			}
 			if (m.action == MOUSE_RELEASE && m.button == MOUSE_LEFT) milktea::dispatch_release(m.px, m.py);
 			if (m.action == MOUSE_MOTION && self.program.pressing) milktea::dispatch_drag(m.px, m.py);
-			if (milktea::dispatch_scroll(*m)) return;
+			if (milktea::dispatch_scroll(*m)) return true;
 		case BLUR:
 			self.program.cancel_press();
 			milktea::dispatch_hover(-1, -1);
@@ -253,29 +329,44 @@ fn void Embed.dispatch(&self, milktea::Msg msg) {
 		default:
 	}
 	if (self.attached) self.commands(self.model.update(msg));
+	return self.program.event_consumed || self.quit;
 }
 
 // Mouse coordinates are local points. Pass (-1,-1) for pointer leave.
-fn void Embed.event(&self, milktea::Msg msg) {
-	self.@active() { self.dispatch(msg); };
+// True if the tree or model took this event. Otherwise the host can use it.
+fn bool Embed.event(&self, milktea::Msg msg) {
+	bool consumed;
+	self.@active() { consumed = self.dispatch(msg); };
+	return consumed;
 }
 
-fn void Embed.text_input(&self, String text) {
+// Deliver every codepoint, even after the first handled one.
+fn bool Embed.text_input(&self, String text) {
+	bool consumed;
 	self.@active() {
 		for (sz i = 0; i < text.len;) {
 			uint cp;
 			sz n = utf8::decode(text[i..], &cp);
 			if (n < 1) break;
-			self.dispatch({ .kind = KEY, .key = { .code = RUNE, .rune = cp } });
+			if (self.dispatch({ .kind = KEY, .key = { .code = RUNE, .rune = cp } })) consumed = true;
 			i += n;
 		}
 	};
+	return consumed;
 }
 
 fn xray::PointerShape Embed.pointer(&self) {
 	xray::PointerShape shape;
 	self.@active() { shape = milktea::pointer_at(self.program.hover_prev_col, self.program.hover_prev_row); };
 	return shape;
+}
+
+// A host that receives physical keys before committed text can reserve those
+// keys for the focused editor without synthesizing characters from key codes.
+fn bool Embed.wants_text(&self) {
+	bool wants;
+	self.@active() { wants = xray::focused_role() == TEXT_FIELD; };
+	return wants;
 }
 
 // Pump queued messages and timers before deciding whether to build a view.
@@ -307,6 +398,12 @@ fn sz Embed.delay(&self) {
 }
 
 fn void Embed.ack_upload(&self, uint id, uint version) => self.uploaded.set(id, version);
+
+// The host evicted one texture. Request its pixels again when it reappears.
+fn void Embed.forget_upload(&self, uint id) {
+	self.uploaded.remove(id);
+	self.dirty = true;
+}
 
 fn void Embed.reset_textures(&self) {
 	self.uploaded.clear();
