@@ -1,3 +1,8 @@
+module embed_test_feature;
+
+<* Builds the embed test, which needs milktea_gui linked in. *>
+$featdef EMBED_TEST;
+
 module embed_test @feat(EMBED_TEST);
 import milktea;
 import milktea_gui;
