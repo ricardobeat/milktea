@@ -13,6 +13,10 @@ Five modules. Each has one job.
   `gui/embed.c3` is the same painter for a program that draws milktea itself:
   it returns the quads, decorations and glyph atlas instead of drawing them.
   `lib/milktea_embed.c3l` builds just that, without `backend.m` or sokol.
+  `lib/milktea_sokol.c3l` (`sokol/painter.c3`) draws an embed's frames with
+  the host's own sokol_gfx, inside the host's render pass: for games that
+  already use sokol. It speaks the sokol-c3 bindings, so it builds against the
+  host's sokol, not `vendor/sokol`.
 
 User-facing docs cover the API in depth — this file only adds what they don't:
 

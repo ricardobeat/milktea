@@ -37,11 +37,6 @@ struct MtEvent {
 	CInt phase;
 }
 
-const uint MOD_SHIFT = 0x1;
-const uint MOD_CTRL = 0x2;
-const uint MOD_ALT = 0x4;
-const uint MOD_SUPER = 0x8;
-
 alias MtVoidFn = fn void();
 alias MtEventFn = fn void(MtEvent* e);
 
