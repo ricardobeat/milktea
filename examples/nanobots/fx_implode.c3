@@ -139,7 +139,7 @@ fn void implode_render(void* raw) {
 		sz row = (sz)p.y;
 		if (col < 0 || col >= self.w) continue;
 		if (row < 0 || row >= self.h) continue;
-		xray::Color c = gradient_color(self, p.col);
+		milktea::Color c = gradient_color(self, p.col);
 		float heat;
 		if (s.crt_stage == 0) {
 			heat = 0.30f + 0.45f * (s.crt_swell - 1.0f) / (SWELL_MAX - 1.0f);
@@ -159,7 +159,7 @@ fn void implode_render(void* raw) {
 		sz dr = (sz)s.line_y;
 		if (dc >= 0 && dc < self.w && dr >= 0 && dr < self.h) {
 			float v = s.crt_dot;
-			xray::Color dcol = color::rgb(
+			milktea::Color dcol = color::rgb(
 				(char)(255.0f * v), (char)(255.0f * v), (char)(235.0f * v));
 			xray::Style ds2 = xray::default_style().set_fg(dcol).set_bg(color::transparent());
 			sb.set_cell((sz)dc, (sz)dr, xray::new_cell("\u25AA", 1, ds2));

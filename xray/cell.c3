@@ -1,5 +1,7 @@
 module xray;
 
+import dye;
+
 import std::core::dstring;
 
 // ============================================================
@@ -17,9 +19,9 @@ bitstruct Attrs : char {
 }
 
 struct Style {
-	Color fg;
-	Color bg;
-	Color underline_color;
+	dye::Color fg;
+	dye::Color bg;
+	dye::Color underline_color;
 	Attrs attrs;
 }
 
@@ -30,8 +32,8 @@ fn Style default_style() {
 }
 
 fn bool Style.is_empty(&self) {
-	return (self.fg.is_none() || self.fg.kind == ColorKind.TRANSPARENT)
-		&& (self.bg.is_none() || self.bg.kind == ColorKind.TRANSPARENT)
+	return (self.fg.is_none() || self.fg.kind == dye::ColorKind.TRANSPARENT)
+		&& (self.bg.is_none() || self.bg.kind == dye::ColorKind.TRANSPARENT)
 		&& self.underline_color.is_none() && !self.attrs.bold
 		&& !self.attrs.dim
 		&& !self.attrs.italic
@@ -46,13 +48,13 @@ fn bool Style.eq(&self, Style other) {
 		&& self.attrs == other.attrs;
 }
 
-fn Style Style.set_fg(self, Color c) {
+fn Style Style.set_fg(self, dye::Color c) {
 	Style s = self;
 	s.fg = c;
 	return s;
 }
 
-fn Style Style.set_bg(self, Color c) {
+fn Style Style.set_bg(self, dye::Color c) {
 	Style s = self;
 	s.bg = c;
 	return s;
@@ -64,7 +66,7 @@ fn Style Style.transparent_bg(self) {
 	return s;
 }
 
-fn Style Style.set_underline_color(self, Color c) {
+fn Style Style.set_underline_color(self, dye::Color c) {
 	Style s = self;
 	s.underline_color = c;
 	return s;
@@ -169,12 +171,12 @@ fn void Style.diff_sgr_into(&self, Style prev, DString* ds) {
 		|| self.attrs.reverse != prev.attrs.reverse
 		|| self.attrs.strikethrough != prev.attrs.strikethrough;
 
-	if (self.fg.kind != ColorKind.TRANSPARENT) {
+	if (self.fg.kind != dye::ColorKind.TRANSPARENT) {
 		if (!prev.fg.is_none() && (self.fg.is_none() || !self.fg.eq(prev.fg))) {
 			need_reset = true;
 		}
 	}
-	if (self.bg.kind != ColorKind.TRANSPARENT) {
+	if (self.bg.kind != dye::ColorKind.TRANSPARENT) {
 		if (!prev.bg.is_none() && (self.bg.is_none() || !self.bg.eq(prev.bg))) {
 			need_reset = true;
 		}
@@ -196,13 +198,13 @@ fn void Style.diff_sgr_into(&self, Style prev, DString* ds) {
 		if (self.attrs.strikethrough) ds.append_string(";9");
 		ds.append_char('m');
 		// Re-apply colors (skip TRANSPARENT — keep terminal state)
-		if (!self.fg.is_none() && self.fg.kind != ColorKind.TRANSPARENT) {
+		if (!self.fg.is_none() && self.fg.kind != dye::ColorKind.TRANSPARENT) {
 			ds.append_string(self.fg.to_sgr_fg());
 		}
-		if (!self.bg.is_none() && self.bg.kind != ColorKind.TRANSPARENT) {
+		if (!self.bg.is_none() && self.bg.kind != dye::ColorKind.TRANSPARENT) {
 			ds.append_string(self.bg.to_sgr_bg());
 		}
-		if (!self.underline_color.is_none() && self.underline_color.kind != ColorKind.TRANSPARENT) {
+		if (!self.underline_color.is_none() && self.underline_color.kind != dye::ColorKind.TRANSPARENT) {
 			ds.append_string(self.underline_color.to_sgr_underline());
 		}
 	} else {
@@ -216,13 +218,13 @@ fn void Style.diff_sgr_into(&self, Style prev, DString* ds) {
 		if (!prev.attrs.strikethrough && self.attrs.strikethrough) ds.append_string("\x1b[9m");
 
 		// Colors changed but no reset needed (skip TRANSPARENT)
-		if (self.fg.kind != ColorKind.TRANSPARENT && !self.fg.eq(prev.fg) && !self.fg.is_none()) {
+		if (self.fg.kind != dye::ColorKind.TRANSPARENT && !self.fg.eq(prev.fg) && !self.fg.is_none()) {
 			ds.append_string(self.fg.to_sgr_fg());
 		}
-		if (self.bg.kind != ColorKind.TRANSPARENT && !self.bg.eq(prev.bg) && !self.bg.is_none()) {
+		if (self.bg.kind != dye::ColorKind.TRANSPARENT && !self.bg.eq(prev.bg) && !self.bg.is_none()) {
 			ds.append_string(self.bg.to_sgr_bg());
 		}
-		if (self.underline_color.kind != ColorKind.TRANSPARENT
+		if (self.underline_color.kind != dye::ColorKind.TRANSPARENT
 			&& !self.underline_color.eq(prev.underline_color) && !self.underline_color.is_none()) {
 			ds.append_string(self.underline_color.to_sgr_underline());
 		}

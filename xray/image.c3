@@ -235,8 +235,8 @@ fn void paint_half_blocks(Image* img, ImageFit fit, ScreenBuffer* dst, Rect r,
 		for (sz col = 0; col < w; col++) {
 			char* t = &px[(row * 2 * w + col) * 4];
 			char* b = &px[((row * 2 + 1) * w + col) * 4];
-			Color top = t[3] < 128 ? dye::color_none() : dye::color_rgb(t[0], t[1], t[2]);
-			Color bottom = b[3] < 128 ? dye::color_none() : dye::color_rgb(b[0], b[1], b[2]);
+			dye::Color top = t[3] < 128 ? dye::color_none() : dye::color_rgb(t[0], t[1], t[2]);
+			dye::Color bottom = b[3] < 128 ? dye::color_none() : dye::color_rgb(b[0], b[1], b[2]);
 			if (t[3] < 128 && b[3] < 128) continue;
 			dst.put_raw_cell(r.x + col, r.y + row, half_block(top, bottom));
 		}

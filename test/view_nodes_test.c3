@@ -73,7 +73,7 @@ fn void test_plain_text_measures_its_lines() @test {
 }
 
 fn void test_text_without_a_background_keeps_the_one_beneath() @test {
-	xray::Color under = color::rgb(10, 20, 30);
+	milktea::Color under = color::rgb(10, 20, 30);
 	glaze::Style fill = glaze::style().background(under);
 	xray::ScreenBuffer* sb = painted(milktea::root()
 		.add(milktea::text("    ", fill))

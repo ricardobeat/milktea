@@ -14,7 +14,7 @@ struct Shadow {
 	sz offset_x;
 	sz offset_y;
 	char opacity;
-	Color color;
+	dye::Color color;
 	bool enabled;
 	sz blur; // blur radius in cells (0 = hard edge)
 	// Draw the fringe with half blocks, doubling its vertical resolution and
@@ -51,7 +51,7 @@ fn Shadow shadow(sz offset_x = 1, sz offset_y = 1, char opacity = 128, sz blur =
 	};
 }
 
-fn Shadow Shadow.with_color(self, Color c) {
+fn Shadow Shadow.with_color(self, dye::Color c) {
 	Shadow s = self;
 	s.color = c;
 	return s;
@@ -63,7 +63,7 @@ struct InnerShadow {
 	sz bottom;
 	sz left;
 	char opacity;
-	Color color;
+	dye::Color color;
 	bool enabled;
 }
 
@@ -79,7 +79,7 @@ fn InnerShadow inner_shadow(sz top = 0, sz right = 0, sz bottom = 0, sz left = 0
 	};
 }
 
-fn InnerShadow InnerShadow.with_color(self, Color c) {
+fn InnerShadow InnerShadow.with_color(self, dye::Color c) {
 	InnerShadow s = self;
 	s.color = c;
 	return s;
@@ -167,9 +167,9 @@ fn sz shadow_alpha_at(sz dist_half, sz blur, sz opacity) @private {
 // A zero alpha means the fringe has run out, and the surface underneath is
 // returned untouched: blend_over reads Color.a == 0 as opaque (see
 // effective_alpha), so blending would paint the shadow at full strength.
-fn Color shadow_half(Color shade, int alpha, Color under) @private {
+fn dye::Color shadow_half(dye::Color shade, int alpha, dye::Color under) @private {
 	if (alpha <= 0) return under;
-	Color c = shade;
+	dye::Color c = shade;
 	c.a = (char)alpha;
 	return c.blend_over(under);
 }
@@ -194,7 +194,7 @@ fn bool Cell.can_half_block(&self) {
 }
 
 // tint_cell lays a translucent colour over a cell, background and text.
-fn void ScreenBuffer.tint_cell(&self, sz col, sz row, Color c) {
+fn void ScreenBuffer.tint_cell(&self, sz col, sz row, dye::Color c) {
 	Cell* dst = &self.cells[row * self.width + col];
 	self.record_tint(col, row, c);
 	dst.style.bg = c.blend_over(dst.style.bg);
@@ -240,7 +240,7 @@ fn void ScreenBuffer.render_inner_shadow(&self, sz x, sz y, sz w, sz h, InnerSha
 			int alpha = (int)((sz)s.opacity * t * t / (max_edge * max_edge));
 			if (alpha <= 0) continue;
 
-			Color c = s.color;
+			dye::Color c = s.color;
 			c.a = (char)alpha;
 			self.tint_cell(col, row, c);
 		}
@@ -260,7 +260,7 @@ fn void ScreenBuffer.render_shadow(&self, sz x, sz y, sz w, sz h, Shadow s) {
 	sz extra_half = s.offset_y - (s.offset_y / 2) * 2;
 
 	if (s.blur == 0) {
-		Color blend_color = s.color;
+		dye::Color blend_color = s.color;
 		blend_color.a = s.opacity;
 
 		for (sz row = sy; row < sy + h; row++) {
@@ -317,7 +317,7 @@ fn void ScreenBuffer.render_shadow(&self, sz x, sz y, sz w, sz h, Shadow s) {
 			// gradient inside it. A half block's foreground is its top half and
 			// its background the bottom.
 			if (s.half_blocks && top_a != bot_a && dst.can_half_block()) {
-				Color under = dst.style.bg;
+				dye::Color under = dst.style.bg;
 				dst.content[0] = HALF_BLOCK_UPPER[0];
 				dst.content[1] = HALF_BLOCK_UPPER[1];
 				dst.content[2] = HALF_BLOCK_UPPER[2];
@@ -337,7 +337,7 @@ fn void ScreenBuffer.render_shadow(&self, sz x, sz y, sz w, sz h, Shadow s) {
 			if (top_a > 0 && bot_a > 0) flat = (top_a + bot_a) / 2;
 			if (flat <= 0) continue;
 
-			Color c = s.color;
+			dye::Color c = s.color;
 			c.a = (char)flat;
 			self.tint_cell(col, row, c);
 		}

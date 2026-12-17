@@ -25,16 +25,16 @@ fn uint Rgba.pack(self) @inline => (uint)self.r | (uint)self.g << 8 | (uint)self
 // to_rgba resolves a cell colour. `fallback` is what a NONE or TRANSPARENT
 // colour becomes: "terminal default" is black for a background but white
 // for a foreground, and only the caller knows which it is resolving.
-fn Rgba to_rgba(xray::Color c, Rgba fallback) {
+fn Rgba to_rgba(milktea::Color c, Rgba fallback) {
 	switch (c.kind) {
-		case xray::ColorKind.TRUECOLOR:
+		case milktea::ColorKind.TRUECOLOR:
 			// effective_alpha() maps xray's a == 0 ("opaque", for backwards
 			// compatibility) onto a real 255.
 			return { c.r, c.g, c.b, c.effective_alpha() };
-		case xray::ColorKind.ANSI:
+		case milktea::ColorKind.ANSI:
 			Rgb p = ANSI16[c.index & 0x0f];
 			return { p.r, p.g, p.b, 255 };
-		case xray::ColorKind.ANSI256:
+		case milktea::ColorKind.ANSI256:
 			Rgb p = ansi256_rgb(c.index);
 			return { p.r, p.g, p.b, 255 };
 		default:
@@ -45,14 +45,14 @@ fn Rgba to_rgba(xray::Color c, Rgba fallback) {
 // decor_color is a decoration colour as the shader takes it: straight RGBA,
 // 0..1. NONE and TRANSPARENT draw nothing; palette colours have no alpha of
 // their own and take `fallback_a`.
-fn float[4] decor_color(xray::Color c, float fallback_a = 1.0f) @private {
+fn float[4] decor_color(milktea::Color c, float fallback_a = 1.0f) @private {
 	switch (c.kind) {
-		case xray::ColorKind.TRUECOLOR:
+		case milktea::ColorKind.TRUECOLOR:
 			return { c.r / 255.0f, c.g / 255.0f, c.b / 255.0f, c.effective_alpha() / 255.0f };
-		case xray::ColorKind.ANSI:
+		case milktea::ColorKind.ANSI:
 			Rgb p = ANSI16[c.index & 0x0f];
 			return { p.r / 255.0f, p.g / 255.0f, p.b / 255.0f, fallback_a };
-		case xray::ColorKind.ANSI256:
+		case milktea::ColorKind.ANSI256:
 			Rgb p = ansi256_rgb(c.index);
 			return { p.r / 255.0f, p.g / 255.0f, p.b / 255.0f, fallback_a };
 		default:
@@ -225,8 +225,8 @@ fn void Painter.cell(&self, xray::Cell cell, sz col, sz row, bool ordered,
 	bool placeholder = self.wide_pending && px == self.wide_x && py == self.wide_y;
 	self.wide_pending = false;
 	if (placeholder && cell.content_len == 1 && cell.content[0] == ' '
-		&& cell.style.bg.kind == xray::ColorKind.NONE) return;
-	Rgba bg = ordered && cell.style.bg.kind == xray::ColorKind.TRANSPARENT
+		&& cell.style.bg.kind == milktea::ColorKind.NONE) return;
+	Rgba bg = ordered && cell.style.bg.kind == milktea::ColorKind.TRANSPARENT
 		? CLEAR : to_rgba(cell.style.bg, self.clear_bg ? CLEAR : BLACK);
 	int bw = (int)(pixels && bg_w > 0 ? bg_w : self.cell_w);
 	if (cell.width == 2) {
@@ -273,7 +273,7 @@ fn void Painter.cell(&self, xray::Cell cell, sz col, sz row, bool ordered,
 }
 
 // tint washes one cell with a colour over whatever is painted there.
-fn void Painter.tint(&self, sz col, sz row, bool pixels, xray::Color c) {
+fn void Painter.tint(&self, sz col, sz row, bool pixels, milktea::Color c) {
 	int x = (int)(pixels ? col : col * self.cell_w);
 	int y = (int)(pixels ? row : row * self.cell_h);
 	self.rect(x, y, self.cell_w, self.cell_h, to_rgba(c, CLEAR));

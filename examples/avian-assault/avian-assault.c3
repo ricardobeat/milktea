@@ -62,7 +62,7 @@ struct Particle {
 	float vy;
 	sz life;
 	sz max_life;
-	xray::Color color;
+	milktea::Color color;
 	bool active;
 }
 
@@ -173,7 +173,7 @@ fn sz rnd_int(sz min, sz max) {
 
 // ── Particle & Trail Helpers ──────────────────────────────────────────────────
 
-fn void AvianAssaultModel.spawn_particle(&self, float x, float y, float vx, float vy, sz life, xray::Color c) {
+fn void AvianAssaultModel.spawn_particle(&self, float x, float y, float vx, float vy, sz life, milktea::Color c) {
 	for (sz i = 0; i < MAX_PARTICLES; i++) {
 		if (!self.particles[i].active) {
 			self.particles[i] = (Particle){
@@ -191,13 +191,13 @@ fn void AvianAssaultModel.spawn_particle(&self, float x, float y, float vx, floa
 	}
 }
 
-fn void AvianAssaultModel.spawn_explosion(&self, float cx, float cy, sz count, xray::Color c1, xray::Color c2) {
+fn void AvianAssaultModel.spawn_explosion(&self, float cx, float cy, sz count, milktea::Color c1, milktea::Color c2) {
 	for (sz i = 0; i < count; i++) {
 		float ang = rnd_float(0.0f, 6.28318f);
 		float spd = rnd_float(1.5f, 6.5f);
 		float vx = math::cos(ang) * spd;
 		float vy = math::sin(ang) * spd - 1.2f;
-		xray::Color col = (i % 2 == 0) ? c1 : c2;
+		milktea::Color col = (i % 2 == 0) ? c1 : c2;
 		self.spawn_particle(cx, cy, vx, vy, rnd_int(15, 30), col);
 	}
 }
@@ -540,7 +540,7 @@ fn void AvianAssaultModel.update_physics(&self) {
 		if (b.hp <= 0.0f) {
 			b.alive = false;
 			self.score += 50;
-			xray::Color col = (b.mat == ICE) ? color::rgb(180, 230, 255) : (b.mat == STONE ? color::rgb(170, 170, 170) : color::rgb(190, 120, 60));
+			milktea::Color col = (b.mat == ICE) ? color::rgb(180, 230, 255) : (b.mat == STONE ? color::rgb(170, 170, 170) : color::rgb(190, 120, 60));
 			self.spawn_explosion(b.x + b.w / 2.0f, b.y + b.h / 2.0f, 12, col, color::rgb(255, 255, 255));
 			continue;
 		}
@@ -887,15 +887,15 @@ fn void AvianAssaultModel.draw_background(&self) {
 	sz ground_y = ph - 10;
 
 	// Sky gradient
-	xray::Color sky_top = color::rgb(45, 95, 185);
-	xray::Color sky_bot = color::rgb(160, 220, 250);
+	milktea::Color sky_top = color::rgb(45, 95, 185);
+	milktea::Color sky_bot = color::rgb(160, 220, 250);
 
 	for (sz y = 0; y < ground_y; y++) {
 		float t = (float)y / (float)ground_y;
 		sz r = (sz)((float)sky_top.r * (1.0f - t) + (float)sky_bot.r * t);
 		sz g = (sz)((float)sky_top.g * (1.0f - t) + (float)sky_bot.g * t);
 		sz b = (sz)((float)sky_top.b * (1.0f - t) + (float)sky_bot.b * t);
-		xray::Color sky_line = color::rgb((char)r, (char)g, (char)b);
+		milktea::Color sky_line = color::rgb((char)r, (char)g, (char)b);
 
 		sz row_off = (sz)y * (sz)pw;
 		for (sz x = 0; x < pw; x++) {
@@ -904,7 +904,7 @@ fn void AvianAssaultModel.draw_background(&self) {
 	}
 
 	// Distant Mountains
-	xray::Color mtn_c = color::rgb(110, 150, 180);
+	milktea::Color mtn_c = color::rgb(110, 150, 180);
 	for (sz x = 0; x < pw; x++) {
 		sz my = ground_y - 12 - (sz)(math::sin((float)x * 0.03f) * 8.0f + math::cos((float)x * 0.07f) * 4.0f);
 		for (sz y = my; y < ground_y; y++) {
@@ -913,7 +913,7 @@ fn void AvianAssaultModel.draw_background(&self) {
 	}
 
 	// Rolling Hills
-	xray::Color hill_c = color::rgb(85, 175, 75);
+	milktea::Color hill_c = color::rgb(85, 175, 75);
 	for (sz x = 0; x < pw; x++) {
 		sz hy = ground_y - 6 - (sz)(math::sin((float)x * 0.05f) * 4.0f);
 		for (sz y = hy; y < ground_y; y++) {
@@ -922,8 +922,8 @@ fn void AvianAssaultModel.draw_background(&self) {
 	}
 
 	// Ground / Dirt & Grass
-	xray::Color grass_c = color::rgb(120, 205, 55);
-	xray::Color dirt_c = color::rgb(160, 100, 50);
+	milktea::Color grass_c = color::rgb(120, 205, 55);
+	milktea::Color dirt_c = color::rgb(160, 100, 50);
 	self.vbuf.fill_rect(xray::new_rect(0, ground_y, pw, 3), grass_c);
 	self.vbuf.fill_rect(xray::new_rect(0, ground_y + 3, pw, ph - (ground_y + 3)), dirt_c);
 }
@@ -933,9 +933,9 @@ fn void AvianAssaultModel.draw_slingshot(&self) {
 	sz sx = (sz)self.sling_x;
 	sz sy = (sz)self.sling_y;
 
-	xray::Color wood_c = color::rgb(120, 70, 30);
-	xray::Color wood_dark = color::rgb(75, 40, 15);
-	xray::Color rubber_c = color::rgb(50, 30, 20);
+	milktea::Color wood_c = color::rgb(120, 70, 30);
+	milktea::Color wood_dark = color::rgb(75, 40, 15);
+	milktea::Color rubber_c = color::rgb(50, 30, 20);
 
 	// Main post
 	self.vbuf.fill_rect(xray::new_rect(sx - 2, sy, 4, ground_y - sy), wood_c);
@@ -967,7 +967,7 @@ fn void AvianAssaultModel.draw_slingshot(&self) {
 
 		float sim_x = bird_x;
 		float sim_y = bird_y;
-		xray::Color dot_c = color::rgba(255, 255, 255, 180);
+		milktea::Color dot_c = color::rgba(255, 255, 255, 180);
 		for (sz t = 0; t < 16; t++) {
 			sim_x += p_vx * 2.0f;
 			sim_y += p_vy * 2.0f;
@@ -982,14 +982,14 @@ fn void AvianAssaultModel.draw_bird_sprite(&self, float bx, float by, BirdType t
 	sz cx = (sz)bx;
 	sz cy = (sz)by;
 
-	xray::Color body_c = color::rgb(230, 40, 30);
+	milktea::Color body_c = color::rgb(230, 40, 30);
 	if (type == CHUCK) body_c = color::rgb(255, 215, 0);
 	if (type == BOMB) body_c = color::rgb(35, 35, 40);
 
-	xray::Color beak_c = color::rgb(255, 140, 0);
-	xray::Color eye_c = color::rgb(255, 255, 255);
-	xray::Color pupil_c = color::rgb(0, 0, 0);
-	xray::Color brow_c = color::rgb(20, 20, 20);
+	milktea::Color beak_c = color::rgb(255, 140, 0);
+	milktea::Color eye_c = color::rgb(255, 255, 255);
+	milktea::Color pupil_c = color::rgb(0, 0, 0);
+	milktea::Color brow_c = color::rgb(20, 20, 20);
 
 	if (type == RED) {
 		// 7x7 round body
@@ -1048,10 +1048,10 @@ fn void AvianAssaultModel.draw_pig_sprite(&self, Pig* p) {
 	sz cy = (sz)p.y;
 	sz r = (sz)p.radius;
 
-	xray::Color skin_c = color::rgb(115, 215, 55);
-	xray::Color snout_c = color::rgb(85, 175, 35);
-	xray::Color eye_c = color::rgb(255, 255, 255);
-	xray::Color pupil_c = color::rgb(0, 0, 0);
+	milktea::Color skin_c = color::rgb(115, 215, 55);
+	milktea::Color snout_c = color::rgb(85, 175, 35);
+	milktea::Color eye_c = color::rgb(255, 255, 255);
+	milktea::Color pupil_c = color::rgb(0, 0, 0);
 
 	for (sz dy = -r; dy <= r; dy++) {
 		for (sz dx = -r; dx <= r; dx++) {
@@ -1085,8 +1085,8 @@ fn void AvianAssaultModel.draw_blocks(&self) {
 		sz bw = (sz)b.w;
 		sz bh = (sz)b.h;
 
-		xray::Color col = color::rgb(180, 110, 50);
-		xray::Color border_c = color::rgb(120, 70, 30);
+		milktea::Color col = color::rgb(180, 110, 50);
+		milktea::Color border_c = color::rgb(120, 70, 30);
 
 		if (b.mat == ICE) {
 			col = color::rgb(160, 225, 255);
@@ -1131,7 +1131,7 @@ fn milktea::Node* AvianAssaultModel.view(AvianAssaultModel* self) @dynamic {
 
 	if (self.state != INTRO) {
 		// Draw Trail
-		xray::Color trail_c = color::rgba(255, 255, 255, 140);
+		milktea::Color trail_c = color::rgba(255, 255, 255, 140);
 		for (sz i = 0; i < MAX_TRAIL; i++) {
 			if (self.trail[i].active) {
 				self.vbuf.blend_pixel((sz)self.trail[i].x, (sz)self.trail[i].y, trail_c);
@@ -1173,7 +1173,7 @@ fn milktea::Node* AvianAssaultModel.view(AvianAssaultModel* self) @dynamic {
 
 	// Flash effect
 	if (self.flash_timer > 0) {
-		xray::Color fl = color::rgba(255, 255, 255, 180);
+		milktea::Color fl = color::rgba(255, 255, 255, 180);
 		for (sz i = 0; i < (sz)self.vbuf.width * (sz)self.vbuf.height; i++) {
 			self.vbuf.pixels[i] = fl.blend_over(self.vbuf.pixels[i]);
 		}
@@ -1225,7 +1225,7 @@ fn milktea::Node* AvianAssaultModel.hud(&self) {
 // hiding it, and its border runs from edge_from to edge_to. Its first line
 // sits under the top border, and the rest stack below it with a blank row
 // between each.
-fn milktea::Node* panel(sz width, xray::Color tint, xray::Color edge_from, xray::Color edge_to) {
+fn milktea::Node* panel(sz width, milktea::Color tint, milktea::Color edge_from, milktea::Color edge_to) {
 	glaze::Style box = {
 		.bg = tint, .border = glaze::ROUNDED,
 		.border_color = edge_from, .border_gradient = edge_to,
@@ -1240,19 +1240,19 @@ fn milktea::Node* panel(sz width, xray::Color tint, xray::Color edge_from, xray:
 }
 
 // backdrop dims the game behind its lines, with no border.
-fn milktea::Node* backdrop(xray::Color tint) {
+fn milktea::Node* backdrop(milktea::Color tint) {
 	return milktea::vstack().style({ .bg = tint })
 		.with_padding(1, 4, 1, 4)
 		.with_gap(1)
 		.with_align(milktea::ALIGN_CENTER);
 }
 
-fn milktea::Node* line(String s, xray::Color fg, bool bold = false) {
+fn milktea::Node* line(String s, milktea::Color fg, bool bold = false) {
 	return milktea::text(s, glaze::style().foreground(fg).with_bold(bold));
 }
 
 // lines stacks strings one under the other, a blank row between each.
-fn milktea::Node* lines(String[] items, xray::Color fg) {
+fn milktea::Node* lines(String[] items, milktea::Color fg) {
 	milktea::Node* col = milktea::vstack().with_gap(1);
 	foreach (s : items) col.add(line(s, fg));
 	return col;
@@ -1260,7 +1260,7 @@ fn milktea::Node* lines(String[] items, xray::Color fg) {
 
 // logo stacks the rows of a block-letter word, each shaded from one color to
 // the other.
-fn milktea::Node* logo(String[] rows, xray::Color from, xray::Color to) {
+fn milktea::Node* logo(String[] rows, milktea::Color from, milktea::Color to) {
 	milktea::Node* col = milktea::vstack();
 	foreach (r : rows) col.add(milktea::text(glaze::gradient_text(r, from, to, true)));
 	return col;
@@ -1301,8 +1301,8 @@ fn milktea::Node* AvianAssaultModel.menu_button(&self, String label, MenuAction 
 
 fn milktea::Node* AvianAssaultModel.intro_dialog(&self) {
 	float pulse = (math::sin((float)self.ticks * 0.15f) + 1.0f) * 0.5f;
-	xray::Color c1 = color::rgb(255, (char)(60 + pulse * 60), 30);
-	xray::Color c2 = color::rgb(255, 220, 50);
+	milktea::Color c1 = color::rgb(255, (char)(60 + pulse * 60), 30);
+	milktea::Color c2 = color::rgb(255, 220, 50);
 
 	return backdrop(color::rgba(28, 14, 16, 215))
 		.center()

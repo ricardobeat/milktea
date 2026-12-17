@@ -91,7 +91,7 @@ const Border DOUBLE = {
 // Wrap input lines (split by '\n') with this border.
 // If border_fg is not NONE, border characters are wrapped in SGR.
 fn String Border.wrap(self, String input) {
-	return self.wrap_with_color(input, { .kind = ColorKind.NONE });
+	return self.wrap_with_color(input, { .kind = dye::ColorKind.NONE });
 }
 
 // wrap_with_color is wrap with colors: border_fg for the sides, corner_fg
@@ -99,10 +99,10 @@ fn String Border.wrap(self, String input) {
 // border_to set, the border's color runs from border_fg on the top row to
 // border_to on the bottom one, blended in LUV; a corner_fg of its own stays
 // fixed.
-fn String Border.wrap_with_color(self, String input, Color border_fg, Color border_bg = { .kind = ColorKind.NONE }, Color corner_fg = { .kind = ColorKind.NONE }, Color border_to = { .kind = ColorKind.NONE }) {
+fn String Border.wrap_with_color(self, String input, dye::Color border_fg, dye::Color border_bg = { .kind = dye::ColorKind.NONE }, dye::Color corner_fg = { .kind = dye::ColorKind.NONE }, dye::Color border_to = { .kind = dye::ColorKind.NONE }) {
 	if (self.is_empty()) return input.tcopy();
 
-	bool graded = border_to.kind == ColorKind.TRUECOLOR && border_fg.kind == ColorKind.TRUECOLOR;
+	bool graded = border_to.kind == dye::ColorKind.TRUECOLOR && border_fg.kind == dye::ColorKind.TRUECOLOR;
 
 	// Find max line width (visual) and count lines.
 	sz max_width  = 0;
@@ -190,23 +190,23 @@ fn String Border.wrap_with_color(self, String input, Color border_fg, Color bord
 
 // side_sgrs sets the escapes that open a border's sides and corners on one
 // row: empty when that part has no color.
-fn void side_sgrs(Color from, Color to, bool graded, Color corner_fg, Color bg, sz row, sz rows,
+fn void side_sgrs(dye::Color from, dye::Color to, bool graded, dye::Color corner_fg, dye::Color bg, sz row, sz rows,
 		String* side, String* corner) @local {
-	Color fg = from;
+	dye::Color fg = from;
 	if (graded) fg = dye::blend_luv(from, to, rows > 1 ? (double)row / (double)(rows - 1) : 0.0);
 	*side = border_sgr(fg, bg);
-	*corner = border_sgr(corner_fg.kind != ColorKind.NONE ? corner_fg : fg, bg);
+	*corner = border_sgr(corner_fg.kind != dye::ColorKind.NONE ? corner_fg : fg, bg);
 }
 
-fn String border_sgr(Color fg, Color bg) @local {
-	if (fg.kind == ColorKind.NONE && bg.kind == ColorKind.NONE) return "";
+fn String border_sgr(dye::Color fg, dye::Color bg) @local {
+	if (fg.kind == dye::ColorKind.NONE && bg.kind == dye::ColorKind.NONE) return "";
 	DString s = dstring::temp();
 	s.append_string("\x1b[0");
-	if (fg.kind != ColorKind.NONE) {
+	if (fg.kind != dye::ColorKind.NONE) {
 		s.append_char(';');
 		fg.write_sgr_params(&s, true);
 	}
-	if (bg.kind != ColorKind.NONE) {
+	if (bg.kind != dye::ColorKind.NONE) {
 		s.append_char(';');
 		bg.write_sgr_params(&s, false);
 	}

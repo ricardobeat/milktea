@@ -23,9 +23,9 @@ fn xray::Node* xray::Node.style(&self, glaze::Style s, glaze::Style hover = {}, 
 	if (state_paints(pressed)) self.pressed_paint = state_paint(pressed);
 	if (state_paints(disabled)) self.disabled_paint = state_paint(disabled);
 	self.with_box(style_to_box(s), style_to_box(hover), style_to_box(focus));
-	if (s.fg.kind != xray::ColorKind.NONE) self.fg = s.fg;
-	if (hover.fg.kind != xray::ColorKind.NONE) self.hover_fg = hover.fg;
-	if (focus.fg.kind != xray::ColorKind.NONE) self.focus_fg = focus.fg;
+	if (s.fg.kind != milktea::ColorKind.NONE) self.fg = s.fg;
+	if (hover.fg.kind != milktea::ColorKind.NONE) self.hover_fg = hover.fg;
+	if (focus.fg.kind != milktea::ColorKind.NONE) self.focus_fg = focus.fg;
 	return self;
 }
 

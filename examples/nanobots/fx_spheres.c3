@@ -151,7 +151,7 @@ fn void spheres_render(void* raw) {
 	for (sz i = 0; i < self.total; i++) {
 		Particle* p = &self.particles[i];
 		if (!p.alive) continue;
-		xray::Color bc = gradient_color(self, p.col);
+		milktea::Color bc = gradient_color(self, p.col);
 		if (fade < 1.0f) {
 			bc = color::rgb(
 				(char)((float)bc.r * fade),

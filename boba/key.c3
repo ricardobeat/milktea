@@ -21,7 +21,7 @@ const sz MAX_KEY_BINDINGS = 32;
 // KeyMap holds a set of named key bindings.
 struct KeyMap {
 	KeyBinding[MAX_KEY_BINDINGS] bindings;
-	glaze::Color key_color, action_color;
+	milktea::Color key_color, action_color;
 	sz count;
 }
 

@@ -144,7 +144,7 @@ fn xray::Decoration popup_shape(Theme t) @private {
 fn xray::Node* popup_box(xray::Node* box, Theme t, bool list = false) @private {
 	if (milktea::layout_metrics().pixels) return box.decorate(list ? popup_shape(t) : popup_shape(t).label_padding(t, 6, t.labels.regular));
 	// List rows carry their own padding and highlight all the way to the frame.
-	glaze::Color bg = list ? t.panel : t.face;
+	milktea::Color bg = list ? t.panel : t.face;
 	sz pad = list ? 0 : 1;
 	return box.style({ .fg = t.text, .bg = bg, .border = glaze::ROUNDED,
 			.border_color = t.accent, .border_bg = bg, .pad_left = pad, .pad_right = pad })

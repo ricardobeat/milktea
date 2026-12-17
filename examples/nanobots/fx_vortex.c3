@@ -84,7 +84,7 @@ fn void vortex_render(void* raw) {
 	// The disc, drawn after the blocks so anything still spiralling passes
 	// behind it. The ellipse is squashed 2:1 for the cell aspect.
 	if (s.hole_r > 0.05f) {
-		xray::Color ring = color::rgb(255, 64, 160);
+		milktea::Color ring = color::rgb(255, 64, 160);
 		xray::Style ring_s = xray::default_style().set_fg(ring).set_bg(color::transparent());
 		xray::Style void_s = xray::default_style().set_fg(color::rgb(10, 4, 14)).set_bg(color::transparent());
 		sz span = (sz)s.hole_r + 2;

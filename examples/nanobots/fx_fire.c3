@@ -215,7 +215,7 @@ fn void fire_render(void* raw) {
 			float dim = 1.0f - t;
 			// A touch of residual red so the char still reads as burnt, not
 			// just erased.
-			xray::Color cc = color::rgb((char)(70.0f * dim), (char)(10.0f * dim), 0);
+			milktea::Color cc = color::rgb((char)(70.0f * dim), (char)(10.0f * dim), 0);
 			xray::Style fsy = xray::default_style().set_fg(cc).set_bg(color::transparent());
 			sb.set_cell((sz)col, (sz)row, xray::new_cell("\u2588", 1, fsy));
 			continue;
@@ -241,11 +241,11 @@ fn void fire_render(void* raw) {
 		float tt = t + flick * 0.05f;
 		if (tt < 0.0f) tt = 0.0f;
 		if (tt > 1.0f) tt = 1.0f;
-		xray::Color cc;
+		milktea::Color cc;
 		if (tt < 0.10f) {
 			// Ignition: the fuel's own colour flashes to white-hot.
 			float u = tt / 0.10f;
-			xray::Color base = gradient_color(self, c.col);
+			milktea::Color base = gradient_color(self, c.col);
 			cc = color::rgb(
 				(char)((float)base.r + (255.0f - (float)base.r) * u),
 				(char)((float)base.g + (250.0f - (float)base.g) * u),
@@ -292,7 +292,7 @@ fn void fire_render(void* raw) {
 		if (row < 0 || row >= self.h) continue;
 		float t = (float)age / (float)e.life;
 		float purs = math::sin((float)self.frame * 0.9f + (float)i);
-		xray::Color cc;
+		milktea::Color cc;
 		if (t < 0.30f) {
 			cc = color::rgb(255, (char)(235.0f + 20.0f * purs), (char)(150.0f + 50.0f * purs));
 		} else if (t < 0.65f) {

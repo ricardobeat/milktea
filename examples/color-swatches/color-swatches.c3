@@ -16,7 +16,7 @@ const String[6] SPARKLES = { "✦", "✧", "·", "˖", "°", "•" };
 struct Particle {
 	sz col;
 	sz row;
-	glaze::Color color;
+	milktea::Color color;
 	sz life; // frames remaining
 	bool active;
 }
@@ -79,9 +79,9 @@ fn milktea::Node* Model.view(&self) @dynamic {
 	glaze::Style label_s = glaze::style().foreground(color::hex("#888888"));
 	glaze::Style label_hi = glaze::style().foreground(color::hex("#cccccc")).with_bold(true);
 
-	glaze::Color red  = color::hex("#ff0000");
-	glaze::Color blue = color::hex("#0000ff");
-	glaze::Color grn  = color::hex("#00ff00");
+	milktea::Color red  = color::hex("#ff0000");
+	milktea::Color blue = color::hex("#0000ff");
+	milktea::Color grn  = color::hex("#00ff00");
 
 	sz cols = w - 4;
 	if (cols < 10) cols = 10;
@@ -117,7 +117,7 @@ fn milktea::Node* Model.view(&self) @dynamic {
 	for (sz pass = 0; pass < 2; pass++) {
 		if (pass == 1) row4.append_string("\n  ");
 		for (sz i = 0; i < cols; i++) {
-			glaze::Color c;
+			milktea::Color c;
 			if (i < third) {
 				c = color::blend_luv(red, grn, (double)i / (double)third);
 			} else if (i < third * 2) {

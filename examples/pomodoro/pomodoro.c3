@@ -106,10 +106,10 @@ fn milktea::Node* Model.view(&self) @dynamic {
 	bool focus = self.phase == FOCUS;
 
 	// Warm pastel accents — one per phase.
-	glaze::Color accent = focus
+	milktea::Color accent = focus
 		? color::hex("#f3a26d")   // peach for focus
 		: color::hex("#8fcab0");  // mint for break
-	glaze::Color dim = color::hex("#7a6a58");
+	milktea::Color dim = color::hex("#7a6a58");
 
 	glaze::Style title_s = {
 		.fg = color::hex("#4a3f35"), .bg = accent, .bold = true,

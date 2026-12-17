@@ -29,7 +29,7 @@ fn milktea::Node* Scene.view(&self) @dynamic {
 	glaze::Style base = { .bg = color::hex("#204060") };
 	glaze::Style green = { .bg = color::hex("#00ff00") };
 	glaze::Style blue = { .bg = color::hex("#0000ff") };
-	xray::Color fill = self.changed ? color::rgb(255, 255, 0) : color::rgb(255, 0, 0);
+	milktea::Color fill = self.changed ? color::rgb(255, 255, 0) : color::rgb(255, 0, 0);
 	xray::Node* panel = milktea::vstack().style(base)
 		.at(2, 2).width(milktea::cells(10)).height(milktea::cells(8))
 		.decorate(xray::linear(fill, color::rgb(128, 0, 0)).round(15.0f))

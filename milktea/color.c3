@@ -1,10 +1,17 @@
+module milktea;
+
+import dye;
+
+// The color type, for applications. glaze and xray name it dye::Color.
+alias Color = dye::Color;
+alias ColorKind = dye::ColorKind;
+alias ColorProfile = dye::ColorProfile;
+
 module milktea::color;
 
 import dye;
 
 // Short names for dye's colors: `import milktea;` then `color::hex("#00d7ff")`.
-// The type is dye::Color, named glaze::Color and xray::Color. It is not
-// aliased here: inside module milktea that would clash with xray::Color.
 
 alias none = dye::color_none;
 alias transparent = dye::color_transparent;

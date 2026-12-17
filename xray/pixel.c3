@@ -16,7 +16,7 @@ import std::math;
 // ============================================================
 
 struct PixelBuffer {
-	Color[] pixels; // flat grid: width * height
+	dye::Color[] pixels; // flat grid: width * height
 	sz width;
 	sz height;
 }
@@ -27,7 +27,7 @@ fn PixelBuffer* new_pixel_buffer(sz width, sz height) {
 	PixelBuffer* pb = mem::new(PixelBuffer);
 	pb.width = width;
 	pb.height = height;
-	pb.pixels = mem::new_array(Color, width * height);
+	pb.pixels = mem::new_array(dye::Color, width * height);
 	pb.clear(dye::color_none());
 	return pb;
 }
@@ -43,7 +43,7 @@ fn bool PixelBuffer.in_bounds(&self, sz col, sz row) {
 }
 
 // clear sets every pixel to the given color.
-fn void PixelBuffer.clear(&self, Color c) {
+fn void PixelBuffer.clear(&self, dye::Color c) {
 	sz total = self.width * self.height;
 	for (sz i = 0; i < total; i++) {
 		self.pixels[i] = c;
@@ -51,19 +51,19 @@ fn void PixelBuffer.clear(&self, Color c) {
 }
 
 // set_pixel writes a pixel, ignoring out-of-bounds coordinates.
-fn void PixelBuffer.set_pixel(&self, sz col, sz row, Color c) {
+fn void PixelBuffer.set_pixel(&self, sz col, sz row, dye::Color c) {
 	if (col < 0 || row < 0 || (sz)col >= self.width || (sz)row >= self.height) return;
 	self.pixels[(sz)row * self.width + (sz)col] = c;
 }
 
 // get_pixel returns the pixel at (col, row), or none if out of bounds.
-fn Color PixelBuffer.get_pixel(&self, sz col, sz row) {
+fn dye::Color PixelBuffer.get_pixel(&self, sz col, sz row) {
 	if (col < 0 || row < 0 || (sz)col >= self.width || (sz)row >= self.height) return dye::color_none();
 	return self.pixels[(sz)row * self.width + (sz)col];
 }
 
 // blend_pixel alpha-blends `c` over the pixel already at (col, row).
-fn void PixelBuffer.blend_pixel(&self, sz col, sz row, Color c) {
+fn void PixelBuffer.blend_pixel(&self, sz col, sz row, dye::Color c) {
 	if (col < 0 || row < 0 || (sz)col >= self.width || (sz)row >= self.height) return;
 	sz idx = (sz)row * self.width + (sz)col;
 	self.pixels[idx] = c.blend_over(self.pixels[idx]);
@@ -72,20 +72,20 @@ fn void PixelBuffer.blend_pixel(&self, sz col, sz row, Color c) {
 // _gradient_color resolves the fill color at step t of max_t: the flat
 // color c when `to` is unset, otherwise a gradient interpolated toward
 // `to` in the chosen space.
-fn Color _gradient_color(Color c, Color to, BlendSpace space, sz t, sz max_t) @local {
+fn dye::Color _gradient_color(dye::Color c, dye::Color to, BlendSpace space, sz t, sz max_t) @local {
 	if (to.is_none() || max_t <= 0) return c;
 	return blend_gradient(c, to, space, (double)t / (double)max_t);
 }
 
 // fill_rect fills the given rect with c, or with a gradient from c (top)
 // to `to` (bottom) when `to` is set. Clips to the grid.
-fn void PixelBuffer.fill_rect(&self, Rect r, Color c, Color to = { }, BlendSpace space = BlendSpace.LUV) {
+fn void PixelBuffer.fill_rect(&self, Rect r, dye::Color c, dye::Color to = { }, BlendSpace space = BlendSpace.LUV) {
 	if (r.w <= 0 || r.h <= 0) return;
 	sz max_t = r.h > 1 ? r.h - 1 : 1;
 	for (sz row = 0; row < r.h; row++) {
 		sz abs_row = r.y + row;
 		if (abs_row < 0 || (sz)abs_row >= self.height) continue;
-		Color col = _gradient_color(c, to, space, row, max_t);
+		dye::Color col = _gradient_color(c, to, space, row, max_t);
 		sz base = (sz)abs_row * self.width;
 		for (sz col_i = 0; col_i < r.w; col_i++) {
 			sz abs_col = r.x + col_i;
@@ -98,7 +98,7 @@ fn void PixelBuffer.fill_rect(&self, Rect r, Color c, Color to = { }, BlendSpace
 // fill_ellipse fills a solid ellipse centred at (cx, cy) with the given
 // radii, or with a gradient from c at the centre toward `to` at the rim
 // when `to` is set. Clips to the grid.
-fn void PixelBuffer.fill_ellipse(&self, sz cx, sz cy, sz rx, sz ry, Color c, Color to = { }, BlendSpace space = BlendSpace.LUV) {
+fn void PixelBuffer.fill_ellipse(&self, sz cx, sz cy, sz rx, sz ry, dye::Color c, dye::Color to = { }, BlendSpace space = BlendSpace.LUV) {
 	if (rx <= 0 || ry <= 0) return;
 	bool grad = !to.is_none();
 	sz x0 = cx - rx;
@@ -129,7 +129,7 @@ fn void PixelBuffer.fill_ellipse(&self, sz cx, sz cy, sz rx, sz ry, Color c, Col
 // draw_line walks a line from (x0, y0) to (x1, y1), writing one pixel
 // per step; with `to` set the color interpolates from c at the start to
 // `to` at the end.
-fn void PixelBuffer.draw_line(&self, sz x0, sz y0, sz x1, sz y1, Color c, Color to = { }, BlendSpace space = BlendSpace.LUV) {
+fn void PixelBuffer.draw_line(&self, sz x0, sz y0, sz x1, sz y1, dye::Color c, dye::Color to = { }, BlendSpace space = BlendSpace.LUV) {
 	sz dx = x1 - x0;
 	sz dy = y1 - y0;
 	sz steps = dx < 0 ? -dx : dx;
@@ -137,7 +137,7 @@ fn void PixelBuffer.draw_line(&self, sz x0, sz y0, sz x1, sz y1, Color c, Color 
 	if (steps < dy_abs) steps = dy_abs;
 	if (steps < 1) steps = 1;
 	for (sz i = 0; i <= steps; i++) {
-		Color col = _gradient_color(c, to, space, i, steps);
+		dye::Color col = _gradient_color(c, to, space, i, steps);
 		self.set_pixel(x0 + (dx * i) / steps, y0 + (dy * i) / steps, col);
 	}
 }
@@ -167,7 +167,7 @@ fn void PixelBuffer.to_cells(&self, Cell[] cells, sz grid_width, Style base_styl
 // half_block is a '▀' cell showing two pixels stacked: top in the upper half,
 // bottom in the lower. A terminal cell is about twice as tall as it is wide,
 // so each half is roughly square.
-fn Cell half_block(Color top, Color bottom) {
+fn Cell half_block(dye::Color top, dye::Color bottom) {
 	Cell c;
 	c.content[0] = 0xe2; // '▀' (U+2580) in UTF-8
 	c.content[1] = 0x96;
@@ -188,7 +188,7 @@ fn void PixelBuffer.to_half_blocks(&self, ScreenBuffer* dst) {
 
 	for (sz row = 0; row < h; row++) {
 		Cell* out = &dst.cells[row * dst.width];
-		Color* top = &self.pixels[row * 2 * self.width];
+		dye::Color* top = &self.pixels[row * 2 * self.width];
 		bool has_bottom = row * 2 + 1 < self.height;
 		for (sz col = 0; col < w; col++) {
 			out[col] = half_block(top[col], has_bottom ? top[col + self.width] : dye::color_none());

@@ -167,7 +167,7 @@ fn void splat_render(void* raw) {
 		sz row = (sz)p.y;
 		if (col < 0 || col >= self.w) continue;
 		if (row < 0 || row >= self.h) continue;
-		xray::Color c = gradient_color(self, p.col);
+		milktea::Color c = gradient_color(self, p.col);
 		if (fade < 1.0f) {
 			c = color::rgb(
 				(char)((float)c.r * fade),

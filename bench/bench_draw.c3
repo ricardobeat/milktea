@@ -1,4 +1,5 @@
 module bench_draw;
+import dye;
 import xray;
 import std::io;
 import std::core::mem;
@@ -28,8 +29,8 @@ fn void bench_cell_copy() {
 				cell.content[2] = (char)0x80;
 				cell.content_len = 3;
 				cell.width = 1;
-				cell.style.fg = { .kind = xray::ColorKind.TRUECOLOR, .r = (char)(ci * 3), .g = (char)(r * 5), .b = (char)iter };
-				cell.style.bg = { .kind = xray::ColorKind.TRUECOLOR, .r = (char)ci, .g = (char)r, .b = 0 };
+				cell.style.fg = { .kind = dye::ColorKind.TRUECOLOR, .r = (char)(ci * 3), .g = (char)(r * 5), .b = (char)iter };
+				cell.style.bg = { .kind = dye::ColorKind.TRUECOLOR, .r = (char)ci, .g = (char)r, .b = 0 };
 				screen.cells[row_base + ci] = cell;
 			}
 		}

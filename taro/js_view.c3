@@ -818,7 +818,7 @@ fn void render_vnode(Runtime* rt, void* vnode, xray::ScreenBuffer* screen, xray:
 		if (kind_str == "pulse") kind = boba::SpinnerKind.PULSE;
 		if (kind_str == "moon") kind = boba::SpinnerKind.MOON;
 
-		glaze::Color fg = { };
+		milktea::Color fg = { };
 		if (props) {
 			String fg_str = get_prop_string(rt, props, "fg");
 			if (fg_str.len > 0) fg = color::hex(fg_str);
@@ -827,7 +827,7 @@ fn void render_vnode(Runtime* rt, void* vnode, xray::ScreenBuffer* screen, xray:
 		boba::SpinnerFrames fs = boba::spinner_frames(kind);
 		sz frame                = (now_ms() / fs.interval_ms) % fs.count;
 		String frame_str         = fs.frames[frame];
-		if (fg.kind != glaze::ColorKind.NONE) {
+		if (fg.kind != milktea::ColorKind.NONE) {
 			frame_str = glaze::style().foreground(fg).render(frame_str);
 		}
 		screen.render_ansi_string((sz)area.x, (sz)area.y, frame_str, xray::default_style());
@@ -868,7 +868,7 @@ fn void render_vnode(Runtime* rt, void* vnode, xray::ScreenBuffer* screen, xray:
 
 				String fg_str = get_prop_string(rt, props, "fg");
 				if (fg_str.len > 0) {
-					glaze::Color fg_col = color::hex(fg_str);
+					milktea::Color fg_col = color::hex(fg_str);
 					ta.focused_style = glaze::style().foreground(fg_col);
 					ta.prompt_style = glaze::style().foreground(fg_col);
 				}
@@ -1246,8 +1246,8 @@ fn void render_vnode(Runtime* rt, void* vnode, xray::ScreenBuffer* screen, xray:
 									cell.content_len = 3;
 									cell.width = 1;
 									cell.style = {
-										.fg = { .kind = xray::ColorKind.TRUECOLOR, .r = data[off], .g = data[off + 1], .b = data[off + 2] },
-										.bg = { .kind = xray::ColorKind.TRUECOLOR, .r = data[off + 3], .g = data[off + 4], .b = data[off + 5] },
+										.fg = { .kind = milktea::ColorKind.TRUECOLOR, .r = data[off], .g = data[off + 1], .b = data[off + 2] },
+										.bg = { .kind = milktea::ColorKind.TRUECOLOR, .r = data[off + 3], .g = data[off + 4], .b = data[off + 5] },
 									};
 									screen.cells[row_base + ci] = cell;
 								}

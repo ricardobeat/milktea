@@ -10,7 +10,7 @@ const sz SCALE @local = 10000;
 
 fn sz weight(double fraction) @local => (sz)(math::clamp(fraction, 0.0, 1.0) * SCALE + 0.5);
 
-fn xray::Node* track(sz w, glaze::Color color, sz thickness) @local {
+fn xray::Node* track(sz w, milktea::Color color, sz thickness) @local {
 	if (!w) return null;
 	if (!milktea::layout_metrics().pixels) {
 		return glaze::hline(glaze::THICK, color).width(xray::fill(w));
@@ -197,7 +197,7 @@ fn bool RangeSlider.update(&self, milktea::Msg msg) {
 }
 
 fn xray::Node* range_thumb(Theme t, bool active) @local {
-	glaze::Color color = active ? t.accent : t.text;
+	milktea::Color color = active ? t.accent : t.text;
 	if (!milktea::layout_metrics().pixels) return milktea::text(active ? "◉" : "●", { .fg = color }).fit_width();
 	sz d = milktea::layout_metrics().unit_h();
 	return xray::vstack().width(xray::pixels(d)).height(xray::cells(1))

@@ -36,7 +36,7 @@ fn SpinnerFrames spinner_frames(SpinnerKind kind) {
 struct Spinner (xray::Content) {
 	SpinnerKind kind;
 	sz frame;
-	glaze::Color fg;
+	milktea::Color fg;
 }
 
 // new_spinner creates a spinner with the given kind and no colour.
@@ -45,7 +45,7 @@ fn Spinner new_spinner(SpinnerKind kind = DOTS) {
 }
 
 // with_color returns a copy of the spinner with a foreground colour set.
-fn Spinner Spinner.with_color(self, glaze::Color fg) {
+fn Spinner Spinner.with_color(self, milktea::Color fg) {
 	Spinner s = self;
 	s.fg = fg;
 	return s;
@@ -69,7 +69,7 @@ fn milktea::Cmd Spinner.init_cmd(&self) {
 fn String Spinner.view(&self) {
 	SpinnerFrames fs = spinner_frames(self.kind);
 	String frame_str = fs.frames[self.frame % fs.count];
-	if (self.fg.kind == glaze::ColorKind.NONE) return frame_str;
+	if (self.fg.kind == milktea::ColorKind.NONE) return frame_str;
 	glaze::Style s = glaze::style().foreground(self.fg);
 	return s.render(frame_str);
 }

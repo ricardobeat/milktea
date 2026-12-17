@@ -74,7 +74,7 @@ fn void close_notice(void* ctx, String id, sz x, sz y) @local {
 	stack.dismiss(xray::event_index());
 }
 
-fn xray::Node* notice_icon(xray::Symbol shape, String fallback, glaze::Color color, sz size) @local {
+fn xray::Node* notice_icon(xray::Symbol shape, String fallback, milktea::Color color, sz size) @local {
 	if (!milktea::layout_metrics().pixels) {
 		return milktea::text(fallback, { .fg = color, .bold = shape != xray::Symbol.CROSS }).fit_width();
 	}
@@ -97,7 +97,7 @@ fn xray::Node* Toasts.node(&self, Theme t = current_theme()) {
 	xray::Node* stack = xray::vstack().place(JUSTIFY_END, ALIGN_END).with_padding(0, 2, 2, 0);
 	for (sz i = 0; i < self.count; i++) {
 		Notice* n = &self.items[i];
-		glaze::Color color = n.kind == SUCCESS ? t.success : n.kind == ERROR ? t.danger : t.accent;
+		milktea::Color color = n.kind == SUCCESS ? t.success : n.kind == ERROR ? t.danger : t.accent;
 		if (i) stack.add(gap(6));
 		xray::Symbol shape = n.kind == SUCCESS ? CHECKMARK : n.kind == ERROR ? EXCLAMATION : DOT;
 		xray::Node* item = popup_box(xray::hstack().fit_height().with_gap(1).with_align(ALIGN_CENTER), t)

@@ -34,7 +34,7 @@ struct ScreenBuffer {
 	// no hover), and the fg text inherits from the nodes being painted.
 	sz paint_seq;
 	sz pointer_floor;
-	Color inherit_fg;
+	dye::Color inherit_fg;
 	Vec{PaintOp} paint_ops;
 	Cell[] cells; // flat grid: width * height
 	Cell[] prev_cells; // previous frame for diffing
@@ -242,19 +242,19 @@ fn void ScreenBuffer.set_cell(&self, sz col, sz row, Cell cell) {
 	if (col < 0 || row < 0 || col >= self.width || row >= self.height) return;
 	if (!self.paint_metrics.pixels) self.record_cell(col, row, cell);
 	sz idx = row * self.width + col;
-	if (cell.style.bg.kind == ColorKind.TRANSPARENT) {
+	if (cell.style.bg.kind == dye::ColorKind.TRANSPARENT) {
 		Cell* existing = &self.cells[idx];
-		if (existing.style.bg.kind == ColorKind.NONE && is_block_char(existing)) {
+		if (existing.style.bg.kind == dye::ColorKind.NONE && is_block_char(existing)) {
 			cell.style.bg = existing.style.fg;
 		} else {
 			cell.style.bg = existing.style.bg;
 		}
-	} else if (cell.style.bg.kind == ColorKind.TRUECOLOR && cell.style.bg.effective_alpha() < 255) {
+	} else if (cell.style.bg.kind == dye::ColorKind.TRUECOLOR && cell.style.bg.effective_alpha() < 255) {
 		cell.style.bg = cell.style.bg.blend_over(self.cells[idx].style.bg);
 	}
-	if (cell.style.fg.kind == ColorKind.TRANSPARENT) {
+	if (cell.style.fg.kind == dye::ColorKind.TRANSPARENT) {
 		cell.style.fg = self.cells[idx].style.fg;
-	} else if (cell.style.fg.kind == ColorKind.TRUECOLOR && cell.style.fg.effective_alpha() < 255) {
+	} else if (cell.style.fg.kind == dye::ColorKind.TRUECOLOR && cell.style.fg.effective_alpha() < 255) {
 		cell.style.fg = cell.style.fg.blend_over(self.cells[idx].style.fg);
 	}
 	self.split_wide_neighbors(col, row, cell.width);
@@ -524,8 +524,8 @@ fn void ScreenBuffer.render_diff(&self, DString* out, Style* pen_style) {
 				cell.style.diff_sgr_into(*pen_style, out);
 				// Update pen — skip TRANSPARENT channels so they don't
 				// overwrite the terminal's current state.
-				if (cell.style.fg.kind != ColorKind.TRANSPARENT) pen_style.fg = cell.style.fg;
-				if (cell.style.bg.kind != ColorKind.TRANSPARENT) pen_style.bg = cell.style.bg;
+				if (cell.style.fg.kind != dye::ColorKind.TRANSPARENT) pen_style.fg = cell.style.fg;
+				if (cell.style.bg.kind != dye::ColorKind.TRANSPARENT) pen_style.bg = cell.style.bg;
 				pen_style.attrs = cell.style.attrs;
 				pen_style.underline_color = cell.style.underline_color;
 
@@ -579,8 +579,8 @@ fn void ScreenBuffer.render_diff(&self, DString* out, Style* pen_style) {
 			// Style diff
 			cell.style.diff_sgr_into(*pen_style, out);
 			// Update pen — skip TRANSPARENT channels
-			if (cell.style.fg.kind != ColorKind.TRANSPARENT) pen_style.fg = cell.style.fg;
-			if (cell.style.bg.kind != ColorKind.TRANSPARENT) pen_style.bg = cell.style.bg;
+			if (cell.style.fg.kind != dye::ColorKind.TRANSPARENT) pen_style.fg = cell.style.fg;
+			if (cell.style.bg.kind != dye::ColorKind.TRANSPARENT) pen_style.bg = cell.style.bg;
 			pen_style.attrs = cell.style.attrs;
 			pen_style.underline_color = cell.style.underline_color;
 
@@ -613,8 +613,8 @@ fn String ScreenBuffer.render_ansi(&self) {
 			Cell cell = self.cells[line_start + col];
 			cell.style.diff_sgr_into(pen, &out);
 			// Update pen — skip TRANSPARENT channels
-			if (cell.style.fg.kind != ColorKind.TRANSPARENT) pen.fg = cell.style.fg;
-			if (cell.style.bg.kind != ColorKind.TRANSPARENT) pen.bg = cell.style.bg;
+			if (cell.style.fg.kind != dye::ColorKind.TRANSPARENT) pen.fg = cell.style.fg;
+			if (cell.style.bg.kind != dye::ColorKind.TRANSPARENT) pen.bg = cell.style.bg;
 			pen.attrs = cell.style.attrs;
 			pen.underline_color = cell.style.underline_color;
 			out.append_string(cell.content_str());
@@ -1123,9 +1123,9 @@ fn Rect ScreenBuffer.draw_border(&self, Rect r, Border b, Style style) {
 // per-channel sRGB lerp dips in lightness mid-ramp and reads as a seam;
 // LUV keeps the ramp even. Non-truecolor endpoints have no RGB to blend,
 // so fall back to picking the nearer end.
-fn Color lerp_color(Color a, Color b, sz t, sz max_t) @local {
+fn dye::Color lerp_color(dye::Color a, dye::Color b, sz t, sz max_t) @local {
 	if (max_t <= 0) return a;
-	if (a.kind != ColorKind.TRUECOLOR || b.kind != ColorKind.TRUECOLOR) {
+	if (a.kind != dye::ColorKind.TRUECOLOR || b.kind != dye::ColorKind.TRUECOLOR) {
 		return t * 2 < max_t ? a : b;
 	}
 	return dye::blend_luv(a, b, (double)t / (double)max_t);
@@ -1134,13 +1134,13 @@ fn Color lerp_color(Color a, Color b, sz t, sz max_t) @local {
 // fill_gradient_v sets the background of every cell in r to a vertical
 // gradient from c1 (top) to c2 (bottom). Call after content is drawn so
 // text cells keep their foreground but gain the gradient background.
-fn void ScreenBuffer.fill_gradient_v(&self, Rect r, Color c1, Color c2) {
+fn void ScreenBuffer.fill_gradient_v(&self, Rect r, dye::Color c1, dye::Color c2) {
 	if (r.w <= 0 || r.h <= 0) return;
 	sz max_t = r.h > 1 ? r.h - 1 : 1;
 	for (sz row = 0; row < r.h; row++) {
 		sz abs_row = r.y + row;
 		if (abs_row < 0 || (sz)abs_row >= self.height) continue;
-		Color c = lerp_color(c1, c2, row, max_t);
+		dye::Color c = lerp_color(c1, c2, row, max_t);
 		for (sz col = 0; col < r.w; col++) {
 			sz abs_col = r.x + col;
 			if (abs_col < 0 || (sz)abs_col >= self.width) continue;
@@ -1156,7 +1156,7 @@ fn void ScreenBuffer.fill_gradient_v(&self, Rect r, Color c1, Color c2) {
 // elliptical distance reaches 1 (and clamp to c2 beyond), so the falloff is
 // sharper along the shorter axis — a wide, low ellipse reads as a sunset
 // glow hugging the bottom of the screen.
-fn void ScreenBuffer.fill_gradient_ellipse(&self, Rect r, Color c1, Color c2, float cx, float cy, float rx, float ry) {
+fn void ScreenBuffer.fill_gradient_ellipse(&self, Rect r, dye::Color c1, dye::Color c2, float cx, float cy, float rx, float ry) {
 	if (r.w <= 0 || r.h <= 0) return;
 	float rxi = rx > 0.0f ? 1.0f / rx : 1.0f;
 	float ryi = ry > 0.0f ? 1.0f / ry : 1.0f;
@@ -1179,7 +1179,7 @@ fn void ScreenBuffer.fill_gradient_ellipse(&self, Rect r, Color c1, Color c2, fl
 // draw_gradient_border draws a rounded border whose colour interpolates
 // vertically from c1 (top) to c2 (bottom). Returns the inner rect. It sets no
 // background: each border cell keeps the one already beneath it.
-fn Rect ScreenBuffer.draw_gradient_border(&self, Rect r, Border b, Color c1, Color c2) {
+fn Rect ScreenBuffer.draw_gradient_border(&self, Rect r, Border b, dye::Color c1, dye::Color c2) {
 	if (r.w < 2 || r.h < 2) return r;
 	sz x0 = (sz)r.x;
 	sz y0 = (sz)r.y;
@@ -1203,7 +1203,7 @@ fn Rect ScreenBuffer.draw_gradient_border(&self, Rect r, Border b, Color c1, Col
 
 	// Sides: interpolate per row
 	for (sz row = y0 + 1; row < y1; row++) {
-		Color c = lerp_color(c1, c2, (sz)(row - y0), max_t);
+		dye::Color c = lerp_color(c1, c2, (sz)(row - y0), max_t);
 		Style sty = { .fg = c, .bg = dye::color_transparent() };
 		self.set_string(x0, row, b.left, sty);
 		self.set_string(x1, row, b.right, sty);
@@ -1269,13 +1269,13 @@ fn void ScreenBuffer.blit(&self, sz dst_x, sz dst_y, ScreenBuffer* src, bool tra
 		for (sz col = 0; col < src.width; col++) {
 			Cell c = src.cells[row * src.width + col];
 			// Always skip TRANSPARENT cells — they mean "keep what's underneath"
-			if (c.style.bg.kind == ColorKind.TRANSPARENT || c.style.fg.kind == ColorKind.TRANSPARENT) {
+			if (c.style.bg.kind == dye::ColorKind.TRANSPARENT || c.style.fg.kind == dye::ColorKind.TRANSPARENT) {
 				prev_wide = false;
 				continue;
 			}
 			if (transparent) {
 				// Skip if content is space AND bg is NONE
-				if (c.content_len == 1 && c.content[0] == ' ' && c.style.bg.kind == ColorKind.NONE) {
+				if (c.content_len == 1 && c.content[0] == ' ' && c.style.bg.kind == dye::ColorKind.NONE) {
 					prev_wide = false;
 					continue;
 				}

@@ -4,12 +4,12 @@ import xray;
 import milktea;
 import std::core::dstring;
 
-const glaze::Color RED = { .kind = TRUECOLOR, .r = 255 };
-const glaze::Color BLUE = { .kind = TRUECOLOR, .b = 255 };
-const glaze::Color GREEN = { .kind = TRUECOLOR, .g = 255 };
-const glaze::Color GREY = { .kind = TRUECOLOR, .r = 40, .g = 40, .b = 40 };
+const milktea::Color RED = { .kind = TRUECOLOR, .r = 255 };
+const milktea::Color BLUE = { .kind = TRUECOLOR, .b = 255 };
+const milktea::Color GREEN = { .kind = TRUECOLOR, .g = 255 };
+const milktea::Color GREY = { .kind = TRUECOLOR, .r = 40, .g = 40, .b = 40 };
 
-fn bool same(glaze::Color a, glaze::Color b) => a.kind == b.kind && a.r == b.r && a.g == b.g && a.b == b.b;
+fn bool same(milktea::Color a, milktea::Color b) => a.kind == b.kind && a.r == b.r && a.g == b.g && a.b == b.b;
 
 // row is a menu-like item: a box with a fg and a hover style, holding an
 // hstack of two labels that set no colour.
@@ -159,7 +159,7 @@ fn void test_node_takes_many_children() @test {
 
 // A colourless solid decoration is filled with the node's background as the
 // style paints it, hover included; a decoration with its own colour keeps it.
-fn xray::Color decoration_fill(xray::Decoration d, sz px, sz py) {
+fn milktea::Color decoration_fill(xray::Decoration d, sz px, sz py) {
 	xray::Node* n = xray::vstack().style({ .bg = GREY }, hover: { .bg = BLUE })
 		.width(xray::cells(4)).height(xray::cells(1)).decorate(d);
 	xray::Node* root = xray::vstack().add(n);

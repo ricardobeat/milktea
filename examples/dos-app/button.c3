@@ -23,14 +23,14 @@ const sz BUTTON_PAD = 2;
 struct Button (xray::Content) {
 	String label;
 	// The face changes with focus; the shadow never does.
-	glaze::Color face;
-	glaze::Color focused_face;
-	glaze::Color text;
-	glaze::Color shadow;
+	milktea::Color face;
+	milktea::Color focused_face;
+	milktea::Color text;
+	milktea::Color shadow;
 	// What the button sits on. The shadow is drawn with half-block characters,
 	// so the half of each cell it does not cover shows this through — which is
 	// what keeps the shadow from carrying the button's own face color.
-	glaze::Color surface;
+	milktea::Color surface;
 }
 
 fn Button new_button(String label) {

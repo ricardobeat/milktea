@@ -159,8 +159,8 @@ fn void draw_glyph(
 	char ch,
 	sz dx,
 	sz dy,
-	xray::Color fg_color,
-	xray::Color shadow_color
+	milktea::Color fg_color,
+	milktea::Color shadow_color
 ) @local {
 	String[GLYPH_ROWS] rows = glyph(ch);
 	for (sz row = 0; row < GLYPH_ROWS; row++) {
@@ -176,7 +176,7 @@ fn void draw_glyph(
 				continue;
 			}
 			if (r[i] == '\xe2' && i + 2 < r.len) {
-				xray::Color fc = fg_color;
+				milktea::Color fc = fg_color;
 				if (r[i + 1] == '\x96' && r[i + 2] == '\x91') fc = shadow_color;
 				sz abs_x = dx + col;
 				if (abs_x >= 0 && (sz)abs_x < sb.width) {
@@ -196,9 +196,9 @@ fn void draw_cloud(
 	xray::ScreenBuffer* sb,
 	Cloud* c
 ) @local {
-	xray::Color c_white = color::rgb(255, 255, 255);
-	xray::Color c_light = color::rgb(210, 218, 240);
-	xray::Color c_mid   = color::rgb(160, 172, 210);
+	milktea::Color c_white = color::rgb(255, 255, 255);
+	milktea::Color c_light = color::rgb(210, 218, 240);
+	milktea::Color c_mid   = color::rgb(160, 172, 210);
 
 	sz n_bumps = 5;
 	sz[5] bro = {
@@ -274,11 +274,11 @@ fn void draw_cloud(
 			bool top_edge = top_in && !prev_in;
 			bool bot_edge = bot_in && !next_in;
 
-			xray::Color tc;
+			milktea::Color tc;
 			if (top_in) {
 				tc = top_edge ? c_white : c_light;
 			}
-			xray::Color bc;
+			milktea::Color bc;
 			if (bot_in) {
 				bc = bot_edge ? c_mid : c_light;
 			}
@@ -401,9 +401,9 @@ fn milktea::Node* ClockModel.view(ClockModel* self) @dynamic {
 	sz time_x = (self.w - total_w) / 2;
 	sz time_y = (self.h - GLYPH_ROWS) / 2 - 1;
 
-	xray::Color fg_color     = color::rgb(255, 255, 255);
-	xray::Color shadow_color = color::rgb(255, 90, 180);
-	xray::Color colon_color  = color::rgb(255, 200, 100);
+	milktea::Color fg_color     = color::rgb(255, 255, 255);
+	milktea::Color shadow_color = color::rgb(255, 90, 180);
+	milktea::Color colon_color  = color::rgb(255, 200, 100);
 
 	draw_glyph(sb, h0_c, time_x, time_y, fg_color, shadow_color);
 	draw_glyph(sb, h1_c, time_x + digit_w, time_y, fg_color, shadow_color);

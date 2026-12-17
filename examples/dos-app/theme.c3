@@ -18,18 +18,18 @@ const sz MAX_THEMES = 8;
 
 struct Theme {
 	String name;
-	glaze::Color desktop; // behind everything
+	milktea::Color desktop; // behind everything
 	// Optional second color. When set, the content panel's background is a
 	// vertical gradient from desktop to this; unset leaves it flat.
-	glaze::Color desktop_to;
-	glaze::Color bar;     // menu bar and status bar
-	glaze::Color bar_text; // text on the bar — ink is too dark on a dark bar
-	glaze::Color panel;   // dialog and content panel background
-	glaze::Color text;    // body text
-	glaze::Color dim;     // secondary text
-	glaze::Color accent;  // titles, highlights, focused controls
-	glaze::Color ink;     // text drawn on an accent or bar background
-	glaze::Color shadow;  // drop shadows
+	milktea::Color desktop_to;
+	milktea::Color bar;     // menu bar and status bar
+	milktea::Color bar_text; // text on the bar — ink is too dark on a dark bar
+	milktea::Color panel;   // dialog and content panel background
+	milktea::Color text;    // body text
+	milktea::Color dim;     // secondary text
+	milktea::Color accent;  // titles, highlights, focused controls
+	milktea::Color ink;     // text drawn on an accent or bar background
+	milktea::Color shadow;  // drop shadows
 }
 
 struct ThemeSet {
@@ -88,7 +88,7 @@ fn String theme_string(Object* t, String key, String fallback) @local {
 
 // An empty fallback means the key is optional: absent leaves the color unset,
 // which is how a theme says it has no gradient.
-fn glaze::Color theme_color(Object* t, String key, String fallback) @local {
+fn milktea::Color theme_color(Object* t, String key, String fallback) @local {
 	String? v = t.get_string(key);
 	if (catch v) return fallback.len > 0 ? color::hex(fallback) : color::none();
 	return color::hex(v);

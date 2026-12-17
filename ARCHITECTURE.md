@@ -26,9 +26,10 @@ ANSI parser) or `Cell[]` grids copied in whole. The `dye`, `glaze` and `xray` ma
 `dye` sits under both. It owns the one `Color` type, its constructors, the
 xterm-256 palette and the downsampling between colour depths, plus the
 colour-space maths (sRGB↔linear, XYZ, LUV, HSL, HCL) that `hsl`/`hcl`/
-`blend_luv` are built from. `xray` and `glaze` each alias `Color` and the
-constructors into their own namespace, so a caller still writes
-`color::hex(...)` or `color::rgb(...)` and never names `dye`.
+`blend_luv` are built from. `xray` and `glaze` name it `dye::Color`
+directly. Applications get it from milktea: the type as `milktea::Color`, and the constructors as
+`color::hex(...)`, `color::rgb(...)` and so on, from `milktea::color`. They
+never name `dye`.
 
 The type is shared, but not every field means something to both: `dye::Color`
 carries an alpha channel and a `TRANSPARENT` kind that only xray's compositor

@@ -13,7 +13,7 @@ const sz RAINBOW_WAVE = @dur(40);  // ticks for the wave to cross the word
 const sz RAINBOW_HOLD = @dur(8);   // brief beat at full colour before fading
 const sz RAINBOW_FADE = @dur(40);  // ticks a cell takes to fade out
 
-fn xray::Color rainbow_color(sz h) {
+fn milktea::Color rainbow_color(sz h) {
 	switch (h) {
 		case 0: return color::rgb(255, 45, 45);    // red
 		case 1: return color::rgb(255, 140, 20);   // orange
@@ -28,7 +28,7 @@ fn xray::Color rainbow_color(sz h) {
 
 // The scene's vertical background gradient at a given row, so glyphs sit on
 // the right backdrop (no black) and the fade melts into the scene.
-fn xray::Color rainbow_bg(Model* self, sz row) {
+fn milktea::Color rainbow_bg(Model* self, sz row) {
 	float b = self.h > 1 ? (float)row / (float)(self.h - 1) : 0.0f;
 	return color::rgb(
 		(char)(6.0f + 12.0f * b),
@@ -83,7 +83,7 @@ fn void rainbow_render(void* raw) {
 		if (row < 0 || row >= self.h) continue;
 		sz o = rainbow_order(self, p);
 		String g = glyph_at(self.rows, p.row_src, p.byte_off, p.byte_len);
-		xray::Color bg = rainbow_bg(self, row);
+		milktea::Color bg = rainbow_bg(self, row);
 
 		if ((float)age < (float)o * dw) {
 			// Still ahead of the wave: the word shows as itself, on its
@@ -94,7 +94,7 @@ fn void rainbow_render(void* raw) {
 		}
 
 		// The glyph keeps its shape; only its colour changes.
-		xray::Color c = rainbow_color(rainbow_hue(self, p));
+		milktea::Color c = rainbow_color(rainbow_hue(self, p));
 		sz fade_start = RAINBOW_WAVE + RAINBOW_HOLD + (sz)((float)o * fade_dw);
 		if (age >= fade_start) {
 			// Fade toward the background colour, not black, so the cell

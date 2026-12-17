@@ -197,10 +197,10 @@ peach for focus, soft mint for breaks.
 fn milktea::Node* Model.view(&self) @dynamic {
     bool focus = self.phase == Phase.FOCUS;
 
-    glaze::Color accent = focus
+    milktea::Color accent = focus
         ? color::hex("#f3a26d")   // peach for focus
         : color::hex("#8fcab0");  // mint for break
-    glaze::Color dim = color::hex("#7a6a58");
+    milktea::Color dim = color::hex("#7a6a58");
 ```
 
 Nothing here reads the terminal size. milktea tracks it, and the layout solves

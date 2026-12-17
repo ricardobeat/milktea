@@ -187,7 +187,7 @@ struct Model {
 	sz text_h;
 	char[] half_mask;          // per-cell half-block occupancy for flying bots:
 	                           // bit 0 = upper half, bit 1 = lower half
-	xray::Color[] half_col;    // colour for those cells
+	milktea::Color[] half_col;    // colour for those cells
 	List{String} rows;         // parsed source lines, indexed by row_src
 	bool rows_ready;
 	Exit last_exit;            // previous cycle's exit, never picked twice
@@ -220,7 +220,7 @@ struct Model {
 	                           // protocol, so "held" is inferred from auto-
 	                           // repeat: each space press extends this a few
 	                           // ticks, and letting go lets it run out.
-	xray::Color[3] palette;    // 0=lime, 1=light blue, 2=pale yellow
+	milktea::Color[3] palette;    // 0=lime, 1=light blue, 2=pale yellow
 }
 
 // Read one Unicode codepoint from the embedded file, using the standard
@@ -369,7 +369,7 @@ fn void Model.alloc_half_buffers(Model* self) {
 	if (self.half_col.len) mem::free(self.half_col);
 	sz n = (sz)(self.w * self.h);
 	self.half_mask = mem::new_array(char, n);
-	self.half_col = mem::new_array(xray::Color, n);
+	self.half_col = mem::new_array(milktea::Color, n);
 	if (self.glow.len) mem::free(self.glow);
 	self.glow = mem::new_array(float, n);
 }
@@ -412,7 +412,7 @@ fn void Model.emit_cloud(Model* self) {
 	self.last_emit_frame = self.frame;
 }
 
-fn xray::Color from_glaze(glaze::Color c) {
+fn milktea::Color from_glaze(milktea::Color c) {
 	return color::rgb(c.r, c.g, c.b);
 }
 
@@ -618,27 +618,27 @@ fn void Model.update_physics(Model* self) {
 	}
 }
 
-fn glaze::Color to_glaze(xray::Color c) {
+fn milktea::Color to_glaze(milktea::Color c) {
 	return { .kind = TRUECOLOR, .r = c.r, .g = c.g, .b = c.b };
 }
 
 // Like gradient_color but samples at an arbitrary, wrapping offset — used
 // by SWEEP to slide the ramp under the stationary word. Wrapping (rather
 // than clamping) is what lets it scroll indefinitely without running out.
-fn xray::Color gradient_sat(Model* self, float pos) {
+fn milktea::Color gradient_sat(Model* self, float pos) {
 	float span = (float)(self.text_w > 1 ? self.text_w - 1 : 1);
 	float t = pos / span;
 	t = t - (float)(sz)t;      // fractional part
 	if (t < 0.0f) t += 1.0f;    // ...which is negative for a leftward scroll
 	sz lo = t < 0.5f ? 0 : 1;
 	double u = t < 0.5f ? (double)t * 2.0 : ((double)t - 0.5) * 2.0;
-	glaze::Color from = to_glaze(self.palette[lo]);
-	glaze::Color to = to_glaze(self.palette[lo + 1]);
-	glaze::Color mixed = color::blend_luv(from, to, u);
+	milktea::Color from = to_glaze(self.palette[lo]);
+	milktea::Color to = to_glaze(self.palette[lo + 1]);
+	milktea::Color mixed = color::blend_luv(from, to, u);
 	return color::rgb(mixed.r, mixed.g, mixed.b);
 }
 
-fn xray::Color gradient_color(Model* self, sz col) {
+fn milktea::Color gradient_color(Model* self, sz col) {
 	// Map the column across the *text* span (not the screen) to a 3-stop
 	// gradient. `col` is an absolute screen column, so subtract text_x first
 	// and clamp — otherwise t runs past 1 and the ramp overshoots.
@@ -653,9 +653,9 @@ fn xray::Color gradient_color(Model* self, sz col) {
 	// lightness mid-ramp and reads as a seam at each stop.
 	sz lo = t < 0.5f ? 0 : 1;
 	double u = t < 0.5f ? (double)t * 2.0 : ((double)t - 0.5) * 2.0;
-	glaze::Color from = to_glaze(self.palette[lo]);
-	glaze::Color to = to_glaze(self.palette[lo + 1]);
-	glaze::Color mixed = color::blend_luv(from, to, u);
+	milktea::Color from = to_glaze(self.palette[lo]);
+	milktea::Color to = to_glaze(self.palette[lo + 1]);
+	milktea::Color mixed = color::blend_luv(from, to, u);
 	return color::rgb(mixed.r, mixed.g, mixed.b);
 }
 
@@ -860,8 +860,8 @@ fn void draw_badge(Model* self) {
 	sz bx = self.w - bw - 1;
 	sz by = 0;
 	if (bx < 0 || self.h <= 0) return;
-	xray::Color plate = color::rgb(46, 44, 62);
-	xray::Color ink = color::rgb(190, 180, 210);
+	milktea::Color plate = color::rgb(46, 44, 62);
+	milktea::Color ink = color::rgb(190, 180, 210);
 	xray::Style bg = xray::default_style().set_fg(ink).set_bg(plate);
 	for (sz i = 0; i < bw; i++) {
 		sb.set_cell((sz)(bx + i), (sz)by, xray::new_cell(" ", 1, bg));
@@ -923,7 +923,7 @@ fn milktea::Node* Model.view(Model* self) @dynamic {
 		if (cell_row < 0 || cell_row >= self.h) continue;
 		sz idx = cell_row * self.w + cell_col;
 		self.half_mask[idx] |= (char)(half_row % 2 == 0 ? 1 : 2);
-		xray::Color pc = gradient_color(self, p.col);
+		milktea::Color pc = gradient_color(self, p.col);
 		self.half_col[idx] = pc;
 	}
 	for (sz row = 0; row < self.h; row++) {
@@ -945,7 +945,7 @@ fn milktea::Node* Model.view(Model* self) @dynamic {
 		if (!p.alive || !p.settled) continue;
 		if (p.col < 0 || p.col >= self.w) continue;
 		if (p.row < 0 || p.row >= self.h) continue;
-		xray::Color col = gradient_color(self, p.col);
+		milktea::Color col = gradient_color(self, p.col);
 		xray::Style s2 = xray::default_style().set_fg(col).set_bg(color::transparent());
 		String g = glyph_at(self.rows, p.row_src, p.byte_off, p.byte_len);
 		sb.set_cell((sz)p.col, (sz)p.row, xray::new_cell(g, 1, s2));

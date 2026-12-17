@@ -112,7 +112,7 @@ fn void init_fire_cells() {
 
 fn void init_tea_mask() {
 	// Gray upper half, red-to-amber gradient lower half
-	xray::Color[8] fg = {
+	milktea::Color[8] fg = {
 		color::rgb(160, 160, 160),
 		color::rgb(160, 160, 160),
 		color::rgb(160, 160, 160),
@@ -122,7 +122,7 @@ fn void init_tea_mask() {
 		color::rgb(240, 150, 0),
 		color::rgb(255, 200, 0),
 	};
-	xray::Color bg = color::rgb(0, 0, 0);
+	milktea::Color bg = color::rgb(0, 0, 0);
 
 	for (sz row = 0; row < MASK_H; row++) {
 		for (sz col = 0; col < MASK_W; col++) {
@@ -315,8 +315,8 @@ fn milktea::Node* FireModel.view(FireModel* self) @dynamic {
 					char mr        = mc.style.fg.r >> 2;
 					char mg        = mc.style.fg.g >> 2;
 					char mb        = mc.style.fg.b >> 2;
-					xray::Color cf = c.style.fg;
-					xray::Color cb = c.style.bg;
+					milktea::Color cf = c.style.fg;
+					milktea::Color cb = c.style.bg;
 					char fr        = cf.r + mr;
 					if (fr < cf.r) fr = 255;
 					char fg = cf.g + mg;

@@ -9,7 +9,7 @@ import std::core::string;
 // Anchors and endpoints are byte offsets, including when a drag crosses lines.
 struct TextSelection {
 	sz anchor, end;
-	glaze::Color fg, bg;
+	milktea::Color fg, bg;
 }
 
 fn bool TextSelection.active(&self) => self.anchor != self.end;

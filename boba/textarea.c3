@@ -583,7 +583,7 @@ fn void Textarea.append_text(&self, DString* out, glaze::Style base, sz at, Stri
 		sz end = at + text.len;
 		if (lo > 0 && pos < self.highlights[lo - 1].start + self.highlights[lo - 1].len) {
 			HighlightSpan* h = &self.highlights[lo - 1];
-			if (h.style.fg.kind != glaze::ColorKind.NONE) s.fg = h.style.fg;
+			if (h.style.fg.kind != milktea::ColorKind.NONE) s.fg = h.style.fg;
 			s.bold = s.bold || h.style.bold;
 			s.italic = s.italic || h.style.italic;
 			s.underline = s.underline || h.style.underline;

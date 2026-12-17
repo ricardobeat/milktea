@@ -43,11 +43,11 @@ fn xray::Decoration highlight(xray::Decoration face) @local {
 }
 
 // Joined buttons share one shadow. Only the two outside ends are rounded.
-fn xray::Node* button_face(String label, glaze::Color face, glaze::Color fg,
+fn xray::Node* button_face(String label, milktea::Color face, milktea::Color fg,
 		bool down = false, bool icon = false, bool join_left = false, bool join_right = false, Theme t = current_theme(), xray::Node* trailing = null) @private {
 	if (face.kind == NONE) face = t.face;
 	if (fg.kind == NONE) fg = t.text;
-	glaze::Color lit = dye::color_rgba(255, 255, 255, 36).blend_over(face);
+	milktea::Color lit = dye::color_rgba(255, 255, 255, 36).blend_over(face);
 	sz pad = icon ? 9 : t.label_pad_x(t.labels.button);
 	xray::Decoration d = highlight(xray::solid()).padding(t.button.top, pad, t.button.bottom, pad);
 	if (down) {
@@ -78,11 +78,11 @@ fn xray::Node* button_face(String label, glaze::Color face, glaze::Color fg,
 	return item.key(label).role(BUTTON).pointer(HAND);
 }
 
-fn xray::Node* button(String label, glaze::Color face = {}, glaze::Color fg = {}, Theme t = current_theme()) {
+fn xray::Node* button(String label, milktea::Color face = {}, milktea::Color fg = {}, Theme t = current_theme()) {
 	return button_face(label, face, fg, t: t).id(label);
 }
 
-fn xray::Node* Button.node(&self, String label, glaze::Color face = {}, glaze::Color fg = {}, Theme t = current_theme()) {
+fn xray::Node* Button.node(&self, String label, milktea::Color face = {}, milktea::Color fg = {}, Theme t = current_theme()) {
 	return button_face(label, face, fg, self.armed, t: t).id(label).ref(self).on_click(&press)
 		.on_hover_in(&enter).on_hover_out(&leave);
 }

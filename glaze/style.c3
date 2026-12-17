@@ -118,22 +118,22 @@ fn sz string_width(String s) {
 }
 
 struct Style {
-	Color fg;
-	Color bg;
-	Color border_color;
-	Color corner_color;
+	dye::Color fg;
+	dye::Color bg;
+	dye::Color border_color;
+	dye::Color corner_color;
 	// Background behind the border. Unset means the border sits on the block's
 	// own background, which is right for a box drawn around its content. A
 	// border used as a drop shadow wants the surface behind the block instead,
 	// so that the half of each cell the shadow does not cover shows it.
-	Color border_bg;
+	dye::Color border_bg;
 	// Second border color. When set, the border runs from border_color on its
 	// top row to this on its bottom row, one step per row, blended in LUV.
-	Color border_gradient;
+	dye::Color border_gradient;
 	// Second background color. When set, the block's background is a vertical
 	// gradient from bg to this, one step per row, interpolated in LUV so the
 	// change reads evenly. Unset leaves bg flat.
-	Color bg_gradient;
+	dye::Color bg_gradient;
 	bool bold;
 	bool italic;
 	bool underline;
@@ -162,13 +162,13 @@ fn Style style() {
 	return { };
 }
 
-fn Style Style.foreground(self, Color c) {
+fn Style Style.foreground(self, dye::Color c) {
 	Style s = self;
 	s.fg = c;
 	return s;
 }
 
-fn Style Style.background(self, Color c) {
+fn Style Style.background(self, dye::Color c) {
 	Style s = self;
 	s.bg = c;
 	return s;
@@ -232,13 +232,13 @@ fn Style Style.with_border(self, Border b) {
 	return s;
 }
 
-fn Style Style.border_fg(self, Color c) {
+fn Style Style.border_fg(self, dye::Color c) {
 	Style s = self;
 	s.border_color = c;
 	return s;
 }
 
-fn Style Style.corner_fg(self, Color c) {
+fn Style Style.corner_fg(self, dye::Color c) {
 	Style s = self;
 	s.corner_color = c;
 	return s;
@@ -303,7 +303,7 @@ fn sz Style.measure_height(self, String input, sz outer_width) {
 	return lines;
 }
 
-fn void color_whitespace(DString* buf, Color* bg, bool has_bg, sz n) @local {
+fn void color_whitespace(DString* buf, dye::Color* bg, bool has_bg, sz n) @local {
 	if (n <= 0) return;
 	if (has_bg) {
 		buf.append_string("\x1b[");
@@ -371,17 +371,17 @@ fn Style Style.with_max_width(self, sz w) {
 
 // write_sgr writes one SGR sequence that turns on what it is given, or
 // nothing when that is nothing.
-fn void write_sgr(DString* out, bool bold, bool italic, bool underline, Color fg, Color bg) @local {
+fn void write_sgr(DString* out, bool bold, bool italic, bool underline, dye::Color fg, dye::Color bg) @local {
 	out.append_string("\x1b[");
 	sz start = out.len();
 	if (bold) out.append_string("1;");
 	if (italic) out.append_string("3;");
 	if (underline) out.append_string("4;");
-	if (fg.kind != ColorKind.NONE) {
+	if (fg.kind != dye::ColorKind.NONE) {
 		fg.write_sgr_params(out, true);
 		out.append_char(';');
 	}
-	if (bg.kind != ColorKind.NONE) {
+	if (bg.kind != dye::ColorKind.NONE) {
 		bg.write_sgr_params(out, false);
 		out.append_char(';');
 	}
@@ -433,9 +433,9 @@ fn String Style.render(self, String input) {
 		target_width = widest_line(input);
 	}
 
-	bool has_attrs = self.fg.kind != ColorKind.NONE || self.bg.kind != ColorKind.NONE || self.bold || self.italic
+	bool has_attrs = self.fg.kind != dye::ColorKind.NONE || self.bg.kind != dye::ColorKind.NONE || self.bold || self.italic
 		|| self.underline;
-	bool has_bg = self.bg.kind != ColorKind.NONE;
+	bool has_bg = self.bg.kind != dye::ColorKind.NONE;
 
 	// The prefix that opens the content depends only on the style, so it is
 	// built once rather than rebuilt for every line.
@@ -509,7 +509,7 @@ fn String Style.render(self, String input) {
 							sets_fg = sets_fg || nfg;
 							sets_bg = sets_bg || nbg;
 						}
-						Color none = { .kind = ColorKind.NONE };
+						dye::Color none = { .kind = dye::ColorKind.NONE };
 						write_sgr(&body, self.bold && !sets_fg, false, false,
 							sets_fg ? none : self.fg, sets_bg ? none : self.bg);
 					}
@@ -582,7 +582,7 @@ fn String Style.render(self, String input) {
 	}
 
 	if (!border_is_empty) {
-		Color bbg = self.border_bg.kind != ColorKind.NONE ? self.border_bg : self.bg;
+		dye::Color bbg = self.border_bg.kind != dye::ColorKind.NONE ? self.border_bg : self.bg;
 		String bordered = self.border.wrap_with_color(rendered, self.border_color, bbg, self.corner_color, self.border_gradient);
 		// The gradient runs over the whole block, border rows included, so it
 		// is applied after wrapping rather than to the content alone.
@@ -601,8 +601,8 @@ fn String Style.render(self, String input) {
 //
 // Rows are found by splitting on newlines, which is safe for multi-byte
 // content: no UTF-8 continuation byte can be 0x0a.
-fn String apply_bg_gradient(String block, Color from, Color to) @local {
-	if (to.kind != ColorKind.TRUECOLOR || from.kind != ColorKind.TRUECOLOR) return block;
+fn String apply_bg_gradient(String block, dye::Color from, dye::Color to) @local {
+	if (to.kind != dye::ColorKind.TRUECOLOR || from.kind != dye::ColorKind.TRUECOLOR) return block;
 
 	sz rows = 1;
 	foreach (c : block) if (c == '\n') rows++;
@@ -616,7 +616,7 @@ fn String apply_bg_gradient(String block, Color from, Color to) @local {
 		if (row > 0) out.append_char('\n');
 		// A one-row block has no span to interpolate over.
 		double t = rows > 1 ? (double)row / (double)(rows - 1) : 0.0;
-		Color bg = dye::blend_luv(from, to, t);
+		dye::Color bg = dye::blend_luv(from, to, t);
 		replace_bg(&out, block[start:i - start], bg);
 
 		row++;
@@ -632,7 +632,7 @@ fn String apply_bg_gradient(String block, Color from, Color to) @local {
 //
 // Foreground and attributes in those sequences are left alone, so text keeps
 // its own color over the gradient.
-fn void replace_bg(DString* out, String row, Color bg) @local {
+fn void replace_bg(DString* out, String row, dye::Color bg) @local {
 	out.append_string("\x1b[");
 	bg.write_sgr_params(out, false);
 	out.append_char('m');

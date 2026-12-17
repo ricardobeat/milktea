@@ -47,7 +47,7 @@ fn void dissolve_render(void* raw) {
 		if (p.col < 0 || p.col >= self.w) continue;
 		if (p.row < 0 || p.row >= self.h) continue;
 		sz age = self.frame - p.spawn_tick;
-		xray::Color base = gradient_color(self, p.col);
+		milktea::Color base = gradient_color(self, p.col);
 		String g;
 		if (age < 0) {
 			g = glyph_at(self.rows, p.row_src, p.byte_off, p.byte_len);

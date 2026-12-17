@@ -42,9 +42,9 @@ fn void test_paint_stream_preserves_parent_child_sibling_order() @test {
 	assert(ops.len == 4);
 	assert(ops[0].kind == xray::PaintKind.DECORATION);
 	assert(ops[1].cell.content[0] == 'P');
-	assert(ops[1].cell.style.bg.kind == xray::ColorKind.TRANSPARENT);
+	assert(ops[1].cell.style.bg.kind == milktea::ColorKind.TRANSPARENT);
 	assert(ops[2].cell.content[0] == 'C');
-	assert(ops[2].cell.style.bg.kind != xray::ColorKind.TRANSPARENT);
+	assert(ops[2].cell.style.bg.kind != milktea::ColorKind.TRANSPARENT);
 	assert(ops[3].cell.content[0] == 'Z');
 	assert(sb.cells[0].content[0] == 'Z');
 }

@@ -400,15 +400,15 @@ fn milktea::Node* Model.view(Model* self) @dynamic {
 	self.lst.dim_style = glaze::style()
 		.foreground(color::hex("#555566"));
 
-	glaze::Color accent     = color::hex("#874bfc");
-	glaze::Color accent2    = color::hex("#e040fb");
-	glaze::Color cyan       = color::hex("#00d7ff");
-	glaze::Color sidebar_bg = color::hex("#1a1a2e");
-	glaze::Color content_bg = color::hex("#12121a");
-	glaze::Color header_bg  = color::hex("#874bfc");
-	glaze::Color subtle     = color::hex("#555566");
-	glaze::Color text_dim   = color::hex("#888899");
-	glaze::Color text_light = color::hex("#e0e0e8");
+	milktea::Color accent     = color::hex("#874bfc");
+	milktea::Color accent2    = color::hex("#e040fb");
+	milktea::Color cyan       = color::hex("#00d7ff");
+	milktea::Color sidebar_bg = color::hex("#1a1a2e");
+	milktea::Color content_bg = color::hex("#12121a");
+	milktea::Color header_bg  = color::hex("#874bfc");
+	milktea::Color subtle     = color::hex("#555566");
+	milktea::Color text_dim   = color::hex("#888899");
+	milktea::Color text_light = color::hex("#e0e0e8");
 
 	// ── Header ──
 	String header_title = glaze::gradient_text(" boba ", color::hex("#ffffff"), cyan);

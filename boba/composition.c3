@@ -85,7 +85,7 @@ fn xray::Node* CheckGroup.node(&self, String title, Theme t = current_theme()) {
 		.role(CHECKBOX).key(title).ref(self).on_activate(&check_all).disabled(!self.flags.len);
 }
 
-fn xray::Node* chevron(xray::Symbol direction, glaze::Color color) @private {
+fn xray::Node* chevron(xray::Symbol direction, milktea::Color color) @private {
 	return xray::vstack().width(xray::pixels(14)).height(xray::pixels(14)).decorate(xray::symbol(direction, color));
 }
 

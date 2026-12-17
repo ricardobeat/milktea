@@ -931,7 +931,7 @@ fn sz byte_to_str(char b, char* buf) {
 	return 1;
 }
 
-fn void write_sgr(TcpSocket* s, xray::Color fg, xray::Color bg) {
+fn void write_sgr(TcpSocket* s, milktea::Color fg, milktea::Color bg) {
 	char[48] buf;
 	sz pos = 0;
 	buf[pos++] = '\x1b';

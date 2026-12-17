@@ -484,7 +484,7 @@ fn void append_shadow_at(DString* out, Model* m, sz b, xray::Rect rect) {
 // exactly as built.
 fn void append_box_at(DString* out, Model* m, sz b, xray::Rect rect) {
 	BoxDef d = BOX_DEFS[b];
-	glaze::Color bg = color::hex(d.bg);
+	milktea::Color bg = color::hex(d.bg);
 	// A text cell always paints an opaque background -- there is no
 	// "transparent" that lets an image show through a glyph cell. So the
 	// label's background is the gradient sampled at its own row, which makes
@@ -571,7 +571,7 @@ fn void append_box_at(DString* out, Model* m, sz b, xray::Rect rect) {
 			// Sample the ramp at this row's centre, matching the tile under it.
 			float t = ((float)(ky + r) + 0.5f) / (float)rect.h;
 			uint packed = gradient_at(style_of(b), t);
-			glaze::Color rowbg = color::hex(string::tformat("#%06x", packed));
+			milktea::Color rowbg = color::hex(string::tformat("#%06x", packed));
 			glaze::Style st = li == 0
 				? glaze::style().foreground(color::hex(d.line)).background(rowbg).with_bold(true)
 				: glaze::style().foreground(color::hex(d.fg)).background(rowbg);

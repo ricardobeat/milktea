@@ -2,13 +2,7 @@ module xray;
 
 import dye;
 
-// xray takes dye's Color. The constructors live in milktea::color
-// (`color::rgb(...)`); inside xray, call dye directly.
-alias Color = dye::Color;
-alias ColorKind = dye::ColorKind;
-alias ColorProfile = dye::ColorProfile;
-
-const Color TRANSPARENT = { .kind = ColorKind.TRANSPARENT };
+const dye::Color TRANSPARENT = { .kind = dye::ColorKind.TRANSPARENT };
 
 alias palette_256 = dye::palette_256;
 alias downsample_truecolor_to_256 = dye::downsample_truecolor_to_256;

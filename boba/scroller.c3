@@ -56,8 +56,8 @@ struct Scroller {
 // click targets, with ref as their context: a press on the thumb starts a
 // drag (see drag_thumb), one on the track pages towards it.
 struct ScrollbarStyle {
-	xray::Color track;
-	xray::Color thumb;
+	milktea::Color track;
+	milktea::Color thumb;
 	sz width;
 	sz min_thumb;
 	sz hit_width;

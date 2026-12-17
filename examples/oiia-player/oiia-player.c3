@@ -901,8 +901,8 @@ fn milktea::Node* App.view(App* self) @dynamic {
 				Pixel top          = self.model.pixels[top_idx];
 				Pixel bot          = self.model.pixels[bot_idx];
 				sz cidx            = (sz)(ty * w + tx);
-				xray::Color fg_col = top_filled ? color::rgb(top.r, top.g, top.b) : color::rgb(0, 0, 0);
-				xray::Color bg_col = bot_filled ? color::rgb(bot.r, bot.g, bot.b) : color::rgb(0, 0, 0);
+				milktea::Color fg_col = top_filled ? color::rgb(top.r, top.g, top.b) : color::rgb(0, 0, 0);
+				milktea::Color bg_col = bot_filled ? color::rgb(bot.r, bot.g, bot.b) : color::rgb(0, 0, 0);
 				xray::Style style  = xray::default_style().set_fg(fg_col).set_bg(bg_col);
 				self.model.cells[cidx] = xray::new_cell("\xe2\x96\x80", 1, style);
 			}

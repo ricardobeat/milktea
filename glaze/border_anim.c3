@@ -17,7 +17,7 @@ fn sz border_anim_tick_ms(BorderAnimation anim) {
 
 // ── Internal color helpers ───────────────────────────────────────────────────
 
-fn Color _hsl(sz hue255, sz sat255, sz lum255) @local {
+fn dye::Color _hsl(sz hue255, sz sat255, sz lum255) @local {
 	double h = (double)hue255 * 360.0 / 255.0;
 	double s = (double)sat255 / 255.0;
 	double l = (double)lum255 / 255.0;
@@ -53,7 +53,7 @@ fn Color _hsl(sz hue255, sz sat255, sz lum255) @local {
 		b1 = x;
 	}
 	return {
-		.kind = ColorKind.TRUECOLOR,
+		.kind = dye::ColorKind.TRUECOLOR,
 		.r = (char)((r1 + m) * 255.0),
 		.g = (char)((g1 + m) * 255.0),
 		.b = (char)((b1 + m) * 255.0),
@@ -72,10 +72,10 @@ fn sz _clamp255(sz v) @local {
 	return v;
 }
 
-fn Color _color_lerp(Color base, Color target, sz t255) @local {
+fn dye::Color _color_lerp(dye::Color base, dye::Color target, sz t255) @local {
 	sz inv = 255 - t255;
 	return {
-		.kind = ColorKind.TRUECOLOR,
+		.kind = dye::ColorKind.TRUECOLOR,
 		.r = (char)((sz)base.r * inv / 255 + (sz)target.r * t255 / 255),
 		.g = (char)((sz)base.g * inv / 255 + (sz)target.g * t255 / 255),
 		.b = (char)((sz)base.b * inv / 255 + (sz)target.b * t255 / 255),
@@ -110,11 +110,11 @@ fn String Border.wrap_animated(self, sz content_w, sz content_h, BorderAnimation
 	sz total_perim = 2 * (cw + ch) + 4;
 	if (total_perim <= 0) total_perim = 1;
 
-	Color base  = style.border_color.kind != ColorKind.NONE ? style.border_color : dye::color_hex("#ffffff");
+	dye::Color base  = style.border_color.kind != dye::ColorKind.NONE ? style.border_color : dye::color_hex("#ffffff");
 	// The same background and corner colour wrap_with_color gives an
 	// unanimated border, so switching an animation on does not lose them.
-	Color bbg    = style.border_bg.kind != ColorKind.NONE ? style.border_bg : style.bg;
-	Color corner = style.corner_color;
+	dye::Color bbg    = style.border_bg.kind != dye::ColorKind.NONE ? style.border_bg : style.bg;
+	dye::Color corner = style.corner_color;
 	sz speed     = style.anim_speed_ms > 0 ? style.anim_speed_ms : 1000;
 	sz t         = time_ms % speed;
 
@@ -161,18 +161,18 @@ fn String Border.wrap_animated(self, sz content_w, sz content_h, BorderAnimation
 // (SGR open + character), with colour determined by the animation mode.
 // bg goes behind the cell; a corner takes corner_fg at its own fixed colour
 // instead of the animated one.
-fn String _border_cell_color(String ch, sz pos, sz total, BorderAnimation anim, Color base, Color bg, Color corner_fg, bool is_corner, sz t, sz speed) @local {
+fn String _border_cell_color(String ch, sz pos, sz total, BorderAnimation anim, dye::Color base, dye::Color bg, dye::Color corner_fg, bool is_corner, sz t, sz speed) @local {
 	DString s = dstring::temp();
 
-	Color c = base;
-	if (is_corner && corner_fg.kind != ColorKind.NONE) {
+	dye::Color c = base;
+	if (is_corner && corner_fg.kind != dye::ColorKind.NONE) {
 		c = corner_fg;
 	} else {
 		switch (anim) {
 			case PULSE: {
 				sz phase = t * 360 / speed;
 				sz wave  = _sin255(phase);
-				c = _color_lerp({ .kind = ColorKind.TRUECOLOR, .r = 0, .g = 0, .b = 0 }, base, wave);
+				c = _color_lerp({ .kind = dye::ColorKind.TRUECOLOR, .r = 0, .g = 0, .b = 0 }, base, wave);
 			}
 			case RAINBOW: {
 				sz hue = ((pos * 255 / total) + (t * 255 / speed)) & 0xff;
@@ -188,8 +188,8 @@ fn String _border_cell_color(String ch, sz pos, sz total, BorderAnimation anim, 
 				if (trail < 4) trail = 4;
 				if (dist <= trail) {
 					sz bright = (trail - dist) * 255 / trail;
-					Color dim = {
-						.kind = ColorKind.TRUECOLOR,
+					dye::Color dim = {
+						.kind = dye::ColorKind.TRUECOLOR,
 						.r = (char)((sz)base.r / 4),
 						.g = (char)((sz)base.g / 4),
 						.b = (char)((sz)base.b / 4)
@@ -197,7 +197,7 @@ fn String _border_cell_color(String ch, sz pos, sz total, BorderAnimation anim, 
 					c = _color_lerp(dim, base, bright);
 				} else {
 					c = {
-						.kind = ColorKind.TRUECOLOR,
+						.kind = dye::ColorKind.TRUECOLOR,
 						.r = (char)((sz)base.r / 8),
 						.g = (char)((sz)base.g / 8),
 						.b = (char)((sz)base.b / 8)
@@ -210,7 +210,7 @@ fn String _border_cell_color(String ch, sz pos, sz total, BorderAnimation anim, 
 
 	s.append_string("\x1b[38;2;");
 	dye::write_rgb(&s, c.r, c.g, c.b);
-	if (bg.kind == ColorKind.TRUECOLOR) {
+	if (bg.kind == dye::ColorKind.TRUECOLOR) {
 		s.append_string(";48;2;");
 		dye::write_rgb(&s, bg.r, bg.g, bg.b);
 	}

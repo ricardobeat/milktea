@@ -15,7 +15,7 @@ struct PaintOp {
 	sz bg_w, bg_h;
 	Cell cell;
 	Decoration decoration;
-	Color tint;
+	dye::Color tint;
 	String label;
 }
 
@@ -23,8 +23,8 @@ struct PaintOp {
 // installs, so a terminal build that never records links none of it.
 alias RecordBeginFn = fn void(ScreenBuffer* buf);
 alias RecordCellFn = fn void(ScreenBuffer* buf, sz col, sz row, Cell cell);
-alias RecordTintFn = fn void(ScreenBuffer* buf, sz col, sz row, Color tint);
-alias RecordDecorationFn = fn void(ScreenBuffer* buf, Node* n, Color fill);
+alias RecordTintFn = fn void(ScreenBuffer* buf, sz col, sz row, dye::Color tint);
+alias RecordDecorationFn = fn void(ScreenBuffer* buf, Node* n, dye::Color fill);
 alias RecordClipFn = fn void(ScreenBuffer* buf, Rect r);
 
 struct PaintRecorder {
@@ -58,14 +58,14 @@ fn void ScreenBuffer.record_cell(&self, sz col, sz row, Cell cell) @inline {
 	if (self.recording()) paint_recorder.cell(self, col, row, cell);
 }
 
-fn void ScreenBuffer.record_tint(&self, sz col, sz row, Color tint) @inline {
+fn void ScreenBuffer.record_tint(&self, sz col, sz row, dye::Color tint) @inline {
 	if (self.recording()) paint_recorder.tint(self, col, row, tint);
 }
 
 // fill is the node's background as it paints this frame, its style's bg
 // with focus and hover applied; a solid decoration with no colour of its own
 // takes it (see Node.decorate).
-fn void ScreenBuffer.record_decoration(&self, Node* n, Color fill) @inline {
+fn void ScreenBuffer.record_decoration(&self, Node* n, dye::Color fill) @inline {
 	if (self.recording() && n.decoration.kind != DecorationKind.NONE) paint_recorder.decoration(self, n, fill);
 }
 
@@ -84,10 +84,10 @@ fn void recorder_begin(ScreenBuffer* self) @local {
 	self.paint_ops.clear();
 }
 
-fn void recorder_decoration(ScreenBuffer* self, Node* n, Color fill) @local {
+fn void recorder_decoration(ScreenBuffer* self, Node* n, dye::Color fill) @local {
 	Decoration d = n.decoration;
-	if (d.kind == DecorationKind.SOLID && d.color.kind == ColorKind.NONE) {
-		d.color = fill.kind == ColorKind.NONE ? dye::color_transparent() : fill;
+	if (d.kind == DecorationKind.SOLID && d.color.kind == dye::ColorKind.NONE) {
+		d.color = fill.kind == dye::ColorKind.NONE ? dye::color_transparent() : fill;
 	}
 	d.rect = n.computed_rect;
 	d.pixel_rect = n.layout_metrics.pixels;
@@ -122,7 +122,7 @@ fn void recorder_cell(ScreenBuffer* self, sz col, sz row, Cell cell) @local {
 		.bg_w = bg_w, .bg_h = bg_h });
 }
 
-fn void recorder_tint(ScreenBuffer* self, sz col, sz row, Color tint) @local {
+fn void recorder_tint(ScreenBuffer* self, sz col, sz row, dye::Color tint) @local {
 	self.paint_ops.push({ .kind = PaintKind.TINT, .col = col * self.paint_metrics.unit_w() + self.paint_dx,
 		.row = row * self.paint_metrics.unit_h() + self.paint_dy, .tint = tint,
 		.pixels = self.paint_metrics.pixels });

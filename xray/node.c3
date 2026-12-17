@@ -1,5 +1,7 @@
 module xray;
 
+import dye;
+
 import std::core::mem;
 
 // Content is anything that can fill a solved rect with text.
@@ -178,7 +180,7 @@ const sz NODE_CHILDREN_INITIAL @private = 8;
 
 struct StatePaint {
 	Box box;
-	Color fg;
+	dye::Color fg;
 }
 
 // Node is one box in a layout tree. It can have a box style (see style()),
@@ -216,12 +218,12 @@ struct Node {
 	// Text colour for the node's own text and everything under it that does
 	// not set one (see style()). Unset inherits from the nearest ancestor
 	// that has one.
-	Color fg;
+	dye::Color fg;
 
 	// What changes while the pointer is over the node (see with_box()'s
 	// hover). Only paint fields are kept, so hovering never moves anything.
 	Box hover_box;
-	Color hover_fg;
+	dye::Color hover_fg;
 
 	// Layout units its content is drawn shifted up by, less than a row, for
 	// smooth scrolling in a window (see scroll_shift).
@@ -237,7 +239,7 @@ struct Node {
 	// while it has it — kept like hover_box.
 	bool can_focus;
 	Box focus_box;
-	Color focus_fg;
+	dye::Color focus_fg;
 
 	Content content;
 
@@ -621,19 +623,19 @@ fn Node* Node.focusable(&self, bool on = true) {
 // has_focus_style reports whether the node changes anything while focused.
 fn bool Node.has_focus_style(&self) {
 	Box h = self.focus_box;
-	return self.focus_fg.kind != ColorKind.NONE || h.bg.kind != ColorKind.NONE
-		|| h.bg_gradient.kind != ColorKind.NONE || h.border_color.kind != ColorKind.NONE
-		|| h.corner_color.kind != ColorKind.NONE || h.border_bg.kind != ColorKind.NONE
-		|| h.border_gradient.kind != ColorKind.NONE || h.border_animation != BorderAnimation.NONE;
+	return self.focus_fg.kind != dye::ColorKind.NONE || h.bg.kind != dye::ColorKind.NONE
+		|| h.bg_gradient.kind != dye::ColorKind.NONE || h.border_color.kind != dye::ColorKind.NONE
+		|| h.corner_color.kind != dye::ColorKind.NONE || h.border_bg.kind != dye::ColorKind.NONE
+		|| h.border_gradient.kind != dye::ColorKind.NONE || h.border_animation != BorderAnimation.NONE;
 }
 
 // has_hover reports whether the node changes anything under the pointer.
 fn bool Node.has_hover(&self) {
 	Box h = self.hover_box;
-	return self.hover_fg.kind != ColorKind.NONE || h.bg.kind != ColorKind.NONE
-		|| h.bg_gradient.kind != ColorKind.NONE || h.border_color.kind != ColorKind.NONE
-		|| h.corner_color.kind != ColorKind.NONE || h.border_bg.kind != ColorKind.NONE
-		|| h.border_gradient.kind != ColorKind.NONE || h.border_animation != BorderAnimation.NONE;
+	return self.hover_fg.kind != dye::ColorKind.NONE || h.bg.kind != dye::ColorKind.NONE
+		|| h.bg_gradient.kind != dye::ColorKind.NONE || h.border_color.kind != dye::ColorKind.NONE
+		|| h.corner_color.kind != dye::ColorKind.NONE || h.border_bg.kind != dye::ColorKind.NONE
+		|| h.border_gradient.kind != dye::ColorKind.NONE || h.border_animation != BorderAnimation.NONE;
 }
 
 // has_box reports whether the node's box paints anything: a background or a

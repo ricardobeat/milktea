@@ -38,7 +38,7 @@ fn void fx_draw_moving(Model* self, float fade) {
 		if (cell_row < 0 || cell_row >= self.h) continue;
 		sz idx = cell_row * self.w + cell_col;
 		self.half_mask[idx] |= (char)(half_row % 2 == 0 ? 1 : 2);
-		xray::Color pc = gradient_color(self, p.col);
+		milktea::Color pc = gradient_color(self, p.col);
 		if (fade < 1.0f) {
 			pc = color::rgb(
 				(char)((float)pc.r * fade),

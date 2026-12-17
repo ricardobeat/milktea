@@ -1,5 +1,7 @@
 module glaze;
 
+import dye;
+
 import std::core::dstring;
 
 // Render a horizontal progress bar.
@@ -14,8 +16,8 @@ fn String progress_bar(
 	sz percentage,
 	String fill_char,
 	String empty_char,
-	Color fill_color,
-	Color empty_color
+	dye::Color fill_color,
+	dye::Color empty_color
 ) {
 	if (width < 3) width = 3;
 	if (percentage < 0) percentage = 0;
@@ -29,22 +31,22 @@ fn String progress_bar(
 	out.append_char('[');
 
 	// Filled portion
-	if (fill_color.kind != ColorKind.NONE) {
+	if (fill_color.kind != dye::ColorKind.NONE) {
 		out.append_string("\x1b[");
 		fill_color.write_sgr_params(&out, true);
 		out.append_string("m");
 	}
 	for (sz i = 0; i < filled; i++) out.append_string(fill_char);
-	if (fill_color.kind != ColorKind.NONE) out.append_string("\x1b[0m");
+	if (fill_color.kind != dye::ColorKind.NONE) out.append_string("\x1b[0m");
 
 	// Empty portion
-	if (empty_color.kind != ColorKind.NONE) {
+	if (empty_color.kind != dye::ColorKind.NONE) {
 		out.append_string("\x1b[");
 		empty_color.write_sgr_params(&out, true);
 		out.append_string("m");
 	}
 	for (sz i = filled; i < inner; i++) out.append_string(empty_char);
-	if (empty_color.kind != ColorKind.NONE) out.append_string("\x1b[0m");
+	if (empty_color.kind != dye::ColorKind.NONE) out.append_string("\x1b[0m");
 
 	out.append_char(']');
 	return out.str_view();

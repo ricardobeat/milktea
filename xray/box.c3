@@ -10,19 +10,19 @@ import dye;
 // fidelity (milktea) converts its own Style to a Box at the boundary; see
 // milktea's Node.style.
 struct Box {
-	Color bg;
+	dye::Color bg;
 	// Second background colour. When set, the box's background is a vertical
 	// gradient from bg to this, one step per row. Unset leaves bg flat.
-	Color bg_gradient;
-	Color border_color;
-	Color corner_color;
+	dye::Color bg_gradient;
+	dye::Color border_color;
+	dye::Color corner_color;
 	// Background behind the border; unset sits the border on the box's own
 	// background (see glaze::Style.border_bg for the drop-shadow case this
 	// also serves).
-	Color border_bg;
+	dye::Color border_bg;
 	// Second border colour: when set, the border runs from border_color on
 	// its top row to this on its bottom row.
-	Color border_gradient;
+	dye::Color border_gradient;
 	Border border; // zero value = no border
 	BorderAnimation border_animation; // NONE = static
 	sz anim_speed_ms; // ms per full cycle (default 1000)
@@ -55,19 +55,19 @@ BoxPaintFn box_paint_hook;
 // border. Padding alone takes space but leaves it unpainted.
 fn bool box_paints(Box s) @private {
 	Border b = s.border;
-	return s.bg.kind != ColorKind.NONE || s.bg_gradient.kind != ColorKind.NONE
+	return s.bg.kind != dye::ColorKind.NONE || s.bg_gradient.kind != dye::ColorKind.NONE
 		|| b.top.len > 0 || b.bottom.len > 0 || b.left.len > 0 || b.right.len > 0;
 }
 
 // merge_box_paint copies the fields of s that only change how a box is
 // painted, not its size, into b — those s sets.
 fn void merge_box_paint(Box* b, Box s) @private {
-	if (s.bg.kind != ColorKind.NONE) b.bg = s.bg;
-	if (s.bg_gradient.kind != ColorKind.NONE) b.bg_gradient = s.bg_gradient;
-	if (s.border_color.kind != ColorKind.NONE) b.border_color = s.border_color;
-	if (s.corner_color.kind != ColorKind.NONE) b.corner_color = s.corner_color;
-	if (s.border_bg.kind != ColorKind.NONE) b.border_bg = s.border_bg;
-	if (s.border_gradient.kind != ColorKind.NONE) b.border_gradient = s.border_gradient;
+	if (s.bg.kind != dye::ColorKind.NONE) b.bg = s.bg;
+	if (s.bg_gradient.kind != dye::ColorKind.NONE) b.bg_gradient = s.bg_gradient;
+	if (s.border_color.kind != dye::ColorKind.NONE) b.border_color = s.border_color;
+	if (s.corner_color.kind != dye::ColorKind.NONE) b.corner_color = s.corner_color;
+	if (s.border_bg.kind != dye::ColorKind.NONE) b.border_bg = s.border_bg;
+	if (s.border_gradient.kind != dye::ColorKind.NONE) b.border_gradient = s.border_gradient;
 	if (s.border_animation != BorderAnimation.NONE) b.border_animation = s.border_animation;
 	if (s.anim_speed_ms != 0) b.anim_speed_ms = s.anim_speed_ms;
 }
@@ -81,9 +81,9 @@ fn void merge_box_paint(Box* b, Box s) @private {
 fn void ScreenBuffer.paint_box_native(&self, Rect r, Box box) {
 	if (r.w <= 0 || r.h <= 0) return;
 
-	if (box.bg_gradient.kind == ColorKind.TRUECOLOR && box.bg.kind == ColorKind.TRUECOLOR) {
+	if (box.bg_gradient.kind == dye::ColorKind.TRUECOLOR && box.bg.kind == dye::ColorKind.TRUECOLOR) {
 		self.fill_gradient_v(r, box.bg, box.bg_gradient);
-	} else if (box.bg.kind != ColorKind.NONE) {
+	} else if (box.bg.kind != dye::ColorKind.NONE) {
 		for (sz row = 0; row < r.h; row++) {
 			sz y = r.y + row;
 			if (y < 0 || y >= self.height) continue;
@@ -100,11 +100,11 @@ fn void ScreenBuffer.paint_box_native(&self, Rect r, Box box) {
 	bool bordered = b.top.len > 0 || b.bottom.len > 0 || b.left.len > 0 || b.right.len > 0;
 	if (!bordered) return;
 
-	Color edge_bg = box.border_bg.kind != ColorKind.NONE ? box.border_bg : dye::color_transparent();
+	dye::Color edge_bg = box.border_bg.kind != dye::ColorKind.NONE ? box.border_bg : dye::color_transparent();
 	Style edge_style = { .fg = box.border_color, .bg = edge_bg };
 	self.draw_border(r, b, edge_style);
 
-	if (box.corner_color.kind != ColorKind.NONE) {
+	if (box.corner_color.kind != dye::ColorKind.NONE) {
 		Style corner_style = { .fg = box.corner_color, .bg = edge_bg };
 		if (b.top_left.len > 0) self.set_string(r.x, r.y, b.top_left, corner_style);
 		if (b.top_right.len > 0) self.set_string(r.x + r.w - 1, r.y, b.top_right, corner_style);

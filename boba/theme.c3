@@ -8,24 +8,24 @@ import xray;
 // Start from a preset and override only the values your component needs.
 // Ink is the contrast color on accent fills and the default recessed surface.
 struct Theme {
-	glaze::Color text, muted, accent, ink, face, edge, panel;
-	glaze::Color background, danger, success;
+	milktea::Color text, muted, accent, ink, face, edge, panel;
+	milktea::Color background, danger, success;
 	ButtonStyle button;
 	FieldStyle field;
 	float panel_radius, popup_radius;
 	sz label_gap;
 	// Optional overrides for light surfaces with pastel accents.
-	glaze::Color recessed, accent_text, depth_shadow;
+	milktea::Color recessed, accent_text, depth_shadow;
 	bool flat;
 	// Absolute points per side. -1 uses the preset's per-control widths.
 	sz padding_x;
 	LabelPadding labels;
 }
 
-fn glaze::Color Theme.well(self) => self.recessed.kind != NONE ? self.recessed : self.ink;
-fn glaze::Color Theme.emphasis(self) => self.accent_text.kind != NONE ? self.accent_text : self.accent;
+fn milktea::Color Theme.well(self) => self.recessed.kind != NONE ? self.recessed : self.ink;
+fn milktea::Color Theme.emphasis(self) => self.accent_text.kind != NONE ? self.accent_text : self.accent;
 
-fn glaze::Color Theme.shadow_color(self, char opacity) {
+fn milktea::Color Theme.shadow_color(self, char opacity) {
 	return self.depth_shadow.kind != NONE ? self.depth_shadow : dye::color_rgba(0, 0, 0, opacity);
 }
 
@@ -64,8 +64,8 @@ fn Theme current_theme() => milktea::theme(DARK);
 
 // Resolve the highlight against the panel before ANSI rendering so both
 // backends use the same softer version of the active button color.
-fn glaze::Color Theme.highlight(self) {
-	glaze::Color fill = self.accent;
+fn milktea::Color Theme.highlight(self) {
+	milktea::Color fill = self.accent;
 	fill.a = (char)((int)fill.effective_alpha() * 4 / 5);
 	return fill.blend_over(self.panel);
 }

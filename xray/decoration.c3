@@ -1,5 +1,7 @@
 module xray;
 
+import dye;
+
 import std::math;
 
 // Decoration is a node-level background a GUI backend paints with real vector
@@ -23,7 +25,7 @@ enum Symbol : char {
 	CHECKMARK, CROSS, EXCLAMATION, DOT
 }
 
-fn Decoration symbol(Symbol shape, Color color) => { .kind = SYMBOL, .shape = shape, .color = color };
+fn Decoration symbol(Symbol shape, dye::Color color) => { .kind = SYMBOL, .shape = shape, .color = color };
 
 enum DecorationKind : char {
 	NONE,   // nothing to draw
@@ -45,8 +47,8 @@ struct Decoration {
 
 	DecorationKind kind;
 	Symbol shape;
-	Color color;
-	Color color2;
+	dye::Color color;
+	dye::Color color2;
 
 	// IMAGE: the picture and how it fills the shape. zoom (0 = none) scales
 	// the image about where fit centred it, then pan_x and pan_y move it, in
@@ -77,7 +79,7 @@ struct Decoration {
 
 	// Border drawn inside the rect, in points.
 	float border;
-	Color border_color;
+	dye::Color border_color;
 
 	// Drop shadow: offset in points, blur radius in points, colour with the
 	// alpha it should composite at. Blur follows CSS: the edge fades over
@@ -88,7 +90,7 @@ struct Decoration {
 	float shadow_dy;
 	float shadow_blur;
 	float shadow_spread;
-	Color shadow_color;
+	dye::Color shadow_color;
 
 	// Inner shadow: the same, cast inward from the shape's edges and clipped
 	// to it, as if the shape were a hole the light falls into. Spread pulls
@@ -98,7 +100,7 @@ struct Decoration {
 	float inner_dy;
 	float inner_blur;
 	float inner_spread;
-	Color inner_color;
+	dye::Color inner_color;
 }
 
 // solid fills the shape with one colour.
@@ -106,7 +108,7 @@ struct Decoration {
 // background — its style's bg, with focus and hover applied — so the
 // decoration only adds the shape: solid().round(4) is the style's bg with
 // rounded corners, and a hover bg recolours it.
-fn Decoration solid(Color c = {}) {
+fn Decoration solid(dye::Color c = {}) {
 	Decoration d;
 	d.kind = DecorationKind.SOLID;
 	d.color = c;
@@ -115,7 +117,7 @@ fn Decoration solid(Color c = {}) {
 
 // linear runs colour to colour2 across the shape at the given angle in degrees
 // (0 = left to right, 90 = top to bottom).
-fn Decoration linear(Color a, Color b, float angle_deg = 90.0) {
+fn Decoration linear(dye::Color a, dye::Color b, float angle_deg = 90.0) {
 	Decoration d;
 	d.kind = DecorationKind.LINEAR;
 	d.color = a;
@@ -133,7 +135,7 @@ fn Decoration linear(Color a, Color b, float angle_deg = 90.0) {
 // radial runs colour (at the focal point) to colour2 at the outer circle. The
 // focal point is normalised to the rect, so (0.3, 0.3) gives the soft highlight
 // a lit button has.
-fn Decoration radial(Color a, Color b, float focal_x = 0.5f, float focal_y = 0.5f) {
+fn Decoration radial(dye::Color a, dye::Color b, float focal_x = 0.5f, float focal_y = 0.5f) {
 	Decoration d;
 	d.kind = DecorationKind.RADIAL;
 	d.color = a;
@@ -172,14 +174,14 @@ fn Decoration Decoration.round(self, float radius) {
 	return d;
 }
 
-fn Decoration Decoration.with_border(self, float width, Color c) {
+fn Decoration Decoration.with_border(self, float width, dye::Color c) {
 	Decoration d = self;
 	d.border = width;
 	d.border_color = c;
 	return d;
 }
 
-fn Decoration Decoration.with_shadow(self, float dx, float dy, float blur, Color c, float spread = 0) {
+fn Decoration Decoration.with_shadow(self, float dx, float dy, float blur, dye::Color c, float spread = 0) {
 	Decoration d = self;
 	d.shadow = true;
 	d.shadow_dx = dx;
@@ -190,7 +192,7 @@ fn Decoration Decoration.with_shadow(self, float dx, float dy, float blur, Color
 	return d;
 }
 
-fn Decoration Decoration.with_inner_shadow(self, float dx, float dy, float blur, Color c, float spread = 0) {
+fn Decoration Decoration.with_inner_shadow(self, float dx, float dy, float blur, dye::Color c, float spread = 0) {
 	Decoration d = self;
 	d.inner_shadow = true;
 	d.inner_dx = dx;

@@ -266,7 +266,7 @@ fn void test_invisible_node_still_requests_repaint() @test {
 	xray::PaintResult res = sb.paint(r);
 	assert(res.repaint_ms == 16, "invisible node's repaint survives, got %d", res.repaint_ms);
 	xray::Cell* c = sb.cell_at(1, 1);
-	assert(c.content[0] == ' ' && c.style.bg.kind != xray::ColorKind.TRUECOLOR,
+	assert(c.content[0] == ' ' && c.style.bg.kind != milktea::ColorKind.TRUECOLOR,
 		"alpha 0 painted nothing, bg=%d", (sz)c.style.bg.kind);
 }
 

@@ -2,6 +2,7 @@
 // has no dependency on Xray.
 module glaze;
 
+import dye;
 import xray;
 import std::core::mem;
 
@@ -14,7 +15,7 @@ fn String Rule.render(&self, xray::Rect r) @dynamic {
 	return self.border.line(self.vertical ? r.h : r.w, self.vertical);
 }
 
-fn xray::Node* rule(Border border, Color color, bool vertical) @local {
+fn xray::Node* rule(Border border, dye::Color color, bool vertical) @local {
 	Rule* line = mem::tnew(Rule);
 	*line = { .border = border, .vertical = vertical };
 	xray::Node* n = xray::content_node(line);
@@ -22,5 +23,5 @@ fn xray::Node* rule(Border border, Color color, bool vertical) @local {
 	return vertical ? n.width(xray::cells(1)) : n.height(xray::cells(1));
 }
 
-fn xray::Node* hline(Border border = NORMAL, Color color = {}) => rule(border, color, false);
-fn xray::Node* vline(Border border = NORMAL, Color color = {}) => rule(border, color, true);
+fn xray::Node* hline(Border border = NORMAL, dye::Color color = {}) => rule(border, color, false);
+fn xray::Node* vline(Border border = NORMAL, dye::Color color = {}) => rule(border, color, true);

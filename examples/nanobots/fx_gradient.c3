@@ -34,23 +34,23 @@ fn float scene_t(Model* self, sz col, sz row, float cx, float cy, float rxi, flo
 
 // The original gradient colour at a given distance: bright at the focus
 // (t = 0), fading to the dark top/side colour once t reaches 1.
-fn xray::Color scene_bg(Model* self, float t) {
+fn milktea::Color scene_bg(Model* self, float t) {
 	if (t > 1.0f) t = 1.0f;
 	if (t < 0.0f) t = 0.0f;
-	xray::Color top = color::rgb(4, 4, 10);
-	xray::Color bot = color::rgb(38, 16, 54);
+	milktea::Color top = color::rgb(4, 4, 10);
+	milktea::Color bot = color::rgb(38, 16, 54);
 	// Blend in CIE LUV, not sRGB: a straight sRGB lerp dips in lightness mid
 	// ramp and reads as a seam, especially between close dark hues.
-	glaze::Color from = to_glaze(bot);
-	glaze::Color to = to_glaze(top);
-	glaze::Color mixed = color::blend_luv(from, to, (double)t);
+	milktea::Color from = to_glaze(bot);
+	milktea::Color to = to_glaze(top);
+	milktea::Color mixed = color::blend_luv(from, to, (double)t);
 	return color::rgb(mixed.r, mixed.g, mixed.b);
 }
 
 // Full-saturation rainbow in HSV terms: h in [0,1) goes round the wheel and
 // val picks the brightness, so the pulse can carry the vertical shading of the
 // gradient it is replacing rather than glowing at a flat intensity.
-fn xray::Color rainbow_tint(float h, float val) {
+fn milktea::Color rainbow_tint(float h, float val) {
 	h -= (float)(sz)h;
 	float f = h * 6.0f;
 	sz sector = (sz)f;
@@ -118,8 +118,8 @@ fn void gradient_render(void* raw) {
 	for (sz row = 0; row < self.h; row++) {
 		for (sz col = 0; col < self.w; col++) {
 			float t = scene_t(self, col, row, cx, cy, rxi, ryi);
-			xray::Color base = scene_bg(self, t);
-			xray::Color bgc = base;
+			milktea::Color base = scene_bg(self, t);
+			milktea::Color bgc = base;
 			if (t <= r) {
 				float agef = (float)age;
 				// Hue drifts slowly so the field eases through the spectrum.
@@ -139,7 +139,7 @@ fn void gradient_render(void* raw) {
 				}
 				if (val < 0.0f) val = 0.0f;
 				if (val > 1.0f) val = 1.0f;
-				xray::Color rb = rainbow_tint(hue, val);
+				milktea::Color rb = rainbow_tint(hue, val);
 				if (fade_t > 0.0f && fade_t < 1.0f) {
 					bgc = color::rgb(
 						(char)((float)rb.r + ((float)base.r - (float)rb.r) * fade_t),

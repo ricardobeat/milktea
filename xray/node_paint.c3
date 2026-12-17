@@ -176,16 +176,16 @@ fn void ScreenBuffer.paint_node(&self, Node* n, PaintResult* res, ScreenBuffer**
 	if (n.layout_metrics.pixels && n.decoration.has_padding) {
 		box.pad_top = box.pad_right = box.pad_bottom = box.pad_left = 0;
 	}
-	Color parent_fg = self.inherit_fg;
+	dye::Color parent_fg = self.inherit_fg;
 	defer self.inherit_fg = parent_fg;
-	if (n.fg.kind != ColorKind.NONE) self.inherit_fg = n.fg;
+	if (n.fg.kind != dye::ColorKind.NONE) self.inherit_fg = n.fg;
 	if (n.can_focus && n.has_focus_style() && n.has_keyboard_focus()) {
 		merge_box_paint(&box, n.focus_box);
-		if (n.focus_fg.kind != ColorKind.NONE) self.inherit_fg = n.focus_fg;
+		if (n.focus_fg.kind != dye::ColorKind.NONE) self.inherit_fg = n.focus_fg;
 	}
 	if (!n.is_disabled && n.has_hover() && self.hovered(n, seq)) {
 		merge_box_paint(&box, n.hover_box);
-		if (n.hover_fg.kind != ColorKind.NONE) self.inherit_fg = n.hover_fg;
+		if (n.hover_fg.kind != dye::ColorKind.NONE) self.inherit_fg = n.hover_fg;
 	}
 
 	StatePaint* state = n.is_disabled ? n.disabled_paint : null;
@@ -202,8 +202,8 @@ fn void ScreenBuffer.paint_node(&self, Node* n, PaintResult* res, ScreenBuffer**
 	}
 	self.decorated_content = n.decoration.kind != DecorationKind.NONE;
 	if (box_paints(box) && r.w > 0 && r.h > 0) {
-		Color bg = box.bg;
-		if (bg.kind == ColorKind.TRUECOLOR && bg.effective_alpha() < 255) {
+		dye::Color bg = box.bg;
+		if (bg.kind == dye::ColorKind.TRUECOLOR && bg.effective_alpha() < 255) {
 			self.paint_translucent_box(r, box, alpha, scratch);
 		} else if (box_paint_hook != null) {
 			Style opaque = default_style();
@@ -289,7 +289,7 @@ fn void ScreenBuffer.paint_node(&self, Node* n, PaintResult* res, ScreenBuffer**
 	}
 }
 
-fn void fade_color(Color* color, char alpha) @local {
+fn void fade_color(dye::Color* color, char alpha) @local {
 	if (color.kind == TRUECOLOR) color.a = scale_alpha(*color, alpha);
 }
 
@@ -330,12 +330,12 @@ fn void ScreenBuffer.paint_translucent_box(&self, Rect r, Box box, char alpha, S
 	sz bottom = r.h - (b.bottom.len > 0 ? 1 : 0);
 	sz right = r.w - (b.right.len > 0 ? 1 : 0);
 
-	Color tint = box.bg;
+	dye::Color tint = box.bg;
 	tint.a = scale_alpha(tint, alpha);
-	Color edge_bg = box.border_bg;
-	if (edge_bg.kind == ColorKind.NONE) {
+	dye::Color edge_bg = box.border_bg;
+	if (edge_bg.kind == dye::ColorKind.NONE) {
 		edge_bg = tint;
-	} else if (edge_bg.kind == ColorKind.TRUECOLOR) {
+	} else if (edge_bg.kind == dye::ColorKind.TRUECOLOR) {
 		edge_bg.a = scale_alpha(edge_bg, alpha);
 	}
 
@@ -346,11 +346,11 @@ fn void ScreenBuffer.paint_translucent_box(&self, Rect r, Box box, char alpha, S
 			sz dx = r.x + x;
 			if (dx < 0 || dx >= self.width) continue;
 			bool inside = y >= top && y < bottom && x >= left && x < right;
-			Color c = inside ? tint : edge_bg;
-			if (c.kind != ColorKind.TRUECOLOR) continue;
+			dye::Color c = inside ? tint : edge_bg;
+			if (c.kind != dye::ColorKind.TRUECOLOR) continue;
 			Cell* cell = &self.cells[dy * self.width + dx];
 			cell.style.bg = c.blend_over(cell.style.bg);
-			if (cell.style.fg.kind == ColorKind.TRUECOLOR) cell.style.fg = c.blend_over(cell.style.fg);
+			if (cell.style.fg.kind == dye::ColorKind.TRUECOLOR) cell.style.fg = c.blend_over(cell.style.fg);
 		}
 		self.dirty_lines[dy] = true;
 	}
@@ -382,7 +382,7 @@ fn void ScreenBuffer.paint_translucent_box(&self, Rect r, Box box, char alpha, S
 		for (sz x = 0; x < r.w; x++) {
 			if (y >= top && y < bottom && x >= left && x < right) continue;
 			Cell c = tmp.cells[y * tmp.width + x];
-			if (c.style.bg.kind == ColorKind.NONE) c.style.bg = dye::color_transparent();
+			if (c.style.bg.kind == dye::ColorKind.NONE) c.style.bg = dye::color_transparent();
 			self.set_cell(r.x + x, r.y + y, c);
 		}
 	}
@@ -390,7 +390,7 @@ fn void ScreenBuffer.paint_translucent_box(&self, Rect r, Box box, char alpha, S
 
 // scale_alpha is c's alpha dimmed by a node's alpha. It never reaches 0,
 // which a Color reads as opaque.
-fn char scale_alpha(Color c, char alpha) @local {
+fn char scale_alpha(dye::Color c, char alpha) @local {
 	char a = (char)(((sz)c.effective_alpha() * (sz)alpha + 127) / 255);
 	return a == 0 ? 1 : a;
 }
@@ -400,7 +400,7 @@ fn char scale_alpha(Color c, char alpha) @local {
 //
 // fg is the colour for text the string leaves uncoloured, and for text after
 // a reset: the colour inherited from the tree (see Node.style).
-fn void ScreenBuffer.paint_string(&self, Rect r, String s, char alpha, ScreenBuffer** scratch, Color fg = {}) {
+fn void ScreenBuffer.paint_string(&self, Rect r, String s, char alpha, ScreenBuffer** scratch, dye::Color fg = {}) {
 	if (s.len == 0) return;
 	if (alpha < 255 && scratch != null) {
 		self.paint_blended(r, s, alpha, scratch, fg);
@@ -413,9 +413,9 @@ fn void ScreenBuffer.paint_string(&self, Rect r, String s, char alpha, ScreenBuf
 // see_through is the style text starts from: no background of its own unless
 // it sets one, as in CSS, so what is painted beneath shows around its glyphs;
 // and fg, the colour inherited from the tree, when there is one.
-fn Style see_through(Color fg) @local {
+fn Style see_through(dye::Color fg) @local {
 	Style base = default_style().set_bg(dye::color_transparent());
-	if (fg.kind != ColorKind.NONE) base.fg = fg;
+	if (fg.kind != dye::ColorKind.NONE) base.fg = fg;
 	return base;
 }
 
@@ -447,7 +447,7 @@ fn ScreenBuffer* scratch_for(ScreenBuffer** s, sz w, sz h) @local {
 // shows in part at the top and the extra row in part at the bottom. The
 // grid keeps r's rows; the extra row only goes into the paint stream, which
 // is all a window draws.
-fn void ScreenBuffer.paint_string_shifted(&self, Rect r, Rect area, String s, sz shift, Color fg) {
+fn void ScreenBuffer.paint_string_shifted(&self, Rect r, Rect area, String s, sz shift, dye::Color fg) {
 	self.record_clip(area);
 	sz old_dy = self.paint_dy;
 	self.paint_dy -= shift;
@@ -472,7 +472,7 @@ fn void ScreenBuffer.paint_string_shifted(&self, Rect r, Rect area, String s, sz
 // scrolls sideways by the pixel. The grid keeps the unshifted cells, without
 // recording them, and every recorded cell comes from a scratch render.
 fn void ScreenBuffer.paint_string_scrolled(&self, Rect r, Rect area, String s, sz dy, sz dx,
-		sz left, sz right, Color fg) {
+		sz left, sz right, dye::Color fg) {
 	Style base = see_through(fg);
 	sz w = r.w + 1;
 	sz h = dy > 0 ? r.h + 1 : r.h;
@@ -522,7 +522,7 @@ fn void ScreenBuffer.paint_string_scrolled(&self, Rect r, Rect area, String s, s
 // the string never reached shows what is beneath it.
 fn void ScreenBuffer.record_scratch_cell(&self, ScreenBuffer* tmp, sz x, sz y, sz col, sz row) {
 	Cell c = tmp.cells[y * tmp.width + x];
-	if (c.style.bg.kind == ColorKind.NONE) c.style.bg = dye::color_transparent();
+	if (c.style.bg.kind == dye::ColorKind.NONE) c.style.bg = dye::color_transparent();
 	self.record_cell(col, row, c);
 }
 
@@ -561,10 +561,10 @@ fn void ScreenBuffer.overlay(&self, sz x, sz y, sz w, sz h, String s, char alpha
 // over what is already at r, leaving the underlying characters in place.
 // That is what makes a translucent panel dim the screen behind it instead of
 // erasing it.
-fn void ScreenBuffer.paint_blended(&self, Rect r, String content, char alpha, ScreenBuffer** scratch, Color fg = {}) {
+fn void ScreenBuffer.paint_blended(&self, Rect r, String content, char alpha, ScreenBuffer** scratch, dye::Color fg = {}) {
 	ScreenBuffer* tmp = scratch_for(scratch, r.w, r.h);
 	Style base = default_style();
-	if (fg.kind != ColorKind.NONE) base.fg = fg;
+	if (fg.kind != dye::ColorKind.NONE) base.fg = fg;
 	tmp.render_ansi_string(0, 0, content, base);
 	self.blend_from(r, tmp, alpha);
 }
@@ -588,11 +588,11 @@ fn void ScreenBuffer.blend_from(&self, Rect r, ScreenBuffer* tmp, char alpha) {
 			src.style.fg.a = alpha;
 			Cell* dst = &self.cells[dy * self.width + dx];
 
-			if (src.style.bg.kind == ColorKind.TRUECOLOR) {
+			if (src.style.bg.kind == dye::ColorKind.TRUECOLOR) {
 				self.record_tint((sz)dx, (sz)dy, src.style.bg);
 				dst.style.bg = src.style.bg.blend_over(dst.style.bg);
 			}
-			if (src.style.fg.kind == ColorKind.TRUECOLOR) {
+			if (src.style.fg.kind == dye::ColorKind.TRUECOLOR) {
 				dst.style.fg = src.style.fg.blend_over(dst.style.fg);
 			}
 			self.dirty_lines[dy] = true;

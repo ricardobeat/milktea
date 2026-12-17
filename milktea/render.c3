@@ -87,8 +87,8 @@ fn String cells_to_string(View v) @private {
 			cell.style.diff_sgr_into(pen, &out);
 			// TRANSPARENT leaves the channel as it was, so the pen keeps its
 			// previous color rather than adopting a non-color.
-			if (cell.style.fg.kind != xray::ColorKind.TRANSPARENT) pen.fg = cell.style.fg;
-			if (cell.style.bg.kind != xray::ColorKind.TRANSPARENT) pen.bg = cell.style.bg;
+			if (cell.style.fg.kind != milktea::ColorKind.TRANSPARENT) pen.fg = cell.style.fg;
+			if (cell.style.bg.kind != milktea::ColorKind.TRANSPARENT) pen.bg = cell.style.bg;
 			pen.attrs = cell.style.attrs;
 			pen.underline_color = cell.style.underline_color;
 			out.append_string(cell.content_str());
