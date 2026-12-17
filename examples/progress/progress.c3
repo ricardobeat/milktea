@@ -56,12 +56,12 @@ fn milktea::Cmd ProgressModel.update(ProgressModel* self, milktea::Msg msg) @dyn
 }
 
 fn milktea::Node* ProgressModel.view(ProgressModel* self) @dynamic {
-	glaze::Style title = glaze::style().foreground(glaze::color_hex("#00d7ff")).with_bold(true)
+	glaze::Style title = glaze::style().foreground(color::hex("#00d7ff")).with_bold(true)
 		.padding(0, 0, 1, 0);
 
-	glaze::Style done_style = glaze::style().foreground(glaze::color_hex("#00ff00")).with_bold(true);
+	glaze::Style done_style = glaze::style().foreground(color::hex("#00ff00")).with_bold(true);
 
-	glaze::Style hint = glaze::style().foreground(glaze::color_hex("#666666"));
+	glaze::Style hint = glaze::style().foreground(color::hex("#666666"));
 
 	glaze::Style box_style = glaze::style().with_border(glaze::ROUNDED).padding(1, 2, 1, 2);
 
@@ -78,8 +78,8 @@ fn milktea::Node* ProgressModel.view(ProgressModel* self) @dynamic {
 		pct,
 		"█",
 		"░",
-		glaze::color_hex("#00d7ff"),
-		glaze::color_hex("#222222")
+		color::hex("#00d7ff"),
+		color::hex("#222222")
 	);
 
 	// Second bar with different style
@@ -88,8 +88,8 @@ fn milktea::Node* ProgressModel.view(ProgressModel* self) @dynamic {
 		pct,
 		"■",
 		"□",
-		glaze::color_hex("#ff00ff"),
-		glaze::color_hex("#222222")
+		color::hex("#ff00ff"),
+		color::hex("#222222")
 	);
 
 	// Third bar with gradient feel
@@ -98,8 +98,8 @@ fn milktea::Node* ProgressModel.view(ProgressModel* self) @dynamic {
 		pct,
 		"=",
 		"-",
-		glaze::color_hex("#00ff88"),
-		glaze::color_hex("#333333")
+		color::hex("#00ff88"),
+		color::hex("#333333")
 	);
 
 	content.append_string(string::tformat(" Download %s %d%%\n", bar1, pct));

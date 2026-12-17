@@ -82,10 +82,10 @@ fn milktea::Cmd ChatModel.update(ChatModel* self, milktea::Msg msg) @dynamic {
 }
 
 fn milktea::Node* ChatModel.view(ChatModel* self) @dynamic {
-	glaze::Style you_style   = glaze::style().foreground(glaze::color_hex("#00d7ff")).with_bold(true);
-	glaze::Style sys_style   = glaze::style().foreground(glaze::color_hex("#888888"));
-	glaze::Style input_style = glaze::style().foreground(glaze::color_hex("#ffffff"));
-	glaze::Style hint_style  = glaze::style().foreground(glaze::color_hex("#444444"));
+	glaze::Style you_style   = glaze::style().foreground(color::hex("#00d7ff")).with_bold(true);
+	glaze::Style sys_style   = glaze::style().foreground(color::hex("#888888"));
+	glaze::Style input_style = glaze::style().foreground(color::hex("#ffffff"));
+	glaze::Style hint_style  = glaze::style().foreground(color::hex("#444444"));
 	glaze::Style border = glaze::style()
 		.with_border(
 			{
@@ -99,7 +99,7 @@ fn milktea::Node* ChatModel.view(ChatModel* self) @dynamic {
 				.bottom_right = "+"
 			}
 		);
-	glaze::Style title_style = glaze::style().foreground(glaze::color_hex("#ff00ff")).with_bold(true);
+	glaze::Style title_style = glaze::style().foreground(color::hex("#ff00ff")).with_bold(true);
 
 	sz msg_area_h = milktea::screen_height() - 5;
 	if (msg_area_h < 3) msg_area_h = 3;

@@ -22,10 +22,10 @@ fn Timer new_timer(sz seconds) {
 	Timer t = { };
 	t.total_seconds = seconds;
 	t.running = true;
-	t.timer_style = glaze::style().foreground(glaze::color_hex("#ff00ff")).with_bold(true);
-	t.paused_style = glaze::style().foreground(glaze::color_hex("#ffff00"));
-	t.done_style = glaze::style().foreground(glaze::color_hex("#00ff00")).with_bold(true);
-	t.subtle_style = glaze::style().foreground(glaze::color_hex("#666666"));
+	t.timer_style = glaze::style().foreground(color::hex("#ff00ff")).with_bold(true);
+	t.paused_style = glaze::style().foreground(color::hex("#ffff00"));
+	t.done_style = glaze::style().foreground(color::hex("#00ff00")).with_bold(true);
+	t.subtle_style = glaze::style().foreground(color::hex("#666666"));
 	return t;
 }
 

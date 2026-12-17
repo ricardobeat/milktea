@@ -1,5 +1,7 @@
 module glaze;
 
+import dye;
+
 import std::core::string;
 import std::core::dstring;
 import utf8;
@@ -18,7 +20,7 @@ fn String gradient_text(String text, Color from, Color to, bool bold = true) {
 		sz ch_w = string_width(ch);
 
 		double t = width > 1 ? (double)col / (double)(width - 1) : 0.0;
-		Color c = blend_luv(from, to, t);
+		Color c = dye::blend_luv(from, to, t);
 		Style s = style().foreground(c);
 		if (bold) s = s.with_bold(true);
 		out.append_string(s.render(ch));

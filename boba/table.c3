@@ -54,10 +54,10 @@ struct Table (xray::Content) {
 fn Table new_table() {
 	Table t = { };
 	t.has_header = true;
-	t.header_style = glaze::style().foreground(glaze::color_hex("#00d7ff")).with_bold(true);
-	t.cursor_style = glaze::style().foreground(glaze::color_hex("#ff00ff")).with_bold(true);
-	t.row_style = glaze::style().foreground(glaze::color_hex("#cccccc"));
-	t.border = glaze::style().foreground(glaze::color_hex("#444444"));
+	t.header_style = glaze::style().foreground(color::hex("#00d7ff")).with_bold(true);
+	t.cursor_style = glaze::style().foreground(color::hex("#ff00ff")).with_bold(true);
+	t.row_style = glaze::style().foreground(color::hex("#cccccc"));
+	t.border = glaze::style().foreground(color::hex("#444444"));
 	return t;
 }
 

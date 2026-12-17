@@ -317,8 +317,8 @@ fn milktea::Node* SuperSplashModel.view(SuperSplashModel* self) @dynamic {
 			RgbColor bot = hsv_to_rgb(hb, 0.8, vb);
 
 			self.cells[row_offset + x] = xray::half_block(
-				xray::color_rgb((char)top.r, (char)top.g, (char)top.b),
-				xray::color_rgb((char)bot.r, (char)bot.g, (char)bot.b));
+				color::rgb((char)top.r, (char)top.g, (char)top.b),
+				color::rgb((char)bot.r, (char)bot.g, (char)bot.b));
 			self.splash_top[row_offset + x] = (Pixel) { (char)top.r, (char)top.g, (char)top.b };
 			self.splash_bot[row_offset + x] = (Pixel) { (char)bot.r, (char)bot.g, (char)bot.b };
 		}
@@ -487,7 +487,7 @@ fn milktea::Node* SuperSplashModel.view(SuperSplashModel* self) @dynamic {
 				char fg_r   = (char)((float)v_top.r * top_a + (float)s_top.r * (1.0f - top_a));
 				char fg_g   = (char)((float)v_top.g * top_a + (float)s_top.g * (1.0f - top_a));
 				char fg_b   = (char)((float)v_top.b * top_a + (float)s_top.b * (1.0f - top_a));
-				cell.style = cell.style.set_fg(xray::color_rgb(fg_r, fg_g, fg_b));
+				cell.style = cell.style.set_fg(color::rgb(fg_r, fg_g, fg_b));
 			}
 
 			// Only blend bottom half if voxel covers it
@@ -497,7 +497,7 @@ fn milktea::Node* SuperSplashModel.view(SuperSplashModel* self) @dynamic {
 				char bg_r   = (char)((float)v_bot.r * bot_a + (float)s_bot.r * (1.0f - bot_a));
 				char bg_g   = (char)((float)v_bot.g * bot_a + (float)s_bot.g * (1.0f - bot_a));
 				char bg_b   = (char)((float)v_bot.b * bot_a + (float)s_bot.b * (1.0f - bot_a));
-				cell.style = cell.style.set_bg(xray::color_rgb(bg_r, bg_g, bg_b));
+				cell.style = cell.style.set_bg(color::rgb(bg_r, bg_g, bg_b));
 			}
 
 			self.cells[cidx] = cell;

@@ -413,7 +413,7 @@ fn void Model.emit_cloud(Model* self) {
 }
 
 fn xray::Color from_glaze(glaze::Color c) {
-	return xray::color_rgb(c.r, c.g, c.b);
+	return color::rgb(c.r, c.g, c.b);
 }
 
 // Pick a fresh 3-stop gradient for the next cycle. Built in HCL at fixed
@@ -448,9 +448,9 @@ fn void Model.randomize_palette(Model* self) {
 	if (l0 > 92.0) l0 = 92.0;
 	if (l2 > 92.0) l2 = 92.0;
 
-	self.palette[0] = from_glaze(glaze::hcl(h0, chroma, l0));
-	self.palette[1] = from_glaze(glaze::hcl(h1, chroma, l1));
-	self.palette[2] = from_glaze(glaze::hcl(h2, chroma, l2));
+	self.palette[0] = from_glaze(color::hcl(h0, chroma, l0));
+	self.palette[1] = from_glaze(color::hcl(h1, chroma, l1));
+	self.palette[2] = from_glaze(color::hcl(h2, chroma, l2));
 }
 
 fn bool Model.all_settled(Model* self) {
@@ -634,8 +634,8 @@ fn xray::Color gradient_sat(Model* self, float pos) {
 	double u = t < 0.5f ? (double)t * 2.0 : ((double)t - 0.5) * 2.0;
 	glaze::Color from = to_glaze(self.palette[lo]);
 	glaze::Color to = to_glaze(self.palette[lo + 1]);
-	glaze::Color mixed = glaze::blend_luv(from, to, u);
-	return xray::color_rgb(mixed.r, mixed.g, mixed.b);
+	glaze::Color mixed = color::blend_luv(from, to, u);
+	return color::rgb(mixed.r, mixed.g, mixed.b);
 }
 
 fn xray::Color gradient_color(Model* self, sz col) {
@@ -655,8 +655,8 @@ fn xray::Color gradient_color(Model* self, sz col) {
 	double u = t < 0.5f ? (double)t * 2.0 : ((double)t - 0.5) * 2.0;
 	glaze::Color from = to_glaze(self.palette[lo]);
 	glaze::Color to = to_glaze(self.palette[lo + 1]);
-	glaze::Color mixed = glaze::blend_luv(from, to, u);
-	return xray::color_rgb(mixed.r, mixed.g, mixed.b);
+	glaze::Color mixed = color::blend_luv(from, to, u);
+	return color::rgb(mixed.r, mixed.g, mixed.b);
 }
 
 fn milktea::Cmd Model.init(Model* self) @dynamic {
@@ -673,9 +673,9 @@ fn milktea::Cmd Model.init(Model* self) @dynamic {
 	// Same HCL luminance band as randomize_palette, so cycle 0 is no
 	// brighter than the cycles that follow.
 	self.palette = {
-		xray::color_rgb(138, 207, 5),   // lime green
-		xray::color_rgb(87, 174, 228),  // light blue
-		xray::color_rgb(199, 189, 122), // pale yellow
+		color::rgb(138, 207, 5),   // lime green
+		color::rgb(87, 174, 228),  // light blue
+		color::rgb(199, 189, 122), // pale yellow
 	};
 	self.canvas = xray::new_screen_buffer(80, 24);
 	self.alloc_half_buffers();
@@ -860,8 +860,8 @@ fn void draw_badge(Model* self) {
 	sz bx = self.w - bw - 1;
 	sz by = 0;
 	if (bx < 0 || self.h <= 0) return;
-	xray::Color plate = xray::color_rgb(46, 44, 62);
-	xray::Color ink = xray::color_rgb(190, 180, 210);
+	xray::Color plate = color::rgb(46, 44, 62);
+	xray::Color ink = color::rgb(190, 180, 210);
 	xray::Style bg = xray::default_style().set_fg(ink).set_bg(plate);
 	for (sz i = 0; i < bw; i++) {
 		sb.set_cell((sz)(bx + i), (sz)by, xray::new_cell(" ", 1, bg));
@@ -882,12 +882,12 @@ fn milktea::Node* Model.view(Model* self) @dynamic {
 	// horizontally (elliptical, not radial) toward the dark top and sides.
 	sb.fill_gradient_ellipse(
 		full,
-		xray::color_rgb(38, 16, 54),
-		xray::color_rgb(4, 4, 10),
+		color::rgb(38, 16, 54),
+		color::rgb(4, 4, 10),
 		(float)self.w / 2.0f, (float)(self.h - 1),
 		(float)self.w * 0.65f, (float)self.h * 0.95f);
 
-	xray::Style dot_s = xray::default_style().set_fg(xray::color_rgb(30, 38, 60)).set_bg(xray::color_transparent());
+	xray::Style dot_s = xray::default_style().set_fg(color::rgb(30, 38, 60)).set_bg(color::transparent());
 	for (sz row = 0; row < self.h; row++) {
 		for (sz col = 0; col < self.w; col++) {
 			sz mod = (col * 7 + row * 13) % 41;
@@ -934,7 +934,7 @@ fn milktea::Node* Model.view(Model* self) @dynamic {
 			String g = "█";
 			if (mask == 1) g = "▀";
 			if (mask == 2) g = "▄";
-			xray::Style s2 = xray::default_style().set_fg(self.half_col[idx]).set_bg(xray::color_transparent());
+			xray::Style s2 = xray::default_style().set_fg(self.half_col[idx]).set_bg(color::transparent());
 			sb.set_cell((sz)col, (sz)row, xray::new_cell(g, 1, s2));
 		}
 	}
@@ -946,7 +946,7 @@ fn milktea::Node* Model.view(Model* self) @dynamic {
 		if (p.col < 0 || p.col >= self.w) continue;
 		if (p.row < 0 || p.row >= self.h) continue;
 		xray::Color col = gradient_color(self, p.col);
-		xray::Style s2 = xray::default_style().set_fg(col).set_bg(xray::color_transparent());
+		xray::Style s2 = xray::default_style().set_fg(col).set_bg(color::transparent());
 		String g = glyph_at(self.rows, p.row_src, p.byte_off, p.byte_len);
 		sb.set_cell((sz)p.col, (sz)p.row, xray::new_cell(g, 1, s2));
 	}

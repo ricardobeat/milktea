@@ -2,6 +2,7 @@
 // one and bounce high, scattering sideways across the floor before settling.
 module nanobots;
 
+import milktea::color;
 import xray;
 import std::math;
 
@@ -152,12 +153,12 @@ fn void spheres_render(void* raw) {
 		if (!p.alive) continue;
 		xray::Color bc = gradient_color(self, p.col);
 		if (fade < 1.0f) {
-			bc = xray::color_rgb(
+			bc = color::rgb(
 				(char)((float)bc.r * fade),
 				(char)((float)bc.g * fade),
 				(char)((float)bc.b * fade));
 		}
-		xray::Style bs = xray::default_style().set_fg(bc).set_bg(xray::color_transparent());
+		xray::Style bs = xray::default_style().set_fg(bc).set_bg(color::transparent());
 		if (self.frame < p.spawn_tick) {
 			// Not dropped yet — still part of the word.
 			if (p.col < 0 || p.col >= self.w) continue;

@@ -107,12 +107,12 @@ fn milktea::Node* Model.view(&self) @dynamic {
 
 	// Warm pastel accents — one per phase.
 	glaze::Color accent = focus
-		? glaze::color_hex("#f3a26d")   // peach for focus
-		: glaze::color_hex("#8fcab0");  // mint for break
-	glaze::Color dim = glaze::color_hex("#7a6a58");
+		? color::hex("#f3a26d")   // peach for focus
+		: color::hex("#8fcab0");  // mint for break
+	glaze::Color dim = color::hex("#7a6a58");
 
 	glaze::Style title_s = {
-		.fg = glaze::color_hex("#4a3f35"), .bg = accent, .bold = true,
+		.fg = color::hex("#4a3f35"), .bg = accent, .bold = true,
 		.pad_left = 1, .pad_right = 1,
 	};
 	glaze::Style side_s = {

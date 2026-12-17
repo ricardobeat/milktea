@@ -295,7 +295,7 @@ fn milktea::Node* VoxelModel.view(VoxelModel* self) @dynamic {
 		char r            = (char)(brightness * 220.0f);
 		char g            = (char)(brightness * 180.0f);
 		char b            = (char)(brightness * 255.0f);
-		xray::Style style = xray::default_style().set_fg(xray::color_rgb(r, g, b));
+		xray::Style style = xray::default_style().set_fg(color::rgb(r, g, b));
 
 		for (sz py = y0; py <= y1; py++) {
 			if (py < 0 || py >= h) continue;
@@ -343,7 +343,7 @@ fn milktea::Node* VoxelModel.view(VoxelModel* self) @dynamic {
 			char r               = (char)(sum_r / (float)count);
 			char g               = (char)(sum_g / (float)count);
 			char b               = (char)(sum_b / (float)count);
-			xray::Style aa_style = xray::default_style().set_fg(xray::color_rgb(r, g, b));
+			xray::Style aa_style = xray::default_style().set_fg(color::rgb(r, g, b));
 
 			// 1 neighbour = ░ (25%), 2 = ▒ (50%), 3 = ▓ (75%), 4 = █ (full)
 			String glyph;

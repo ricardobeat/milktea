@@ -1,5 +1,6 @@
 module dos_app;
 
+import milktea::color;
 import glaze;
 import std::collections::object;
 import std::encoding::json;
@@ -89,8 +90,8 @@ fn String theme_string(Object* t, String key, String fallback) @local {
 // which is how a theme says it has no gradient.
 fn glaze::Color theme_color(Object* t, String key, String fallback) @local {
 	String? v = t.get_string(key);
-	if (catch v) return fallback.len > 0 ? glaze::color_hex(fallback) : glaze::color_none();
-	return glaze::color_hex(v);
+	if (catch v) return fallback.len > 0 ? color::hex(fallback) : color::none();
+	return color::hex(v);
 }
 
 // default_themes is the fallback when themes.json cannot be read: the classic
@@ -99,15 +100,15 @@ fn ThemeSet default_themes() @local {
 	ThemeSet set;
 	set.themes[0] = {
 		.name    = "DOS Classic",
-		.desktop = glaze::color_hex("#0000aa"),
-		.bar      = glaze::color_hex("#00aaaa"),
-		.bar_text = glaze::color_hex("#000000"),
-		.panel   = glaze::color_hex("#000055"),
-		.text    = glaze::color_hex("#ffffff"),
-		.dim     = glaze::color_hex("#aaaaaa"),
-		.accent  = glaze::color_hex("#ffff55"),
-		.ink     = glaze::color_hex("#000000"),
-		.shadow  = glaze::color_hex("#111111"),
+		.desktop = color::hex("#0000aa"),
+		.bar      = color::hex("#00aaaa"),
+		.bar_text = color::hex("#000000"),
+		.panel   = color::hex("#000055"),
+		.text    = color::hex("#ffffff"),
+		.dim     = color::hex("#aaaaaa"),
+		.accent  = color::hex("#ffff55"),
+		.ink     = color::hex("#000000"),
+		.shadow  = color::hex("#111111"),
 	};
 	set.count = 1;
 	return set;

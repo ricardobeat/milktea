@@ -60,14 +60,14 @@ fn FilePicker new_file_picker(String start_dir) {
 	fp.current_dir = start_dir;
 	fp.selected = -1;
 	fp.hover = -1;
-	fp.cursor_style = glaze::style().foreground(glaze::color_hex("#ff00ff")).with_bold(true);
-	fp.selected_style = glaze::style().background(glaze::color_hex("#444444")).foreground(glaze::color_hex("#ffffff")).with_bold(true);
-	fp.hover_style = glaze::style().background(glaze::color_hex("#2a2a2a")).foreground(glaze::color_hex("#ffffff"));
-	fp.dir_style = glaze::style().foreground(glaze::color_hex("#00d7ff"));
-	fp.file_style = glaze::style().foreground(glaze::color_hex("#cccccc"));
-	fp.title_style = glaze::style().foreground(glaze::color_hex("#00d7ff")).with_bold(true);
-	fp.hint_style = glaze::style().foreground(glaze::color_hex("#666666"));
-	fp.error_style = glaze::style().foreground(glaze::color_hex("#ff0000"));
+	fp.cursor_style = glaze::style().foreground(color::hex("#ff00ff")).with_bold(true);
+	fp.selected_style = glaze::style().background(color::hex("#444444")).foreground(color::hex("#ffffff")).with_bold(true);
+	fp.hover_style = glaze::style().background(color::hex("#2a2a2a")).foreground(color::hex("#ffffff"));
+	fp.dir_style = glaze::style().foreground(color::hex("#00d7ff"));
+	fp.file_style = glaze::style().foreground(color::hex("#cccccc"));
+	fp.title_style = glaze::style().foreground(color::hex("#00d7ff")).with_bold(true);
+	fp.hint_style = glaze::style().foreground(color::hex("#666666"));
+	fp.error_style = glaze::style().foreground(color::hex("#ff0000"));
 	return fp;
 }
 

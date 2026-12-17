@@ -1,5 +1,6 @@
 module xray_snapshot;
 
+import milktea::color;
 import snapshot;
 import xray;
 
@@ -40,14 +41,14 @@ fn void test_snap_layout_h_fill() @test {
 	// Render the two halves as bordered boxes
 	xray::ScreenBuffer* sb = xray::new_screen_buffer(40, 3);
 	sb.clear();
-	xray::Style sty = xray::default_style().set_fg(xray::color_ansi(2));
-	xray::Style bdr_sty = xray::default_style().set_fg(xray::color_ansi(6));
+	xray::Style sty = xray::default_style().set_fg(color::ansi(2));
+	xray::Style bdr_sty = xray::default_style().set_fg(color::ansi(6));
 
 	xray::Rect left_box = { .x = 0, .y = 0, .w = out[0].w, .h = 3 };
 	xray::Rect right_box = { .x = out[1].x, .y = 0, .w = out[1].w, .h = 3 };
 	xray::Border b = xray::ROUNDED;
-	Rect li = sb.draw_border(left_box, b, bdr_sty);
-	Rect ri = sb.draw_border(right_box, b, bdr_sty);
+	xray::Rect li = sb.draw_border(left_box, b, bdr_sty);
+	xray::Rect ri = sb.draw_border(right_box, b, bdr_sty);
 	sb.set_string(li.x, li.y, "L", sty);
 	sb.set_string(ri.x, ri.y, "R", sty);
 
@@ -64,12 +65,12 @@ fn void test_snap_layout_v_fill() @test {
 
 	xray::ScreenBuffer* sb = xray::new_screen_buffer(20, 6);
 	sb.clear();
-	xray::Style sty = xray::default_style().set_fg(xray::color_ansi(3));
-	xray::Style bdr_sty = xray::default_style().set_fg(xray::color_ansi(6));
+	xray::Style sty = xray::default_style().set_fg(color::ansi(3));
+	xray::Style bdr_sty = xray::default_style().set_fg(color::ansi(6));
 	xray::Border b = xray::ROUNDED;
 
-	Rect tbi = sb.draw_border(out[0], b, bdr_sty);
-	Rect bbi = sb.draw_border(out[1], b, bdr_sty);
+	xray::Rect tbi = sb.draw_border(out[0], b, bdr_sty);
+	xray::Rect bbi = sb.draw_border(out[1], b, bdr_sty);
 	sb.set_string(tbi.x, tbi.y, "top", sty);
 	sb.set_string(bbi.x, bbi.y, "bot", sty);
 
@@ -86,8 +87,8 @@ fn void test_snap_layout_h_len_fill() @test {
 
 	xray::ScreenBuffer* sb = xray::new_screen_buffer(30, 1);
 	sb.clear();
-	xray::Style s1 = xray::default_style().set_fg(xray::color_ansi(2)).set_bg(xray::color_ansi(0));
-	xray::Style s2 = xray::default_style().set_fg(xray::color_ansi(7)).set_bg(xray::color_ansi(4));
+	xray::Style s1 = xray::default_style().set_fg(color::ansi(2)).set_bg(color::ansi(0));
+	xray::Style s2 = xray::default_style().set_fg(color::ansi(7)).set_bg(color::ansi(4));
 	sb.set_string(out[0].x, 0, "fixed-10", s1);
 	sb.set_string(out[1].x, 0, "fill-rest", s2);
 
@@ -104,9 +105,9 @@ fn void test_snap_layout_h_three_cols() @test {
 
 	xray::ScreenBuffer* sb = xray::new_screen_buffer(36, 1);
 	sb.clear();
-	xray::Style sa = xray::default_style().set_fg(xray::color_ansi(1));
-	xray::Style sb_sty = xray::default_style().set_fg(xray::color_ansi(2));
-	xray::Style sc = xray::default_style().set_fg(xray::color_ansi(4));
+	xray::Style sa = xray::default_style().set_fg(color::ansi(1));
+	xray::Style sb_sty = xray::default_style().set_fg(color::ansi(2));
+	xray::Style sc = xray::default_style().set_fg(color::ansi(4));
 	sb.set_string(out[0].x, 0, "left", sa);
 	sb.set_string(out[1].x, 0, "center", sb_sty);
 	sb.set_string(out[2].x, 0, "right", sc);
@@ -124,7 +125,7 @@ fn void test_snap_layout_v_three_rows() @test {
 
 	xray::ScreenBuffer* sb = xray::new_screen_buffer(20, 9);
 	sb.clear();
-	xray::Style sty = xray::default_style().set_fg(xray::color_ansi(7));
+	xray::Style sty = xray::default_style().set_fg(color::ansi(7));
 	sb.set_string(0, out[0].y, "hdr", sty);
 	sb.set_string(0, out[1].y, "body", sty);
 	sb.set_string(0, out[2].y, "ftr", sty);
@@ -146,8 +147,8 @@ fn void test_snap_layout_h_percent() @test {
 
 	xray::ScreenBuffer* sb = xray::new_screen_buffer(40, 1);
 	sb.clear();
-	xray::Style s1 = xray::default_style().set_fg(xray::color_ansi(5));
-	xray::Style s2 = xray::default_style().set_fg(xray::color_ansi(6));
+	xray::Style s1 = xray::default_style().set_fg(color::ansi(5));
+	xray::Style s2 = xray::default_style().set_fg(color::ansi(6));
 	sb.set_string(out[0].x, 0, "25pct", s1);
 	sb.set_string(out[1].x, 0, "fill", s2);
 
@@ -164,7 +165,7 @@ fn void test_snap_layout_h_gap() @test {
 
 	xray::ScreenBuffer* sb = xray::new_screen_buffer(30, 1);
 	sb.clear();
-	xray::Style sty = xray::default_style().set_fg(xray::color_ansi(2));
+	xray::Style sty = xray::default_style().set_fg(color::ansi(2));
 	sb.set_string(out[0].x, 0, "A", sty);
 	sb.set_string(out[1].x, 0, "B", sty);
 	sb.set_string(out[2].x, 0, "C", sty);
@@ -194,8 +195,8 @@ fn void test_snap_screen_plain_text() @test {
 fn void test_snap_screen_styled_text() @test {
 	xray::ScreenBuffer* sb = xray::new_screen_buffer(24, 1);
 	sb.clear();
-	xray::Style red = xray::default_style().set_fg(xray::color_ansi(1)).with_bold(true);
-	xray::Style grn = xray::default_style().set_fg(xray::color_ansi(2));
+	xray::Style red = xray::default_style().set_fg(color::ansi(1)).with_bold(true);
+	xray::Style grn = xray::default_style().set_fg(color::ansi(2));
 	sb.set_string(0, 0, "RED", red);
 	sb.set_string(4, 0, "green", grn);
 
@@ -207,8 +208,8 @@ fn void test_snap_screen_styled_text() @test {
 fn void test_snap_screen_truecolor() @test {
 	xray::ScreenBuffer* sb = xray::new_screen_buffer(20, 1);
 	sb.clear();
-	xray::Style s1 = xray::default_style().set_fg(xray::color_hex("#ff5fd7"));
-	xray::Style s2 = xray::default_style().set_bg(xray::color_hex("#005f87")).set_fg(xray::color_hex("#ffffff"));
+	xray::Style s1 = xray::default_style().set_fg(color::hex("#ff5fd7"));
+	xray::Style s2 = xray::default_style().set_bg(color::hex("#005f87")).set_fg(color::hex("#ffffff"));
 	sb.set_string(0, 0, "pink", s1);
 	sb.set_string(5, 0, "blue", s2);
 
@@ -225,10 +226,10 @@ fn void test_snap_screen_bordered() @test {
 	xray::ScreenBuffer* sb = xray::new_screen_buffer(20, 5);
 	sb.clear();
 	xray::Rect box = { .x = 0, .y = 0, .w = 20, .h = 5 };
-	xray::Style bdr_sty = xray::default_style().set_fg(xray::color_ansi(6));
+	xray::Style bdr_sty = xray::default_style().set_fg(color::ansi(6));
 	xray::Border b = xray::ROUNDED;
-	Rect inner = sb.draw_border(box, b, bdr_sty);
-	xray::Style txt = xray::default_style().set_fg(xray::color_ansi(7));
+	xray::Rect inner = sb.draw_border(box, b, bdr_sty);
+	xray::Style txt = xray::default_style().set_fg(color::ansi(7));
 	sb.set_string(inner.x, inner.y, "inside", txt);
 
 	snapshot::assert_snapshot(SNAP, "screen_bordered", render_rows(sb));
@@ -239,14 +240,14 @@ fn void test_snap_screen_bordered() @test {
 fn void test_snap_screen_two_bordered() @test {
 	xray::ScreenBuffer* sb = xray::new_screen_buffer(40, 5);
 	sb.clear();
-	xray::Style bdr_sty = xray::default_style().set_fg(xray::color_ansi(5));
-	xray::Style txt = xray::default_style().set_fg(xray::color_ansi(7));
+	xray::Style bdr_sty = xray::default_style().set_fg(color::ansi(5));
+	xray::Style txt = xray::default_style().set_fg(color::ansi(7));
 	xray::Border b = xray::ROUNDED;
 
 	xray::Rect left = { .x = 0, .y = 0, .w = 20, .h = 5 };
 	xray::Rect right = { .x = 20, .y = 0, .w = 20, .h = 5 };
-	Rect li = sb.draw_border(left, b, bdr_sty);
-	Rect ri = sb.draw_border(right, b, bdr_sty);
+	xray::Rect li = sb.draw_border(left, b, bdr_sty);
+	xray::Rect ri = sb.draw_border(right, b, bdr_sty);
 	sb.set_string(li.x, li.y, "left", txt);
 	sb.set_string(ri.x, ri.y, "right", txt);
 
@@ -269,9 +270,9 @@ fn void test_snap_screen_layout_render() @test {
 	xray::Rect[2] zones;
 	xray::layout_v(screen, cs[..], zones[..]);
 
-	xray::Style hdr_sty = xray::default_style().set_fg(xray::color_hex("#ffffff")).set_bg(xray::color_hex("#005f87")).with_bold(true);
-	xray::Style bdr_sty = xray::default_style().set_fg(xray::color_ansi(6));
-	xray::Style txt_sty = xray::default_style().set_fg(xray::color_ansi(7));
+	xray::Style hdr_sty = xray::default_style().set_fg(color::hex("#ffffff")).set_bg(color::hex("#005f87")).with_bold(true);
+	xray::Style bdr_sty = xray::default_style().set_fg(color::ansi(6));
+	xray::Style txt_sty = xray::default_style().set_fg(color::ansi(7));
 	xray::Border b = xray::ROUNDED;
 
 	// Header: fill with bg color
@@ -279,7 +280,7 @@ fn void test_snap_screen_layout_render() @test {
 	sb.set_string(0, zones[0].y, hdr_text, hdr_sty);
 
 	// Body: bordered box with content
-	Rect inner = sb.draw_border(zones[1], b, bdr_sty);
+	xray::Rect inner = sb.draw_border(zones[1], b, bdr_sty);
 	sb.set_string(inner.x, inner.y, "content here", txt_sty);
 
 	snapshot::assert_snapshot(SNAP, "screen_layout_render", render_rows(sb));
@@ -308,22 +309,22 @@ fn void test_snap_screen_nested_layout() @test {
 	xray::layout_h(vzones[1], hcs[..], hzones[..]);
 
 	// Styles
-	xray::Style hdr_sty = xray::default_style().set_fg(xray::color_hex("#ffffff")).set_bg(xray::color_hex("#1a5276")).with_bold(true);
-	xray::Style sidebar_sty = xray::default_style().set_fg(xray::color_hex("#aed6f1"));
-	xray::Style content_sty = xray::default_style().set_fg(xray::color_hex("#f0f0f0"));
-	xray::Style footer_sty = xray::default_style().set_fg(xray::color_hex("#888888"));
-	xray::Style accent_sty = xray::default_style().set_fg(xray::color_hex("#ff5fd7")).with_bold(true);
+	xray::Style hdr_sty = xray::default_style().set_fg(color::hex("#ffffff")).set_bg(color::hex("#1a5276")).with_bold(true);
+	xray::Style sidebar_sty = xray::default_style().set_fg(color::hex("#aed6f1"));
+	xray::Style content_sty = xray::default_style().set_fg(color::hex("#f0f0f0"));
+	xray::Style footer_sty = xray::default_style().set_fg(color::hex("#888888"));
+	xray::Style accent_sty = xray::default_style().set_fg(color::hex("#ff5fd7")).with_bold(true);
 
-	xray::Style bdr_cyan = xray::default_style().set_fg(xray::color_hex("#00afaf"));
-	xray::Style bdr_magenta = xray::default_style().set_fg(xray::color_hex("#d75fd7"));
-	xray::Style bdr_yellow = xray::default_style().set_fg(xray::color_hex("#ffd700"));
+	xray::Style bdr_cyan = xray::default_style().set_fg(color::hex("#00afaf"));
+	xray::Style bdr_magenta = xray::default_style().set_fg(color::hex("#d75fd7"));
+	xray::Style bdr_yellow = xray::default_style().set_fg(color::hex("#ffd700"));
 
 	// Header: full-width bar with title
 	sb.set_string(1, vzones[0].y, "  Dashboard", hdr_sty);
 	sb.set_string(40, vzones[0].y, "v1.0.0", footer_sty);
 
 	// Sidebar: bordered with nav items
-	Rect side_inner = sb.draw_border(hzones[0], xray::ROUNDED, bdr_cyan);
+	xray::Rect side_inner = sb.draw_border(hzones[0], xray::ROUNDED, bdr_cyan);
 	sb.set_string(side_inner.x, side_inner.y, "Navigation", accent_sty);
 	sb.set_string(side_inner.x, (sz)(side_inner.y + 1), "  Home", sidebar_sty);
 	sb.set_string(side_inner.x, (sz)(side_inner.y + 2), "  Files", sidebar_sty);
@@ -339,17 +340,17 @@ fn void test_snap_screen_nested_layout() @test {
 	xray::layout_v(content_area, ccs[..], czones[..]);
 
 	// Main content bordered box
-	Rect main_inner = sb.draw_border(czones[0], xray::NORMAL, bdr_magenta);
+	xray::Rect main_inner = sb.draw_border(czones[0], xray::NORMAL, bdr_magenta);
 	sb.set_string(main_inner.x, main_inner.y, "Main content area", content_sty);
 	sb.set_string(main_inner.x, (sz)(main_inner.y + 1), "with multiple lines", content_sty);
 
 	// Info card
-	Rect card_inner = sb.draw_border(czones[1], xray::ROUNDED, bdr_yellow);
+	xray::Rect card_inner = sb.draw_border(czones[1], xray::ROUNDED, bdr_yellow);
 	sb.set_string(card_inner.x, card_inner.y, "Info", accent_sty);
 	sb.set_string(card_inner.x, (sz)(card_inner.y + 1), " items: 42", footer_sty);
 
 	// Footer: status bar
-	sb.set_string(1, vzones[2].y, "ready", xray::default_style().set_fg(xray::color_hex("#00ff87")));
+	sb.set_string(1, vzones[2].y, "ready", xray::default_style().set_fg(color::hex("#00ff87")));
 	sb.set_string(40, vzones[2].y, "ctrl-q quit", footer_sty);
 
 	snapshot::assert_snapshot(SNAP, "screen_nested_layout", render_rows(sb));

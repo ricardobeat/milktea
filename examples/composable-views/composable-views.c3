@@ -75,15 +75,15 @@ fn milktea::Node* Model.view(Model* self) @dynamic {
 	glaze::Border timer_border = (self.focus == 0) ? active_border : inactive_border;
 	glaze::Border spin_border  = (self.focus == 1) ? active_border : inactive_border;
 
-	glaze::Style timer_style = glaze::style().foreground(glaze::color_hex("#ff00ff")).with_bold(true)
+	glaze::Style timer_style = glaze::style().foreground(color::hex("#ff00ff")).with_bold(true)
 		.padding(1, 2, 1, 2)
 		.with_border(timer_border);
 
-	glaze::Style spin_style = glaze::style().foreground(glaze::color_hex("#00d7ff")).with_bold(true)
+	glaze::Style spin_style = glaze::style().foreground(color::hex("#00d7ff")).with_bold(true)
 		.padding(1, 2, 1, 2)
 		.with_border(spin_border);
 
-	glaze::Style hint = glaze::style().foreground(glaze::color_hex("#666666"));
+	glaze::Style hint = glaze::style().foreground(color::hex("#666666"));
 
 	String timer_raw = timer_style.render(string::tformat("Timer\n%02d:%02d", mins, secs));
 	String spin_raw  = spin_style.render(string::tformat("Spinner\n%s Loading...", spin));

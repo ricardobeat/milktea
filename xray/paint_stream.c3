@@ -1,5 +1,7 @@
 module xray;
 
+import dye;
+
 // Recorded before cell compositing, so transparent backgrounds keep the
 // vector surface beneath them instead of inheriting a flattened cell colour.
 // CLIP limits the ops after it to the rect col, row, bg_w x bg_h (layout
@@ -85,7 +87,7 @@ fn void recorder_begin(ScreenBuffer* self) @local {
 fn void recorder_decoration(ScreenBuffer* self, Node* n, Color fill) @local {
 	Decoration d = n.decoration;
 	if (d.kind == DecorationKind.SOLID && d.color.kind == ColorKind.NONE) {
-		d.color = fill.kind == ColorKind.NONE ? color_transparent() : fill;
+		d.color = fill.kind == ColorKind.NONE ? dye::color_transparent() : fill;
 	}
 	d.rect = n.computed_rect;
 	d.pixel_rect = n.layout_metrics.pixels;
@@ -93,7 +95,7 @@ fn void recorder_decoration(ScreenBuffer* self, Node* n, Color fill) @local {
 }
 
 fn void recorder_cell(ScreenBuffer* self, sz col, sz row, Cell cell) @local {
-	if (self.decorated_content) cell.style.bg = color_transparent();
+	if (self.decorated_content) cell.style.bg = dye::color_transparent();
 	sz w = self.paint_metrics.unit_w();
 	sz h = self.paint_metrics.unit_h();
 	sz x = (sz)col * w + self.paint_dx;

@@ -54,7 +54,7 @@ fn milktea::Cmd Model.update(&self, milktea::Msg msg) @dynamic {
 }
 
 fn milktea::Node* Model.view(&self) @dynamic {
-	glaze::Style bar = glaze::style().foreground(glaze::color_hex("#00d7ff")).background(glaze::color_hex("#1c1f26"));
+	glaze::Style bar = glaze::style().foreground(color::hex("#00d7ff")).background(color::hex("#1c1f26"));
 	return milktea::vstack()
 		.add(milktea::text(string::tformat(" Smooth scrolling  —  %d%%", self.vp.scroll_percent()), bar)
 			.height(milktea::cells(1)))

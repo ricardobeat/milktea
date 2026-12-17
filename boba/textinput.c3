@@ -37,9 +37,9 @@ fn TextInput new_text_input() {
 	TextInput t = { };
 	t.max_width = 512;
 	t.cursor_style.blink = true;
-	t.focused_style = glaze::style().foreground(glaze::color_hex("#ffffff"));
-	t.blurred_style = glaze::style().foreground(glaze::color_hex("#888888"));
-	t.placeholder_style = glaze::style().foreground(glaze::color_hex("#444444"));
+	t.focused_style = glaze::style().foreground(color::hex("#ffffff"));
+	t.blurred_style = glaze::style().foreground(color::hex("#888888"));
+	t.placeholder_style = glaze::style().foreground(color::hex("#444444"));
 	return t;
 }
 

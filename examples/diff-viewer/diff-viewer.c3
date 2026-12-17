@@ -138,7 +138,7 @@ fn void adjust_scroll(DiffModel* self) {
 fn milktea::Node* DiffModel.view(DiffModel* self) @dynamic {
 	DString out = dstring::temp();
 
-	glaze::Style header_style = glaze::style().foreground(glaze::color_hex("#666666"));
+	glaze::Style header_style = glaze::style().foreground(color::hex("#666666"));
 	String header                = header_style.render("diff-viewer | j/k or arrows to scroll | q to quit");
 
 	out.append_string(header);
@@ -156,7 +156,7 @@ fn milktea::Node* DiffModel.view(DiffModel* self) @dynamic {
 	}
 
 	out.append_char('\n');
-	glaze::Style footer_style = glaze::style().foreground(glaze::color_hex("#666666"));
+	glaze::Style footer_style = glaze::style().foreground(color::hex("#666666"));
 	String footer                = footer_style.render(
 		string::tformat("Line %d / %d", self.cursor + 1, self.line_count)
 	);
@@ -171,24 +171,24 @@ fn String format_diff_line(DiffModel* self, DiffLine* line, bool is_cursor) {
 
 	switch (line.kind) {
 		case FILE_HEADER:
-			style = style.foreground(glaze::color_hex("#00d7ff"));
+			style = style.foreground(color::hex("#00d7ff"));
 			prefix = " ";
 		case HUNK_HEADER:
-			style = style.foreground(glaze::color_hex("#af87ff"));
+			style = style.foreground(color::hex("#af87ff"));
 			prefix = " ";
 		case ADDITION:
-			style = style.foreground(glaze::color_hex("#00ff00"));
+			style = style.foreground(color::hex("#00ff00"));
 			prefix = "+";
 		case DELETION:
-			style = style.foreground(glaze::color_hex("#ff0000"));
+			style = style.foreground(color::hex("#ff0000"));
 			prefix = "-";
 		case CONTEXT:
-			style = style.foreground(glaze::color_hex("#cccccc"));
+			style = style.foreground(color::hex("#cccccc"));
 			prefix = " ";
 	}
 
 	if (is_cursor) {
-		style = style.background(glaze::color_hex("#444444")).with_bold(true);
+		style = style.background(color::hex("#444444")).with_bold(true);
 	}
 
 	String content = style.render(string::tformat("%s%s", prefix, line.content));

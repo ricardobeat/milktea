@@ -1,5 +1,7 @@
 module xray;
 
+import dye;
+
 import std::core::mem;
 import std::math;
 
@@ -26,7 +28,7 @@ fn PixelBuffer* new_pixel_buffer(sz width, sz height) {
 	pb.width = width;
 	pb.height = height;
 	pb.pixels = mem::new_array(Color, width * height);
-	pb.clear(color_none());
+	pb.clear(dye::color_none());
 	return pb;
 }
 
@@ -56,7 +58,7 @@ fn void PixelBuffer.set_pixel(&self, sz col, sz row, Color c) {
 
 // get_pixel returns the pixel at (col, row), or none if out of bounds.
 fn Color PixelBuffer.get_pixel(&self, sz col, sz row) {
-	if (col < 0 || row < 0 || (sz)col >= self.width || (sz)row >= self.height) return color_none();
+	if (col < 0 || row < 0 || (sz)col >= self.width || (sz)row >= self.height) return dye::color_none();
 	return self.pixels[(sz)row * self.width + (sz)col];
 }
 
@@ -189,7 +191,7 @@ fn void PixelBuffer.to_half_blocks(&self, ScreenBuffer* dst) {
 		Color* top = &self.pixels[row * 2 * self.width];
 		bool has_bottom = row * 2 + 1 < self.height;
 		for (sz col = 0; col < w; col++) {
-			out[col] = half_block(top[col], has_bottom ? top[col + self.width] : color_none());
+			out[col] = half_block(top[col], has_bottom ? top[col + self.width] : dye::color_none());
 		}
 		dst.dirty_lines[row] = true;
 	}

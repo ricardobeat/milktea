@@ -836,7 +836,7 @@ fn Style apply_sgr(String params, Style current, Style base) @local {
 					i++;
 				}
 				if (i < params.len && params[i] == ';') i++;
-				s.fg = color_256((char)idx);
+				s.fg = dye::color_256((char)idx);
 			} else if (sub == 2) {
 				// 38;2;R;G;B — truecolor foreground
 				sz r = 0;
@@ -857,7 +857,7 @@ fn Style apply_sgr(String params, Style current, Style base) @local {
 						b = v;
 					}
 				}
-				s.fg = color_rgb((char)r, (char)g, (char)b);
+				s.fg = dye::color_rgb((char)r, (char)g, (char)b);
 			}
 			continue;
 		}
@@ -877,7 +877,7 @@ fn Style apply_sgr(String params, Style current, Style base) @local {
 					i++;
 				}
 				if (i < params.len && params[i] == ';') i++;
-				s.bg = color_256((char)idx);
+				s.bg = dye::color_256((char)idx);
 			} else if (sub == 2) {
 				// 48;2;R;G;B — truecolor background
 				sz r = 0;
@@ -898,7 +898,7 @@ fn Style apply_sgr(String params, Style current, Style base) @local {
 						b = v;
 					}
 				}
-				s.bg = color_rgb((char)r, (char)g, (char)b);
+				s.bg = dye::color_rgb((char)r, (char)g, (char)b);
 			}
 			continue;
 		}
@@ -925,43 +925,43 @@ fn void apply_sgr_code(Style* s, sz code, Style base) @local {
 		case 27: s.attrs.reverse = false;
 		case 29: s.attrs.strikethrough = false;
 		// Foreground: basic 8
-		case 30: s.fg = color_ansi(0);
-		case 31: s.fg = color_ansi(1);
-		case 32: s.fg = color_ansi(2);
-		case 33: s.fg = color_ansi(3);
-		case 34: s.fg = color_ansi(4);
-		case 35: s.fg = color_ansi(5);
-		case 36: s.fg = color_ansi(6);
-		case 37: s.fg = color_ansi(7);
+		case 30: s.fg = dye::color_ansi(0);
+		case 31: s.fg = dye::color_ansi(1);
+		case 32: s.fg = dye::color_ansi(2);
+		case 33: s.fg = dye::color_ansi(3);
+		case 34: s.fg = dye::color_ansi(4);
+		case 35: s.fg = dye::color_ansi(5);
+		case 36: s.fg = dye::color_ansi(6);
+		case 37: s.fg = dye::color_ansi(7);
 		case 39: s.fg = base.fg;  // default fg
 		// Background: basic 8
-		case 40: s.bg = color_ansi(0);
-		case 41: s.bg = color_ansi(1);
-		case 42: s.bg = color_ansi(2);
-		case 43: s.bg = color_ansi(3);
-		case 44: s.bg = color_ansi(4);
-		case 45: s.bg = color_ansi(5);
-		case 46: s.bg = color_ansi(6);
-		case 47: s.bg = color_ansi(7);
+		case 40: s.bg = dye::color_ansi(0);
+		case 41: s.bg = dye::color_ansi(1);
+		case 42: s.bg = dye::color_ansi(2);
+		case 43: s.bg = dye::color_ansi(3);
+		case 44: s.bg = dye::color_ansi(4);
+		case 45: s.bg = dye::color_ansi(5);
+		case 46: s.bg = dye::color_ansi(6);
+		case 47: s.bg = dye::color_ansi(7);
 		case 49: s.bg = base.bg;  // default bg
 		// Foreground: bright 8
-		case 90: s.fg = color_ansi(8);
-		case 91: s.fg = color_ansi(9);
-		case 92: s.fg = color_ansi(10);
-		case 93: s.fg = color_ansi(11);
-		case 94: s.fg = color_ansi(12);
-		case 95: s.fg = color_ansi(13);
-		case 96: s.fg = color_ansi(14);
-		case 97: s.fg = color_ansi(15);
+		case 90: s.fg = dye::color_ansi(8);
+		case 91: s.fg = dye::color_ansi(9);
+		case 92: s.fg = dye::color_ansi(10);
+		case 93: s.fg = dye::color_ansi(11);
+		case 94: s.fg = dye::color_ansi(12);
+		case 95: s.fg = dye::color_ansi(13);
+		case 96: s.fg = dye::color_ansi(14);
+		case 97: s.fg = dye::color_ansi(15);
 		// Background: bright 8
-		case 100: s.bg = color_ansi(8);
-		case 101: s.bg = color_ansi(9);
-		case 102: s.bg = color_ansi(10);
-		case 103: s.bg = color_ansi(11);
-		case 104: s.bg = color_ansi(12);
-		case 105: s.bg = color_ansi(13);
-		case 106: s.bg = color_ansi(14);
-		case 107: s.bg = color_ansi(15);
+		case 100: s.bg = dye::color_ansi(8);
+		case 101: s.bg = dye::color_ansi(9);
+		case 102: s.bg = dye::color_ansi(10);
+		case 103: s.bg = dye::color_ansi(11);
+		case 104: s.bg = dye::color_ansi(12);
+		case 105: s.bg = dye::color_ansi(13);
+		case 106: s.bg = dye::color_ansi(14);
+		case 107: s.bg = dye::color_ansi(15);
 		default:
 		// Ignore unrecognized codes. The extended forms (38;5;N, 48;2;R;G;B)
 		// never reach this switch — apply_sgr consumes them itself.
@@ -1192,19 +1192,19 @@ fn Rect ScreenBuffer.draw_gradient_border(&self, Rect r, Border b, Color c1, Col
 	top.append_string(b.top_left);
 	for (sz i = 0; i < r.w - 2; i++) top.append_string(b.top);
 	top.append_string(b.top_right);
-	self.set_string(x0, y0, top.str_view(), (Style){ .fg = c1, .bg = color_transparent() });
+	self.set_string(x0, y0, top.str_view(), (Style){ .fg = c1, .bg = dye::color_transparent() });
 
 	// Bottom row: c2
 	DString bot = dstring::temp();
 	bot.append_string(b.bottom_left);
 	for (sz i = 0; i < r.w - 2; i++) bot.append_string(b.bottom);
 	bot.append_string(b.bottom_right);
-	self.set_string(x0, y1, bot.str_view(), (Style){ .fg = c2, .bg = color_transparent() });
+	self.set_string(x0, y1, bot.str_view(), (Style){ .fg = c2, .bg = dye::color_transparent() });
 
 	// Sides: interpolate per row
 	for (sz row = y0 + 1; row < y1; row++) {
 		Color c = lerp_color(c1, c2, (sz)(row - y0), max_t);
-		Style sty = { .fg = c, .bg = color_transparent() };
+		Style sty = { .fg = c, .bg = dye::color_transparent() };
 		self.set_string(x0, row, b.left, sty);
 		self.set_string(x1, row, b.right, sty);
 	}

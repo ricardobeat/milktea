@@ -152,7 +152,7 @@ fn void Preview.mount(&self, Component c) {
 			self.progress = boba::new_progress(30, 64);
 		case SPINNER:
 			self.spinner = boba::new_spinner(DOTS)
-				.with_color(glaze::color_hex("#00d7ff"));
+				.with_color(color::hex("#00d7ff"));
 			self.spinner.init_cmd();
 		case STOPWATCH:
 			self.stopwatch = boba::new_stopwatch();
@@ -190,7 +190,7 @@ fn void Preview.mount(&self, Component c) {
 		case VIEWPORT:
 			self.vp = boba::new_viewport(40, 10);
 			self.vp.show_scrollbar = true;
-			self.vp.thumb_style = glaze::style().foreground(glaze::color_hex("#874bfc"));
+			self.vp.thumb_style = glaze::style().foreground(color::hex("#874bfc"));
 			String[30] vp_lines = {
 				"The quick brown fox jumps over the lazy dog.",
 				"Pack my box with five dozen liquor jugs.",
@@ -392,32 +392,32 @@ fn milktea::Node* Model.view(Model* self) @dynamic {
 
 	self.lst.height = sidebar_r.h - 4;
 	self.lst.cursor_style = glaze::style()
-		.foreground(glaze::color_hex("#ffffff"))
-		.background(glaze::color_hex("#874bfc"))
+		.foreground(color::hex("#ffffff"))
+		.background(color::hex("#874bfc"))
 		.with_bold(true);
 	self.lst.item_style = glaze::style()
-		.foreground(glaze::color_hex("#a0a0b0"));
+		.foreground(color::hex("#a0a0b0"));
 	self.lst.dim_style = glaze::style()
-		.foreground(glaze::color_hex("#555566"));
+		.foreground(color::hex("#555566"));
 
-	glaze::Color accent     = glaze::color_hex("#874bfc");
-	glaze::Color accent2    = glaze::color_hex("#e040fb");
-	glaze::Color cyan       = glaze::color_hex("#00d7ff");
-	glaze::Color sidebar_bg = glaze::color_hex("#1a1a2e");
-	glaze::Color content_bg = glaze::color_hex("#12121a");
-	glaze::Color header_bg  = glaze::color_hex("#874bfc");
-	glaze::Color subtle     = glaze::color_hex("#555566");
-	glaze::Color text_dim   = glaze::color_hex("#888899");
-	glaze::Color text_light = glaze::color_hex("#e0e0e8");
+	glaze::Color accent     = color::hex("#874bfc");
+	glaze::Color accent2    = color::hex("#e040fb");
+	glaze::Color cyan       = color::hex("#00d7ff");
+	glaze::Color sidebar_bg = color::hex("#1a1a2e");
+	glaze::Color content_bg = color::hex("#12121a");
+	glaze::Color header_bg  = color::hex("#874bfc");
+	glaze::Color subtle     = color::hex("#555566");
+	glaze::Color text_dim   = color::hex("#888899");
+	glaze::Color text_light = color::hex("#e0e0e8");
 
 	// ── Header ──
-	String header_title = glaze::gradient_text(" boba ", glaze::color_hex("#ffffff"), cyan);
+	String header_title = glaze::gradient_text(" boba ", color::hex("#ffffff"), cyan);
 	String header_sub = glaze::style()
-		.foreground(glaze::color_hex("#e0d0ff"))
+		.foreground(color::hex("#e0d0ff"))
 		.render("component viewer");
 	String header = glaze::style()
 		.background(header_bg)
-		.foreground(glaze::color_hex("#ffffff"))
+		.foreground(color::hex("#ffffff"))
 		.with_bold(true)
 		.with_width(w)
 		.padding(0, 0, 0, 1)
@@ -450,12 +450,12 @@ fn milktea::Node* Model.view(Model* self) @dynamic {
 		.foreground(text_dim)
 		.render(string::tformat(" — %s", component_desc(self.preview.kind)));
 	String focus_indicator = live
-		? glaze::style().foreground(glaze::color_hex("#50fa7b")).with_bold(true).render("  ● FOCUSED")
+		? glaze::style().foreground(color::hex("#50fa7b")).with_bold(true).render("  ● FOCUSED")
 		: "";
 
 	String preview_header = glaze::style()
 		.foreground(text_light)
-		.background(glaze::color_hex("#1e1e30"))
+		.background(color::hex("#1e1e30"))
 		.padding(1, 0, 1, 2)
 		.with_width(preview_r.w)
 		.render(string::tformat("%s%s%s", comp_name, comp_desc, focus_indicator));

@@ -407,7 +407,7 @@ fn void AvianAssaultModel.activate_ability(&self) {
 		// Speed turbo boost!
 		self.bird.vx *= 2.4f;
 		self.bird.vy *= 0.6f;
-		self.spawn_explosion(self.bird.x, self.bird.y, 16, xray::color_rgb(255, 255, 100), xray::color_rgb(255, 180, 40));
+		self.spawn_explosion(self.bird.x, self.bird.y, 16, color::rgb(255, 255, 100), color::rgb(255, 180, 40));
 	} else if (self.bird.type == BOMB) {
 		// Instant explosion!
 		self.trigger_bomb_explosion(self.bird.x, self.bird.y);
@@ -417,7 +417,7 @@ fn void AvianAssaultModel.activate_ability(&self) {
 
 fn void AvianAssaultModel.trigger_bomb_explosion(&self, float cx, float cy) {
 	self.flash_timer = 5;
-	self.spawn_explosion(cx, cy, 45, xray::color_rgb(255, 80, 20), xray::color_rgb(255, 240, 50));
+	self.spawn_explosion(cx, cy, 45, color::rgb(255, 80, 20), color::rgb(255, 240, 50));
 
 	float blast_rad = 32.0f;
 	// Damage & blow blocks away
@@ -540,8 +540,8 @@ fn void AvianAssaultModel.update_physics(&self) {
 		if (b.hp <= 0.0f) {
 			b.alive = false;
 			self.score += 50;
-			xray::Color col = (b.mat == ICE) ? xray::color_rgb(180, 230, 255) : (b.mat == STONE ? xray::color_rgb(170, 170, 170) : xray::color_rgb(190, 120, 60));
-			self.spawn_explosion(b.x + b.w / 2.0f, b.y + b.h / 2.0f, 12, col, xray::color_rgb(255, 255, 255));
+			xray::Color col = (b.mat == ICE) ? color::rgb(180, 230, 255) : (b.mat == STONE ? color::rgb(170, 170, 170) : color::rgb(190, 120, 60));
+			self.spawn_explosion(b.x + b.w / 2.0f, b.y + b.h / 2.0f, 12, col, color::rgb(255, 255, 255));
 			continue;
 		}
 
@@ -603,7 +603,7 @@ fn void AvianAssaultModel.update_physics(&self) {
 		if (p.hp <= 0.0f) {
 			p.alive = false;
 			self.score += 200;
-			self.spawn_explosion(p.x, p.y, 20, xray::color_rgb(120, 230, 60), xray::color_rgb(255, 240, 100));
+			self.spawn_explosion(p.x, p.y, 20, color::rgb(120, 230, 60), color::rgb(255, 240, 100));
 			continue;
 		}
 
@@ -704,7 +704,7 @@ fn milktea::Cmd AvianAssaultModel.update(AvianAssaultModel* self, milktea::Msg m
 		self.term_h = msg.window_size.height;
 		if (self.vbuf != null) { self.vbuf.destroy(); mem::free(self.vbuf); }
 		self.vbuf = xray::new_pixel_buffer((sz)self.term_w, (sz)(self.term_h * 2));
-		self.vbuf.clear(xray::color_rgb(20, 24, 40));
+		self.vbuf.clear(color::rgb(20, 24, 40));
 
 		if (self.screen == null) {
 			self.screen = xray::new_screen_buffer(self.term_w, self.term_h);
@@ -887,15 +887,15 @@ fn void AvianAssaultModel.draw_background(&self) {
 	sz ground_y = ph - 10;
 
 	// Sky gradient
-	xray::Color sky_top = xray::color_rgb(45, 95, 185);
-	xray::Color sky_bot = xray::color_rgb(160, 220, 250);
+	xray::Color sky_top = color::rgb(45, 95, 185);
+	xray::Color sky_bot = color::rgb(160, 220, 250);
 
 	for (sz y = 0; y < ground_y; y++) {
 		float t = (float)y / (float)ground_y;
 		sz r = (sz)((float)sky_top.r * (1.0f - t) + (float)sky_bot.r * t);
 		sz g = (sz)((float)sky_top.g * (1.0f - t) + (float)sky_bot.g * t);
 		sz b = (sz)((float)sky_top.b * (1.0f - t) + (float)sky_bot.b * t);
-		xray::Color sky_line = xray::color_rgb((char)r, (char)g, (char)b);
+		xray::Color sky_line = color::rgb((char)r, (char)g, (char)b);
 
 		sz row_off = (sz)y * (sz)pw;
 		for (sz x = 0; x < pw; x++) {
@@ -904,7 +904,7 @@ fn void AvianAssaultModel.draw_background(&self) {
 	}
 
 	// Distant Mountains
-	xray::Color mtn_c = xray::color_rgb(110, 150, 180);
+	xray::Color mtn_c = color::rgb(110, 150, 180);
 	for (sz x = 0; x < pw; x++) {
 		sz my = ground_y - 12 - (sz)(math::sin((float)x * 0.03f) * 8.0f + math::cos((float)x * 0.07f) * 4.0f);
 		for (sz y = my; y < ground_y; y++) {
@@ -913,7 +913,7 @@ fn void AvianAssaultModel.draw_background(&self) {
 	}
 
 	// Rolling Hills
-	xray::Color hill_c = xray::color_rgb(85, 175, 75);
+	xray::Color hill_c = color::rgb(85, 175, 75);
 	for (sz x = 0; x < pw; x++) {
 		sz hy = ground_y - 6 - (sz)(math::sin((float)x * 0.05f) * 4.0f);
 		for (sz y = hy; y < ground_y; y++) {
@@ -922,8 +922,8 @@ fn void AvianAssaultModel.draw_background(&self) {
 	}
 
 	// Ground / Dirt & Grass
-	xray::Color grass_c = xray::color_rgb(120, 205, 55);
-	xray::Color dirt_c = xray::color_rgb(160, 100, 50);
+	xray::Color grass_c = color::rgb(120, 205, 55);
+	xray::Color dirt_c = color::rgb(160, 100, 50);
 	self.vbuf.fill_rect(xray::new_rect(0, ground_y, pw, 3), grass_c);
 	self.vbuf.fill_rect(xray::new_rect(0, ground_y + 3, pw, ph - (ground_y + 3)), dirt_c);
 }
@@ -933,9 +933,9 @@ fn void AvianAssaultModel.draw_slingshot(&self) {
 	sz sx = (sz)self.sling_x;
 	sz sy = (sz)self.sling_y;
 
-	xray::Color wood_c = xray::color_rgb(120, 70, 30);
-	xray::Color wood_dark = xray::color_rgb(75, 40, 15);
-	xray::Color rubber_c = xray::color_rgb(50, 30, 20);
+	xray::Color wood_c = color::rgb(120, 70, 30);
+	xray::Color wood_dark = color::rgb(75, 40, 15);
+	xray::Color rubber_c = color::rgb(50, 30, 20);
 
 	// Main post
 	self.vbuf.fill_rect(xray::new_rect(sx - 2, sy, 4, ground_y - sy), wood_c);
@@ -967,7 +967,7 @@ fn void AvianAssaultModel.draw_slingshot(&self) {
 
 		float sim_x = bird_x;
 		float sim_y = bird_y;
-		xray::Color dot_c = xray::color_rgba(255, 255, 255, 180);
+		xray::Color dot_c = color::rgba(255, 255, 255, 180);
 		for (sz t = 0; t < 16; t++) {
 			sim_x += p_vx * 2.0f;
 			sim_y += p_vy * 2.0f;
@@ -982,14 +982,14 @@ fn void AvianAssaultModel.draw_bird_sprite(&self, float bx, float by, BirdType t
 	sz cx = (sz)bx;
 	sz cy = (sz)by;
 
-	xray::Color body_c = xray::color_rgb(230, 40, 30);
-	if (type == CHUCK) body_c = xray::color_rgb(255, 215, 0);
-	if (type == BOMB) body_c = xray::color_rgb(35, 35, 40);
+	xray::Color body_c = color::rgb(230, 40, 30);
+	if (type == CHUCK) body_c = color::rgb(255, 215, 0);
+	if (type == BOMB) body_c = color::rgb(35, 35, 40);
 
-	xray::Color beak_c = xray::color_rgb(255, 140, 0);
-	xray::Color eye_c = xray::color_rgb(255, 255, 255);
-	xray::Color pupil_c = xray::color_rgb(0, 0, 0);
-	xray::Color brow_c = xray::color_rgb(20, 20, 20);
+	xray::Color beak_c = color::rgb(255, 140, 0);
+	xray::Color eye_c = color::rgb(255, 255, 255);
+	xray::Color pupil_c = color::rgb(0, 0, 0);
+	xray::Color brow_c = color::rgb(20, 20, 20);
 
 	if (type == RED) {
 		// 7x7 round body
@@ -1032,8 +1032,8 @@ fn void AvianAssaultModel.draw_bird_sprite(&self, float bx, float by, BirdType t
 			}
 		}
 		// Fuse top
-		self.vbuf.set_pixel(cx, cy - 5, xray::color_rgb(255, 200, 50));
-		self.vbuf.set_pixel(cx, cy - 6, xray::color_rgb(255, 60, 20));
+		self.vbuf.set_pixel(cx, cy - 5, color::rgb(255, 200, 50));
+		self.vbuf.set_pixel(cx, cy - 6, color::rgb(255, 60, 20));
 		// Angry Eyes
 		self.vbuf.set_pixel(cx + 1, cy - 1, brow_c);
 		self.vbuf.set_pixel(cx + 2, cy - 1, brow_c);
@@ -1048,10 +1048,10 @@ fn void AvianAssaultModel.draw_pig_sprite(&self, Pig* p) {
 	sz cy = (sz)p.y;
 	sz r = (sz)p.radius;
 
-	xray::Color skin_c = xray::color_rgb(115, 215, 55);
-	xray::Color snout_c = xray::color_rgb(85, 175, 35);
-	xray::Color eye_c = xray::color_rgb(255, 255, 255);
-	xray::Color pupil_c = xray::color_rgb(0, 0, 0);
+	xray::Color skin_c = color::rgb(115, 215, 55);
+	xray::Color snout_c = color::rgb(85, 175, 35);
+	xray::Color eye_c = color::rgb(255, 255, 255);
+	xray::Color pupil_c = color::rgb(0, 0, 0);
 
 	for (sz dy = -r; dy <= r; dy++) {
 		for (sz dx = -r; dx <= r; dx++) {
@@ -1085,18 +1085,18 @@ fn void AvianAssaultModel.draw_blocks(&self) {
 		sz bw = (sz)b.w;
 		sz bh = (sz)b.h;
 
-		xray::Color col = xray::color_rgb(180, 110, 50);
-		xray::Color border_c = xray::color_rgb(120, 70, 30);
+		xray::Color col = color::rgb(180, 110, 50);
+		xray::Color border_c = color::rgb(120, 70, 30);
 
 		if (b.mat == ICE) {
-			col = xray::color_rgb(160, 225, 255);
-			border_c = xray::color_rgb(100, 180, 230);
+			col = color::rgb(160, 225, 255);
+			border_c = color::rgb(100, 180, 230);
 		} else if (b.mat == STONE) {
-			col = xray::color_rgb(150, 150, 155);
-			border_c = xray::color_rgb(90, 90, 95);
+			col = color::rgb(150, 150, 155);
+			border_c = color::rgb(90, 90, 95);
 		} else if (b.mat == TNT) {
-			col = xray::color_rgb(220, 45, 35);
-			border_c = xray::color_rgb(130, 20, 15);
+			col = color::rgb(220, 45, 35);
+			border_c = color::rgb(130, 20, 15);
 		}
 
 		self.vbuf.fill_rect(xray::new_rect(bx, by, bw, bh), col);
@@ -1113,10 +1113,10 @@ fn void AvianAssaultModel.draw_blocks(&self) {
 
 		// TNT label
 		if (b.mat == TNT && bw >= 8 && bh >= 8) {
-			self.vbuf.fill_rect(xray::new_rect(bx + 1, by + bh / 2 - 1, bw - 2, 3), xray::color_rgb(255, 255, 255));
-			self.vbuf.set_pixel(bx + bw / 2 - 2, by + bh / 2, xray::color_rgb(0, 0, 0));
-			self.vbuf.set_pixel(bx + bw / 2, by + bh / 2, xray::color_rgb(0, 0, 0));
-			self.vbuf.set_pixel(bx + bw / 2 + 2, by + bh / 2, xray::color_rgb(0, 0, 0));
+			self.vbuf.fill_rect(xray::new_rect(bx + 1, by + bh / 2 - 1, bw - 2, 3), color::rgb(255, 255, 255));
+			self.vbuf.set_pixel(bx + bw / 2 - 2, by + bh / 2, color::rgb(0, 0, 0));
+			self.vbuf.set_pixel(bx + bw / 2, by + bh / 2, color::rgb(0, 0, 0));
+			self.vbuf.set_pixel(bx + bw / 2 + 2, by + bh / 2, color::rgb(0, 0, 0));
 		}
 	}
 }
@@ -1131,7 +1131,7 @@ fn milktea::Node* AvianAssaultModel.view(AvianAssaultModel* self) @dynamic {
 
 	if (self.state != INTRO) {
 		// Draw Trail
-		xray::Color trail_c = xray::color_rgba(255, 255, 255, 140);
+		xray::Color trail_c = color::rgba(255, 255, 255, 140);
 		for (sz i = 0; i < MAX_TRAIL; i++) {
 			if (self.trail[i].active) {
 				self.vbuf.blend_pixel((sz)self.trail[i].x, (sz)self.trail[i].y, trail_c);
@@ -1173,7 +1173,7 @@ fn milktea::Node* AvianAssaultModel.view(AvianAssaultModel* self) @dynamic {
 
 	// Flash effect
 	if (self.flash_timer > 0) {
-		xray::Color fl = xray::color_rgba(255, 255, 255, 180);
+		xray::Color fl = color::rgba(255, 255, 255, 180);
 		for (sz i = 0; i < (sz)self.vbuf.width * (sz)self.vbuf.height; i++) {
 			self.vbuf.pixels[i] = fl.blend_over(self.vbuf.pixels[i]);
 		}
@@ -1213,10 +1213,10 @@ fn milktea::Node* AvianAssaultModel.hud(&self) {
 	return milktea::zstack()
 		.add(line(string::tformat("LEVEL %d  |  SCORE: %d  |  HIGH: %d  |  BIRDS: %d",
 			self.current_level + 1, self.score, self.high_score, self.birds_left),
-			xray::color_rgb(255, 255, 255), bold: true)
+			color::rgb(255, 255, 255), bold: true)
 			.at(2, 1))
 		.add(line("[DRAG/ARROWS] Aim  |  [SPACE/CLICK] Boost  |  [R] Reset  |  [ESC] Menu",
-			xray::color_rgb(230, 240, 255))
+			color::rgb(230, 240, 255))
 			.place(milktea::CENTER, milktea::ALIGN_END));
 }
 
@@ -1293,25 +1293,25 @@ fn milktea::Node* AvianAssaultModel.menu_button(&self, String label, MenuAction 
 	MenuButton* button = &self.menu_buttons[(sz)action];
 	*button = { .model = self, .action = action };
 	glaze::Style style = glaze::style()
-		.foreground(selected ? xray::color_rgb(255, 245, 120) : xray::color_rgb(240, 235, 220))
-		.background(selected ? xray::color_rgb(110, 30, 25) : xray::color_rgb(45, 58, 68))
+		.foreground(selected ? color::rgb(255, 245, 120) : color::rgb(240, 235, 220))
+		.background(selected ? color::rgb(110, 30, 25) : color::rgb(45, 58, 68))
 		.with_bold(true).padding(0, 2, 0, 2);
 	return milktea::text(label, style).ref(button).on_click(&menu_clicked);
 }
 
 fn milktea::Node* AvianAssaultModel.intro_dialog(&self) {
 	float pulse = (math::sin((float)self.ticks * 0.15f) + 1.0f) * 0.5f;
-	xray::Color c1 = xray::color_rgb(255, (char)(60 + pulse * 60), 30);
-	xray::Color c2 = xray::color_rgb(255, 220, 50);
+	xray::Color c1 = color::rgb(255, (char)(60 + pulse * 60), 30);
+	xray::Color c2 = color::rgb(255, 220, 50);
 
-	return backdrop(xray::color_rgba(28, 14, 16, 215))
+	return backdrop(color::rgba(28, 14, 16, 215))
 		.center()
 		.shadow(xray::shadow(1, 1, 160))
 		.add(milktea::vstack()
 			.with_align(milktea::ALIGN_CENTER)
 			.add(logo(AVIAN[..], c1, c2))
 			.add(logo(ASSAULT[..], c2, c1)))
-		.add(line("░▒▓ RETRO PHYSICS ARCADE ▓▒░", xray::color_rgb(255, 240, 200), bold: true)
+		.add(line("░▒▓ RETRO PHYSICS ARCADE ▓▒░", color::rgb(255, 240, 200), bold: true)
 			.alpha((self.ticks / 10) % 2 == 0 ? 255 : 0))
 		.add(self.menu_button("Enter", OPEN_MENU));
 }
@@ -1331,12 +1331,12 @@ fn milktea::Node* AvianAssaultModel.menu_dialog(&self) {
 	}
 
 	// A fiery red-to-orange border over a dark crimson backdrop.
-	return panel(46, xray::color_rgba(28, 14, 16, 178),
-			xray::color_rgb(255, 60, 40), xray::color_rgb(255, 140, 20))
+	return panel(46, color::rgba(28, 14, 16, 178),
+			color::rgb(255, 60, 40), color::rgb(255, 140, 20))
 		.add(milktea::text(glaze::gradient_text(" ★ AVIAN ASSAULT ★ ",
-			xray::color_rgb(255, 220, 80), xray::color_rgb(255, 75, 45), true)))
+			color::rgb(255, 220, 80), color::rgb(255, 75, 45), true)))
 		.add(items)
-		.add(line(string::tformat("🏆 High Score: %d", self.high_score), xray::color_rgb(255, 185, 40), bold: true));
+		.add(line(string::tformat("🏆 High Score: %d", self.high_score), color::rgb(255, 185, 40), bold: true));
 }
 
 fn milktea::Node* AvianAssaultModel.won_dialog(&self) {
@@ -1347,13 +1347,13 @@ fn milktea::Node* AvianAssaultModel.won_dialog(&self) {
 
 	// The stats are one left-aligned block, centred as a whole.
 	milktea::Node* stats = milktea::vstack().with_gap(1)
-		.add(line(string::tformat("Score: %d", self.score), xray::color_rgb(255, 255, 255), bold: true))
-		.add(line(string::tformat("Best:  %d", self.high_score), xray::color_rgb(255, 215, 0), bold: true));
+		.add(line(string::tformat("Score: %d", self.score), color::rgb(255, 255, 255), bold: true))
+		.add(line(string::tformat("Best:  %d", self.high_score), color::rgb(255, 215, 0), bold: true));
 
-	return panel(42, xray::color_rgba(10, 25, 15, 178),
-			xray::color_rgb(100, 255, 100), xray::color_rgb(255, 215, 0))
+	return panel(42, color::rgba(10, 25, 15, 178),
+			color::rgb(100, 255, 100), color::rgb(255, 215, 0))
 		.add(milktea::text(glaze::gradient_text(" ★ LEVEL CLEARED! ★ ",
-			xray::color_rgb(120, 255, 120), xray::color_rgb(255, 230, 80), true)))
+			color::rgb(120, 255, 120), color::rgb(255, 230, 80), true)))
 		.add(milktea::text(stars))
 		.add(stats)
 		.add(milktea::hstack().with_gap(2)
@@ -1362,10 +1362,10 @@ fn milktea::Node* AvianAssaultModel.won_dialog(&self) {
 }
 
 fn milktea::Node* AvianAssaultModel.lost_dialog(&self) {
-	return panel(40, xray::color_rgba(25, 10, 15, 178),
-			xray::color_rgb(255, 60, 60), xray::color_rgb(255, 140, 40))
-		.add(line(" 💀 LEVEL FAILED 💀 ", xray::color_rgb(255, 70, 70), bold: true))
-		.add(line("You ran out of birds!", xray::color_rgb(240, 200, 200)))
+	return panel(40, color::rgba(25, 10, 15, 178),
+			color::rgb(255, 60, 60), color::rgb(255, 140, 40))
+		.add(line(" 💀 LEVEL FAILED 💀 ", color::rgb(255, 70, 70), bold: true))
+		.add(line("You ran out of birds!", color::rgb(240, 200, 200)))
 		.add(milktea::hstack().with_gap(2)
 			.add(self.menu_button("Retry", RETRY))
 			.add(self.menu_button("Menu", OPEN_MENU)));
@@ -1380,11 +1380,11 @@ const String[5] HOW_TO_PLAY = {
 };
 
 fn milktea::Node* AvianAssaultModel.help_dialog(&self) {
-	return panel(0, xray::color_rgba(12, 16, 28, 178),
-			xray::color_rgb(80, 200, 255), xray::color_rgb(140, 100, 255))
+	return panel(0, color::rgba(12, 16, 28, 178),
+			color::rgb(80, 200, 255), color::rgb(140, 100, 255))
 		.add(milktea::text(glaze::gradient_text(" HOW TO PLAY ",
-			xray::color_rgb(100, 220, 255), xray::color_rgb(200, 150, 255), true)))
-		.add(lines(HOW_TO_PLAY[..], xray::color_rgb(220, 230, 245)))
+			color::rgb(100, 220, 255), color::rgb(200, 150, 255), true)))
+		.add(lines(HOW_TO_PLAY[..], color::rgb(220, 230, 245)))
 		.add(self.menu_button("Back to Menu", OPEN_MENU));
 }
 

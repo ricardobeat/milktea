@@ -73,7 +73,7 @@ fn void test_plain_text_measures_its_lines() @test {
 }
 
 fn void test_text_without_a_background_keeps_the_one_beneath() @test {
-	xray::Color under = xray::color_rgb(10, 20, 30);
+	xray::Color under = color::rgb(10, 20, 30);
 	glaze::Style fill = glaze::style().background(under);
 	xray::ScreenBuffer* sb = painted(milktea::root()
 		.add(milktea::text("    ", fill))
@@ -87,14 +87,14 @@ fn void test_text_without_a_background_keeps_the_one_beneath() @test {
 }
 
 fn void test_text_with_a_background_paints_it() @test {
-	glaze::Style fill = glaze::style().background(xray::color_rgb(10, 20, 30));
-	glaze::Style own = glaze::style().background(xray::color_rgb(200, 0, 0));
+	glaze::Style fill = glaze::style().background(color::rgb(10, 20, 30));
+	glaze::Style own = glaze::style().background(color::rgb(200, 0, 0));
 	xray::ScreenBuffer* sb = painted(milktea::root()
 		.add(milktea::text("   ", fill))
 		.add(milktea::text("ab", own)), 3, 1);
 	defer free_buffer(sb);
 
-	assert(sb.cell_at(1, 0).style.bg.eq(xray::color_rgb(200, 0, 0)));
+	assert(sb.cell_at(1, 0).style.bg.eq(color::rgb(200, 0, 0)));
 }
 
 fn void test_children_are_laid_out_inside_a_border() @test {
@@ -112,7 +112,7 @@ fn void test_children_are_laid_out_inside_a_border() @test {
 }
 
 fn void test_a_styled_row_paints_its_background_between_children() @test {
-	glaze::Style bar = { .bg = glaze::color_hex("#204060"), .border = glaze::NORMAL };
+	glaze::Style bar = { .bg = color::hex("#204060"), .border = glaze::NORMAL };
 	milktea::Node* row = milktea::hstack().style(bar)
 		.with_justify(milktea::BETWEEN)
 		.add(milktea::text("a").width(milktea::cells(1)))
@@ -137,7 +137,7 @@ fn void test_style_padding_adds_to_node_padding() @test {
 }
 
 fn void test_text_padding_moves_the_text_inside_its_background() @test {
-	glaze::Style s = { .bg = glaze::color_hex("#102030") };
+	glaze::Style s = { .bg = color::hex("#102030") };
 	milktea::Node* t = milktea::text("x", s).with_padding(0, 0, 0, 2);
 	xray::ScreenBuffer* sb = painted(milktea::root().add(t), 6, 1);
 	defer free_buffer(sb);
@@ -149,10 +149,10 @@ fn void test_text_padding_moves_the_text_inside_its_background() @test {
 fn void test_a_translucent_box_tints_what_is_beneath() @test {
 	xray::ScreenBuffer* frame = xray::new_screen_buffer(6, 3);
 	defer free_buffer(frame);
-	xray::Style under = xray::default_style().set_fg(xray::color_rgb(200, 200, 200)).set_bg(xray::color_rgb(100, 100, 100));
+	xray::Style under = xray::default_style().set_fg(color::rgb(200, 200, 200)).set_bg(color::rgb(100, 100, 100));
 	for (sz y = 0; y < 3; y++) frame.set_string(0, y, "▀▀▀▀▀▀", under);
 
-	glaze::Style tint = { .bg = xray::color_rgba(0, 0, 0, 128), .border = glaze::NORMAL };
+	glaze::Style tint = { .bg = color::rgba(0, 0, 0, 128), .border = glaze::NORMAL };
 	milktea::Node* box = milktea::vstack().style(tint);
 	xray::ScreenBuffer* sb = painted(milktea::root().add(milktea::canvas(frame)).add(box), 6, 3);
 	defer free_buffer(sb);
@@ -173,29 +173,29 @@ fn void test_a_faded_translucent_box_scales_its_border_background_once() @test {
 		xray::ScreenBuffer* scratch = null;
 		defer if (scratch != null) free_buffer(scratch);
 		for (sz y = 0; y < 3; y++) {
-			sb.set_string(0, y, "     ", xray::default_style().set_bg(xray::color_rgb(100, 100, 100)));
+			sb.set_string(0, y, "     ", xray::default_style().set_bg(color::rgb(100, 100, 100)));
 		}
-		glaze::Style tint = { .bg = xray::color_rgba(0, 0, 0, 128), .border = glaze::HIDDEN };
+		glaze::Style tint = { .bg = color::rgba(0, 0, 0, 128), .border = glaze::HIDDEN };
 		if (explicit_bg) tint.border_bg = tint.bg;
 		milktea::Node* box = milktea::vstack().style(tint).alpha(128);
 		box.solve(xray::new_rect(0, 0, 5, 3));
 		sb.paint(box, &scratch);
 
-		assert(sb.cell_at(2, 1).style.bg.eq(xray::color_rgb(74, 74, 74)));
-		assert(sb.cell_at(0, 0).style.bg.eq(xray::color_rgb(74, 74, 74)));
+		assert(sb.cell_at(2, 1).style.bg.eq(color::rgb(74, 74, 74)));
+		assert(sb.cell_at(0, 0).style.bg.eq(color::rgb(74, 74, 74)));
 	}
 }
 
 fn void test_a_transparent_border_bg_keeps_the_tint_off_the_border() @test {
 	xray::ScreenBuffer* frame = xray::new_screen_buffer(6, 3);
 	defer free_buffer(frame);
-	xray::Style under = xray::default_style().set_bg(xray::color_rgb(100, 100, 100));
+	xray::Style under = xray::default_style().set_bg(color::rgb(100, 100, 100));
 	for (sz y = 0; y < 3; y++) frame.set_string(0, y, "      ", under);
 
 	glaze::Style tint = {
-		.bg = xray::color_rgba(0, 0, 0, 128),
+		.bg = color::rgba(0, 0, 0, 128),
 		.border = glaze::HIDDEN,
-		.border_bg = xray::color_transparent(),
+		.border_bg = color::transparent(),
 	};
 	xray::ScreenBuffer* sb = painted(milktea::root().add(milktea::canvas(frame)).add(milktea::vstack().style(tint)), 6, 3);
 	defer free_buffer(sb);

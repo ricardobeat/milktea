@@ -664,7 +664,7 @@ fn milktea::Node* App.view(App* self) @dynamic {
 				char bg2 = self.img_data[bot_idx + 1];
 				char bb  = self.img_data[bot_idx + 2];
 
-				cells[y * w + x] = xray::half_block(xray::color_rgb(tr, tg, tb), xray::color_rgb(br, bg2, bb));
+				cells[y * w + x] = xray::half_block(color::rgb(tr, tg, tb), color::rgb(br, bg2, bb));
 			}
 		}
 
@@ -901,8 +901,8 @@ fn milktea::Node* App.view(App* self) @dynamic {
 				Pixel top          = self.model.pixels[top_idx];
 				Pixel bot          = self.model.pixels[bot_idx];
 				sz cidx            = (sz)(ty * w + tx);
-				xray::Color fg_col = top_filled ? xray::color_rgb(top.r, top.g, top.b) : xray::color_rgb(0, 0, 0);
-				xray::Color bg_col = bot_filled ? xray::color_rgb(bot.r, bot.g, bot.b) : xray::color_rgb(0, 0, 0);
+				xray::Color fg_col = top_filled ? color::rgb(top.r, top.g, top.b) : color::rgb(0, 0, 0);
+				xray::Color bg_col = bot_filled ? color::rgb(bot.r, bot.g, bot.b) : color::rgb(0, 0, 0);
 				xray::Style style  = xray::default_style().set_fg(fg_col).set_bg(bg_col);
 				self.model.cells[cidx] = xray::new_cell("\xe2\x96\x80", 1, style);
 			}
@@ -914,7 +914,7 @@ fn milktea::Node* App.view(App* self) @dynamic {
 	// Fallback: loading screen
 	xray::Cell[] cells = self.ensure_cells((sz)(w * h));
 	xray::Style base_style = xray::default_style();
-	xray::Style txt_style  = base_style.set_fg(xray::color_rgb((char)200, (char)200, (char)200));
+	xray::Style txt_style  = base_style.set_fg(color::rgb((char)200, (char)200, (char)200));
 	for (sz i = 0; i < (sz)(w * h); i++) cells[i] = xray::empty_cell();
 	String msg    = "Loading...";
 	xray::Cell lc = xray::new_cell(msg, (char)msg.len, txt_style);

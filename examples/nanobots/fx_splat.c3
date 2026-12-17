@@ -2,6 +2,7 @@
 // a splash along the wall, then gravity takes the bits down into a pile.
 module nanobots;
 
+import milktea::color;
 import xray;
 import std::math;
 
@@ -168,12 +169,12 @@ fn void splat_render(void* raw) {
 		if (row < 0 || row >= self.h) continue;
 		xray::Color c = gradient_color(self, p.col);
 		if (fade < 1.0f) {
-			c = xray::color_rgb(
+			c = color::rgb(
 				(char)((float)c.r * fade),
 				(char)((float)c.g * fade),
 				(char)((float)c.b * fade));
 		}
-		xray::Style ss = xray::default_style().set_fg(c).set_bg(xray::color_transparent());
+		xray::Style ss = xray::default_style().set_fg(c).set_bg(color::transparent());
 		String g = glyph_at(self.rows, p.row_src, p.byte_off, p.byte_len);
 		sb.set_cell((sz)col, (sz)row, xray::new_cell(g, 1, ss));
 	}

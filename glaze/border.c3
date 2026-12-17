@@ -1,5 +1,7 @@
 module glaze;
 
+import dye;
+
 import std::core::dstring;
 
 struct Border {
@@ -191,7 +193,7 @@ fn String Border.wrap_with_color(self, String input, Color border_fg, Color bord
 fn void side_sgrs(Color from, Color to, bool graded, Color corner_fg, Color bg, sz row, sz rows,
 		String* side, String* corner) @local {
 	Color fg = from;
-	if (graded) fg = blend_luv(from, to, rows > 1 ? (double)row / (double)(rows - 1) : 0.0);
+	if (graded) fg = dye::blend_luv(from, to, rows > 1 ? (double)row / (double)(rows - 1) : 0.0);
 	*side = border_sgr(fg, bg);
 	*corner = border_sgr(corner_fg.kind != ColorKind.NONE ? corner_fg : fg, bg);
 }

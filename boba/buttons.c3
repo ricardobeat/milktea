@@ -161,7 +161,7 @@ fn xray::Node* segmented(String[] options, sz* chosen, Theme t = current_theme()
 			? xray::solid(t.flat ? t.accent : t.face).round(t.button.radius)
 				.with_shadow(0.0f, 1.0f, 2.0f, dye::color_rgba(0, 0, 0, 120))
 				.with_inner_shadow(0.0f, 1.0f, 0.0f, dye::color_rgba(255, 255, 255, 30))
-			: xray::solid(xray::color_transparent());
+			: xray::solid(color::transparent());
 		seg.decorate(t.control_face(face).padding(t.button.top - INSET, pad, t.button.bottom - INSET, pad));
 		row.add(seg);
 	}

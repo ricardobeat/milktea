@@ -36,7 +36,7 @@ fn Node* ActionProbe.view(&self) @dynamic {
 	return root().add(text("Go").at(2 + self.offset, 1).ref(self).id("go").on_activate(&activate_probe)
 		.on_drag(&drag_probe)
 		.on_scroll(&scroll_probe).on_release(&release_probe).disabled(self.disabled)
-		.style({}, pressed: { .bg = xray::color_rgb(9,8,7) }, disabled: { .bg = xray::color_rgb(5,4,3) }));
+		.style({}, pressed: { .bg = color::rgb(9,8,7) }, disabled: { .bg = color::rgb(5,4,3) }));
 }
 
 fn void test_activation_release_disabled_and_scroll() @test {

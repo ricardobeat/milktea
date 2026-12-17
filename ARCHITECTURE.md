@@ -28,7 +28,7 @@ xterm-256 palette and the downsampling between colour depths, plus the
 colour-space maths (sRGB↔linear, XYZ, LUV, HSL, HCL) that `hsl`/`hcl`/
 `blend_luv` are built from. `xray` and `glaze` each alias `Color` and the
 constructors into their own namespace, so a caller still writes
-`glaze::color_hex(...)` or `xray::color_rgb(...)` and never names `dye`.
+`color::hex(...)` or `color::rgb(...)` and never names `dye`.
 
 The type is shared, but not every field means something to both: `dye::Color`
 carries an alpha channel and a `TRANSPARENT` kind that only xray's compositor

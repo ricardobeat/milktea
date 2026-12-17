@@ -33,22 +33,22 @@ const String[3] TAB_CONTENTS = {
 
 fn milktea::Node* TabsModel.view(TabsModel* self) @dynamic {
 	glaze::Style active_style = glaze::style()
-		.foreground(glaze::color_hex("#ffffff"))
+		.foreground(color::hex("#ffffff"))
 		.with_border(glaze::ROUNDED)
-		.border_fg(glaze::color_hex("#874bfc"))
+		.border_fg(color::hex("#874bfc"))
 		.padding(0, 1, 0, 1)
 		.with_bold(true);
 
 	glaze::Style inactive_style = glaze::style()
-		.foreground(glaze::color_hex("#626262"))
+		.foreground(color::hex("#626262"))
 		.with_border(glaze::ROUNDED)
-		.border_fg(glaze::color_hex("#3c3c3c"))
+		.border_fg(color::hex("#3c3c3c"))
 		.padding(0, 1, 0, 1);
 
 	glaze::Style content_style = glaze::style()
-		.foreground(glaze::color_hex("#dddddd"))
+		.foreground(color::hex("#dddddd"))
 		.with_border(glaze::ROUNDED)
-		.border_fg(glaze::color_hex("#874bfc"))
+		.border_fg(color::hex("#874bfc"))
 		.padding(1, 2, 1, 2)
 		.with_width(50)
 		.with_height(8)

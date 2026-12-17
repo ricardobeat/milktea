@@ -58,11 +58,11 @@ fn milktea::Cmd PaginationModel.update(PaginationModel* self, milktea::Msg msg) 
 }
 
 fn milktea::Node* PaginationModel.view(PaginationModel* self) @dynamic {
-	glaze::Style title_style = glaze::style().foreground(glaze::color_hex("#00d7ff")).with_bold(true)
+	glaze::Style title_style = glaze::style().foreground(color::hex("#00d7ff")).with_bold(true)
 		.padding(0, 0, 1, 0);
-	glaze::Style cursor_style = glaze::style().foreground(glaze::color_hex("#ff00ff")).with_bold(true);
-	glaze::Style check_style  = glaze::style().foreground(glaze::color_hex("#00ff00"));
-	glaze::Style dim_style    = glaze::style().foreground(glaze::color_hex("#666666"));
+	glaze::Style cursor_style = glaze::style().foreground(color::hex("#ff00ff")).with_bold(true);
+	glaze::Style check_style  = glaze::style().foreground(color::hex("#00ff00"));
+	glaze::Style dim_style    = glaze::style().foreground(color::hex("#666666"));
 
 	DString out = dstring::temp();
 	sz tp      = self.pg.total_pages();

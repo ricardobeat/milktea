@@ -59,7 +59,7 @@ Messages come in several kinds:
 ```c3
 fn milktea::Node* Counter.view(Counter* self) @dynamic {
     glaze::Style box = glaze::style()
-        .foreground(glaze::color_hex("#00d7ff"))
+        .foreground(color::hex("#00d7ff"))
         .with_bold(true)
         .padding(1, 3, 1, 3)
         .with_border(glaze::ROUNDED);
@@ -110,8 +110,8 @@ Glaze builds styled strings using ANSI codes. Styles are values — create them,
 
 ```c3
 glaze::Style s = glaze::style()
-    .foreground(glaze::color_hex("#ff6600"))
-    .background(glaze::color_hex("#1a1a2e"))
+    .foreground(color::hex("#ff6600"))
+    .background(color::hex("#1a1a2e"))
     .with_bold(true)
     .with_italic(true)
     .padding(1, 2, 1, 2)
@@ -123,15 +123,15 @@ String rendered = s.render("Hello, world");
 ### Colors
 
 ```c3
-glaze::color_hex("#ff6600")     // truecolor from hex
-glaze::color_256(196)           // 256-color palette
-glaze::color_rgb(255, 100, 0)   // truecolor RGB
+color::hex("#ff6600")     // truecolor from hex
+color::ansi256(196)           // 256-color palette
+color::rgb(255, 100, 0)   // truecolor RGB
 
 // Color space utilities
-glaze::hsl(hue, sat, light)
-glaze::hcl(hue, chroma, light)
-glaze::blend_luv(a, b, 0.5)     // perceptual blend
-glaze::blend_hcl(a, b, 0.5)     // perceptual + hue-aware blend
+color::hsl(hue, sat, light)
+color::hcl(hue, chroma, light)
+color::blend_luv(a, b, 0.5)     // perceptual blend
+color::blend_hcl(a, b, 0.5)     // perceptual + hue-aware blend
 ```
 
 ### Borders
@@ -150,8 +150,8 @@ Set individual colors per side:
 ```c3
 glaze::style()
     .with_border(glaze::ROUNDED)
-    .border_fg(glaze::color_hex("#3b82f6"))
-    .border_bg(glaze::color_hex("#1e1e2e"))
+    .border_fg(color::hex("#3b82f6"))
+    .border_bg(color::hex("#1e1e2e"))
 ```
 
 `border_gradient` runs the border from `border_color` on its top row to the
@@ -160,8 +160,8 @@ gradient color on its bottom row:
 ```c3
 glaze::Style s = {
     .border = glaze::ROUNDED,
-    .border_color = glaze::color_hex("#ffc832"),
-    .border_gradient = glaze::color_hex("#ff5a1e"),
+    .border_color = color::hex("#ffc832"),
+    .border_gradient = color::hex("#ff5a1e"),
 };
 ```
 
@@ -189,9 +189,9 @@ paints itself there — so pieces can overlap, nest, and size themselves.
 
 ```c3
 fn milktea::Node* Model.view(&self) @dynamic {
-    glaze::Style title_s  = { .fg = glaze::color_hex("#00d7ff"), .bold = true };
-    glaze::Style body_s   = { .fg = glaze::color_hex("#ffffff") };
-    glaze::Style status_s = { .fg = glaze::color_hex("#555555") };
+    glaze::Style title_s  = { .fg = color::hex("#00d7ff"), .bold = true };
+    glaze::Style body_s   = { .fg = color::hex("#ffffff") };
+    glaze::Style status_s = { .fg = color::hex("#555555") };
 
     return milktea::vstack()
         .add(milktea::text("  My App", title_s))
@@ -229,13 +229,13 @@ from a glaze style. The background covers the whole node, and the children go
 inside the border and the padding:
 
 ```c3
-glaze::Style panel = { .bg = glaze::color_hex("#1e1e2e"), .border = glaze::ROUNDED, .pad_left = 1 };
+glaze::Style panel = { .bg = color::hex("#1e1e2e"), .border = glaze::ROUNDED, .pad_left = 1 };
 milktea::vstack().style(panel)
     .add(milktea::text("Title", title_s))
     .add(milktea::text(self.body, body_s));
 ```
 
-A translucent background, such as `glaze::color_rgba(10, 14, 28, 178)`,
+A translucent background, such as `color::rgba(10, 14, 28, 178)`,
 tints whatever is painted beneath the node and keeps its glyphs.
 
 `text()` styles its own box the same way, and is a leaf: it cannot hold
@@ -541,7 +541,7 @@ fn milktea::Node* heading(String title) {
 
 fn milktea::Node* Profile.view(&self) {
     controls::Theme t = controls::PINE;
-    t.accent = glaze::color_hex("#8ae6ce");
+    t.accent = color::hex("#8ae6ce");
     t.field.radius = 3;
     milktea::@with_theme(t) {
         return milktea::vstack().style({ .bg = t.panel })

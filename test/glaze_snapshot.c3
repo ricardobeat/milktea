@@ -1,5 +1,6 @@
 module glaze_snapshot @test;
 
+import milktea::color;
 import snapshot;
 import glaze;
 import std::core::dstring;
@@ -17,36 +18,36 @@ fn void test_snap_style_plain() @test {
 
 fn void test_snap_style_fg() @test {
 	String out = glaze::style()
-		.foreground(glaze::color_hex("#ff5fd7"))
+		.foreground(color::hex("#ff5fd7"))
 		.render("colored");
 	snapshot::assert_snapshot(SNAP, "style_fg", out);
 }
 
 fn void test_snap_style_fg_ansi() @test {
 	String out = glaze::style()
-		.foreground(glaze::color_ansi(1))
+		.foreground(color::ansi(1))
 		.render("red");
 	snapshot::assert_snapshot(SNAP, "style_fg_ansi", out);
 }
 
 fn void test_snap_style_fg_256() @test {
 	String out = glaze::style()
-		.foreground(glaze::color_256(208))
+		.foreground(color::ansi256(208))
 		.render("orange");
 	snapshot::assert_snapshot(SNAP, "style_fg_256", out);
 }
 
 fn void test_snap_style_bg() @test {
 	String out = glaze::style()
-		.background(glaze::color_hex("#000087"))
+		.background(color::hex("#000087"))
 		.render("bg");
 	snapshot::assert_snapshot(SNAP, "style_bg", out);
 }
 
 fn void test_snap_style_fg_bg() @test {
 	String out = glaze::style()
-		.foreground(glaze::color_hex("#ffffff"))
-		.background(glaze::color_hex("#333333"))
+		.foreground(color::hex("#ffffff"))
+		.background(color::hex("#333333"))
 		.render("both");
 	snapshot::assert_snapshot(SNAP, "style_fg_bg", out);
 }
@@ -75,7 +76,7 @@ fn void test_snap_style_underline() @test {
 fn void test_snap_style_bold_fg() @test {
 	String out = glaze::style()
 		.with_bold(true)
-		.foreground(glaze::color_ansi(2))
+		.foreground(color::ansi(2))
 		.render("bold green");
 	snapshot::assert_snapshot(SNAP, "style_bold_fg", out);
 }
@@ -120,7 +121,7 @@ fn void test_snap_style_padding() @test {
 fn void test_snap_style_padding_fg() @test {
 	String out = glaze::style()
 		.padding(1, 3, 1, 3)
-		.foreground(glaze::color_hex("#00ff87"))
+		.foreground(color::hex("#00ff87"))
 		.render("green pad");
 	snapshot::assert_snapshot(SNAP, "style_padding_fg", out);
 }
@@ -188,7 +189,7 @@ fn void test_snap_style_border_normal() @test {
 fn void test_snap_style_border_colored() @test {
 	String out = glaze::style()
 		.with_border(glaze::ROUNDED)
-		.border_fg(glaze::color_hex("#ff5fd7"))
+		.border_fg(color::hex("#ff5fd7"))
 		.render("pink border");
 	snapshot::assert_snapshot(SNAP, "style_border_colored", out);
 }
@@ -196,8 +197,8 @@ fn void test_snap_style_border_colored() @test {
 fn void test_snap_style_border_fg() @test {
 	String out = glaze::style()
 		.with_border(glaze::ROUNDED)
-		.foreground(glaze::color_ansi(3))
-		.border_fg(glaze::color_ansi(6))
+		.foreground(color::ansi(3))
+		.border_fg(color::ansi(6))
 		.render("yellow text, cyan border");
 	snapshot::assert_snapshot(SNAP, "style_border_fg", out);
 }
@@ -243,11 +244,11 @@ fn void test_snap_style_multiline_border_width() @test {
 
 fn void test_snap_style_full() @test {
 	String out = glaze::style()
-		.foreground(glaze::color_hex("#ffaf00"))
-		.background(glaze::color_hex("#1c1c1c"))
+		.foreground(color::hex("#ffaf00"))
+		.background(color::hex("#1c1c1c"))
 		.with_bold(true)
 		.with_border(glaze::ROUNDED)
-		.border_fg(glaze::color_hex("#87afaf"))
+		.border_fg(color::hex("#87afaf"))
 		.padding(1, 2, 1, 2)
 		.with_width(24)
 		.align_horizontal(glaze::Position.CENTER)
@@ -275,25 +276,25 @@ fn void test_snap_border_wrap_multiline() @test {
 
 fn void test_snap_place_center() @test {
 	String placed = glaze::place(20, 5, "hi");
-	String out = glaze::style().background(glaze::color_hex("#333333")).render(placed);
+	String out = glaze::style().background(color::hex("#333333")).render(placed);
 	snapshot::assert_snapshot(SNAP, "place_center", out);
 }
 
 fn void test_snap_place_pos() @test {
 	String placed = glaze::place_pos(20, 5, glaze::Position.LEFT, glaze::Position.TOP, "tl");
-	String out = glaze::style().background(glaze::color_hex("#333333")).render(placed);
+	String out = glaze::style().background(color::hex("#333333")).render(placed);
 	snapshot::assert_snapshot(SNAP, "place_pos", out);
 }
 
 fn void test_snap_place_horizontal() @test {
 	String placed = glaze::place_pos(20, 5, glaze::Position.RIGHT, glaze::Position.CENTER, "mid");
-	String out = glaze::style().background(glaze::color_hex("#333333")).render(placed);
+	String out = glaze::style().background(color::hex("#333333")).render(placed);
 	snapshot::assert_snapshot(SNAP, "place_horizontal", out);
 }
 
 fn void test_snap_place_vertical() @test {
 	String placed = glaze::place_pos(20, 5, glaze::Position.CENTER, glaze::Position.BOTTOM, "bot");
-	String out = glaze::style().background(glaze::color_hex("#333333")).render(placed);
+	String out = glaze::style().background(color::hex("#333333")).render(placed);
 	snapshot::assert_snapshot(SNAP, "place_vertical", out);
 }
 
@@ -336,17 +337,17 @@ fn void test_snap_clip_lines_short() @test {
 // ============================================================
 
 fn void test_snap_progress_bar_glaze() @test {
-	String out = glaze::progress_bar(20, 50, "█", "░", glaze::color_ansi(2), glaze::color_ansi(8));
+	String out = glaze::progress_bar(20, 50, "█", "░", color::ansi(2), color::ansi(8));
 	snapshot::assert_snapshot(SNAP, "progress_bar", out);
 }
 
 fn void test_snap_progress_bar_full() @test {
-	String out = glaze::progress_bar(16, 100, "#", "-", glaze::color_ansi(2), glaze::color_ansi(8));
+	String out = glaze::progress_bar(16, 100, "#", "-", color::ansi(2), color::ansi(8));
 	snapshot::assert_snapshot(SNAP, "progress_bar_full", out);
 }
 
 fn void test_snap_progress_bar_empty() @test {
-	String out = glaze::progress_bar(16, 0, "#", "-", glaze::color_ansi(2), glaze::color_ansi(8));
+	String out = glaze::progress_bar(16, 0, "#", "-", color::ansi(2), color::ansi(8));
 	snapshot::assert_snapshot(SNAP, "progress_bar_empty", out);
 }
 
@@ -383,7 +384,7 @@ fn void test_string_width_emoji() @test {
 
 fn void test_string_width_ansi_skipped() @test {
 	// ANSI escape sequences must not contribute to display width
-	String styled = glaze::style().foreground(glaze::color_hex("#ff0000")).render("hello");
+	String styled = glaze::style().foreground(color::hex("#ff0000")).render("hello");
 	assert(glaze::string_width(styled) == 5);
 }
 
@@ -511,9 +512,9 @@ fn void test_height_clips_content_that_overflows() @test {
 fn void test_outer_style_does_not_overwrite_inner_colors() @test {
 	glaze::Style inner = {
 		.border = { .right = "|" },
-		.border_color = glaze::color_hex("#111111"),
+		.border_color = color::hex("#111111"),
 	};
-	glaze::Style outer = { .fg = glaze::color_hex("#ffffff"), .bg = glaze::color_hex("#000055") };
+	glaze::Style outer = { .fg = color::hex("#ffffff"), .bg = color::hex("#000055") };
 
 	String out = outer.render(inner.render("hi"));
 
@@ -527,10 +528,10 @@ fn void test_outer_style_does_not_overwrite_inner_colors() @test {
 // cell the shadow does not cover shows the block's own face color.
 fn void test_border_bg_overrides_the_block_background() @test {
 	glaze::Style s = {
-		.bg = glaze::color_hex("#ffff55"),
+		.bg = color::hex("#ffff55"),
 		.border = { .right = "▌" },
-		.border_color = glaze::color_hex("#111111"),
-		.border_bg = glaze::color_hex("#000055"),
+		.border_color = color::hex("#111111"),
+		.border_bg = color::hex("#000055"),
 	};
 
 	String out = s.render("ok");
@@ -543,8 +544,8 @@ fn void test_border_bg_overrides_the_block_background() @test {
 // since the gradient runs over the whole thing.
 fn void test_bg_gradient_varies_the_background_per_row() @test {
 	glaze::Style s = {
-		.bg = glaze::color_hex("#000000"),
-		.bg_gradient = glaze::color_hex("#ffffff"),
+		.bg = color::hex("#000000"),
+		.bg_gradient = color::hex("#ffffff"),
 		.height = 4,
 		.width = 8,
 	};
@@ -558,9 +559,9 @@ fn void test_bg_gradient_varies_the_background_per_row() @test {
 
 fn void test_bg_gradient_leaves_the_foreground_alone() @test {
 	glaze::Style s = {
-		.fg = glaze::color_hex("#ff0000"),
-		.bg = glaze::color_hex("#000000"),
-		.bg_gradient = glaze::color_hex("#ffffff"),
+		.fg = color::hex("#ff0000"),
+		.bg = color::hex("#000000"),
+		.bg_gradient = color::hex("#ffffff"),
 		.height = 4,
 	};
 
@@ -574,8 +575,8 @@ fn void test_bg_gradient_leaves_the_foreground_alone() @test {
 fn void test_border_gradient_runs_top_to_bottom() @test {
 	glaze::Style s = {
 		.border = glaze::ROUNDED,
-		.border_color = glaze::color_hex("#ff0000"),
-		.border_gradient = glaze::color_hex("#0000ff"),
+		.border_color = color::hex("#ff0000"),
+		.border_gradient = color::hex("#0000ff"),
 		.width = 6,
 		.height = 5,
 	};
@@ -587,7 +588,7 @@ fn void test_border_gradient_runs_top_to_bottom() @test {
 	assert(rows[4].contains("38;2;0;0;255"), "bottom row: %s", rows[4]);
 	assert(!rows[2].contains("38;2;255;0;0") && !rows[2].contains("38;2;0;0;255"), "a middle row is between: %s", rows[2]);
 
-	s.corner_color = glaze::color_hex("#00ff00");
+	s.corner_color = color::hex("#00ff00");
 	rows = s.render("").tsplit("\n");
 	assert(rows[4].contains("38;2;0;255;0"), "corners keep their own color: %s", rows[4]);
 }
@@ -595,7 +596,7 @@ fn void test_border_gradient_runs_top_to_bottom() @test {
 // A style with no bg_gradient renders exactly as it did before the field
 // existed: one background for the whole block.
 fn void test_no_bg_gradient_leaves_the_background_flat() @test {
-	glaze::Style s = { .bg = glaze::color_hex("#0000aa"), .height = 4, .width = 6 };
+	glaze::Style s = { .bg = color::hex("#0000aa"), .height = 4, .width = 6 };
 
 	String out = s.render("a\nb");
 

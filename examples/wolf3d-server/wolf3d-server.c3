@@ -527,8 +527,8 @@ fn milktea::Node* Wolf3D.view(Wolf3D* self) @dynamic {
 			sz bot_idx = (sz)((ty * 2 + 1) * w + tx);
 			Pixel top  = self.pixels[top_idx];
 			Pixel bot  = self.pixels[bot_idx];
-			xray::Style style = xray::default_style().set_fg(xray::color_rgb(top.r, top.g, top.b))
-				.set_bg(xray::color_rgb(bot.r, bot.g, bot.b));
+			xray::Style style = xray::default_style().set_fg(color::rgb(top.r, top.g, top.b))
+				.set_bg(color::rgb(bot.r, bot.g, bot.b));
 			self.cells[ty * w + tx] = xray::new_cell("\xe2\x96\x80", 1, style);
 		}
 	}
@@ -590,7 +590,7 @@ fn milktea::Node* Wolf3D.view(Wolf3D* self) @dynamic {
 					sz cx = start_x + (sz)j;
 					if (cx >= 0 && cx < w) {
 						xray::Style st = self.cells[draw_y * w + cx].style;
-						st = st.set_fg(xray::color_rgb(0, 255, 255)).set_bg(xray::color_rgb(20, 20, 20));
+						st = st.set_fg(color::rgb(0, 255, 255)).set_bg(color::rgb(20, 20, 20));
 						char[2] ch = { t.text[j], '\0' };
 						self.cells[draw_y * w + cx] = xray::new_cell((String)ch[..], 1, st);
 					}
@@ -613,7 +613,7 @@ fn milktea::Node* Wolf3D.view(Wolf3D* self) @dynamic {
 						sz cx = author_start_x + (sz)j;
 						if (cx >= 0 && cx < w) {
 							xray::Style st = self.cells[(draw_y + 1) * w + cx].style;
-							st = st.set_fg(xray::color_rgb(150, 150, 150)).set_bg(xray::color_rgb(20, 20, 20));
+							st = st.set_fg(color::rgb(150, 150, 150)).set_bg(color::rgb(20, 20, 20));
 							char[2] ch = { author_line[j], '\0' };
 							self.cells[(draw_y + 1) * w + cx] = xray::new_cell((String)ch[..], 1, st);
 						}
@@ -641,7 +641,7 @@ fn milktea::Node* Wolf3D.view(Wolf3D* self) @dynamic {
 
 				if (sprite_screen_x >= 0 && sprite_screen_x < w && draw_start_y < h) {
 					xray::Style st = self.cells[draw_start_y * w + sprite_screen_x].style;
-					st = st.set_fg(xray::color_rgb(255, 255, 0));
+					st = st.set_fg(color::rgb(255, 255, 0));
 					char[2] initial = { p.name[0], '\0' };
 					if (p.name_len == 0) initial[0] = '@';
 					self.cells[draw_start_y * w + sprite_screen_x] = xray::new_cell((String)initial[..], 1, st);
@@ -653,7 +653,7 @@ fn milktea::Node* Wolf3D.view(Wolf3D* self) @dynamic {
 							sz cx = start_x + (sz)j;
 							if (cx >= 0 && cx < w) {
 								xray::Style nst = self.cells[name_y * w + cx].style;
-								nst = nst.set_fg(xray::color_rgb(200, 200, 200));
+								nst = nst.set_fg(color::rgb(200, 200, 200));
 								char[2] ch = { p.name[j], '\0' };
 								self.cells[name_y * w + cx] = xray::new_cell((String)ch[..], 1, nst);
 							}
@@ -672,10 +672,10 @@ fn milktea::Node* Wolf3D.view(Wolf3D* self) @dynamic {
 		sz box_y        = h - 1;
 		sz box_x        = 0;
 
-		xray::Style box_st = xray::default_style().set_bg(xray::color_rgb(20, 20, 20))
-			.set_fg(xray::color_rgb(180, 180, 180));
-		xray::Style key_st = xray::default_style().set_bg(xray::color_rgb(20, 20, 20))
-			.set_fg(xray::color_rgb(100, 200, 255));
+		xray::Style box_st = xray::default_style().set_bg(color::rgb(20, 20, 20))
+			.set_fg(color::rgb(180, 180, 180));
+		xray::Style key_st = xray::default_style().set_bg(color::rgb(20, 20, 20))
+			.set_fg(color::rgb(100, 200, 255));
 
 		for (sz x = box_x; x < box_x + box_w; x++) {
 			if (x >= 0 && x < w) {
@@ -702,20 +702,20 @@ fn milktea::Node* Wolf3D.view(Wolf3D* self) @dynamic {
 				sz hash = x * 374761393 + y * 668265263;
 				hash = (hash ^ (hash >> 13)) * 1103515245;
 				sz star_rand  = (hash & 0x7FFFFFFF) % 100;
-				xray::Style st = xray::default_style().set_bg(xray::color_rgb(3, 3, 12));
+				xray::Style st = xray::default_style().set_bg(color::rgb(3, 3, 12));
 				if (star_rand < 1) {
 					// Bright twinkling star — cycle characters for blink effect
 					sz phase = hash % 40;
 					float t   = (float)((self.tick_count + phase) % 40) * 0.15f;
 					char b    = (char)(150 + (sz)(math::sin(t) * 80));
-					st = st.set_fg(xray::color_rgb(b, b, (char)(b + 20)));
+					st = st.set_fg(color::rgb(b, b, (char)(b + 20)));
 					sz blink           = (self.tick_count / 8 + phase) % 4;
 					String[] star_chars = { "✦", "✧", "∗", "·" };
 					self.cells[y * w + x] = xray::new_cell(star_chars[blink], 1, st);
 				} else if (star_rand < 4) {
 					// Dim steady star — slower character cycle
 					char b = (char)(40 + hash % 50);
-					st = st.set_fg(xray::color_rgb(b, b, b));
+					st = st.set_fg(color::rgb(b, b, b));
 					sz blink          = (self.tick_count / 12 + hash) % 3;
 					String[] dim_chars = { "·", "∙", "︙" };
 					self.cells[y * w + x] = xray::new_cell(dim_chars[blink], 1, st);
@@ -737,9 +737,9 @@ fn milktea::Node* Wolf3D.view(Wolf3D* self) @dynamic {
 		content.append_string("  [ Enter the Void ]  ");
 
 		glaze::Style box_st = glaze::style().with_border(glaze::DOUBLE)
-			.border_fg(glaze::color_hex("#6450c8"))
-			.background(glaze::color_hex("#140a28"))
-			.foreground(glaze::color_hex("#c8b4ff"))
+			.border_fg(color::hex("#6450c8"))
+			.background(color::hex("#140a28"))
+			.foreground(color::hex("#c8b4ff"))
 			.padding(1, 2, 1, 2);
 
 		String rendered = box_st.render(content.str_view());
@@ -777,9 +777,9 @@ fn milktea::Node* Wolf3D.view(Wolf3D* self) @dynamic {
 
 		// Render the prompt box with glaze, then centre it with the layout tree
 		glaze::Style box_st = glaze::style().with_border(glaze::ROUNDED)
-			.border_fg(glaze::color_hex("#6450c8"))
-			.background(glaze::color_hex("#140a28"))
-			.foreground(glaze::color_hex("#c8b4ff"));
+			.border_fg(color::hex("#6450c8"))
+			.background(color::hex("#140a28"))
+			.foreground(color::hex("#c8b4ff"));
 		String rendered = box_st.render((String)prompt[:p_len]);
 		sz box_w       = (sz)glaze::string_width(rendered);
 		sz box_h       = 3;

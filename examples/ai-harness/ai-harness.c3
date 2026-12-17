@@ -24,7 +24,7 @@ fn milktea::Cmd Model.init(&self) @dynamic {
 	self.log.text.tinit();
 	self.log.view = boba::new_viewport(0, 0);
 	self.log.follow = true;
-	self.request.spinner = boba::new_spinner(LINE).with_color(glaze::color_hex(ACCENT));
+	self.request.spinner = boba::new_spinner(LINE).with_color(color::hex(ACCENT));
 	self.request.last_sec = -1.0;
 
 	if (!self.session.read_api_key()) {
@@ -50,7 +50,7 @@ fn milktea::Cmd Model.handle_worker_msg(&self, milktea::Msg msg) {
 
 		case MSG_TOOL:
 			DString* ds = (DString*)msg.user;
-			glaze::Style tool_s = glaze::style().foreground(glaze::color_hex("#8888ff"));
+			glaze::Style tool_s = glaze::style().foreground(color::hex("#8888ff"));
 			self.log.text.append_char('\n');
 			self.log.text.append_string(tool_s.render(ds.str_view()));
 			self.log.text.append_char('\n');
@@ -66,7 +66,7 @@ fn milktea::Cmd Model.handle_worker_msg(&self, milktea::Msg msg) {
 			self.requests.add(hr.status);
 			if (hr.ok) {
 				if (self.session.show_thinking && hr.reasoning.len() > 0) {
-					glaze::Style think_s = glaze::style().foreground(glaze::color_hex("#666666")).with_italic(true);
+					glaze::Style think_s = glaze::style().foreground(color::hex("#666666")).with_italic(true);
 					self.log.text.append_string("\n");
 					self.log.text.append_string(think_s.render(hr.reasoning.str_view()));
 					self.log.text.append_string("\n\n");
@@ -103,8 +103,8 @@ fn milktea::Cmd Model.handle_bash_key(&self, milktea::KeyMsg k) {
 	self.bash.resolve(yes);
 
 	glaze::Style style = yes
-		? glaze::style().foreground(glaze::color_hex("#7cf68e")).with_bold(true)
-		: glaze::style().foreground(glaze::color_hex("#ff5555"));
+		? glaze::style().foreground(color::hex("#7cf68e")).with_bold(true)
+		: glaze::style().foreground(color::hex("#ff5555"));
 	String prefix = yes ? "$ " : "[denied] $ ";
 	self.log.text.append_char('\n');
 	self.log.text.append_string(style.render(string::tformat("%s%s", prefix, cmd)));

@@ -140,8 +140,8 @@ fn milktea::Node* SplashModel.view(SplashModel* self) @dynamic {
 			RgbColor bot = hsv_to_rgb(hb, 0.8, vb);
 
 			self.view_cells[row_offset + x] = xray::half_block(
-				xray::color_rgb((char)top.r, (char)top.g, (char)top.b),
-				xray::color_rgb((char)bot.r, (char)bot.g, (char)bot.b));
+				color::rgb((char)top.r, (char)top.g, (char)top.b),
+				color::rgb((char)bot.r, (char)bot.g, (char)bot.b));
 		}
 	}
 

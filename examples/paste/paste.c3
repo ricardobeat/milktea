@@ -97,23 +97,23 @@ fn milktea::Node* PasteModel.view(PasteModel* self) @dynamic {
 
 	// Styles.
 	glaze::Style editor_style = glaze::style()
-		.foreground(glaze::color_hex("#e0e0e8"))
-		.background(glaze::color_hex("#12121a"));
+		.foreground(color::hex("#e0e0e8"))
+		.background(color::hex("#12121a"));
 
 	glaze::Style status_style = glaze::style()
-		.foreground(glaze::color_hex("#aaaaaa"))
-		.background(glaze::color_hex("#1e1e30"))
+		.foreground(color::hex("#aaaaaa"))
+		.background(color::hex("#1e1e30"))
 		.with_width(w);
 
 	glaze::Style hint_style = glaze::style()
-		.foreground(glaze::color_hex("#555566"))
+		.foreground(color::hex("#555566"))
 		.with_bold(false);
 
 	// The status line: show paste result or the idle hint.
 	String status_text;
 	if (self.status_len > 0) {
 		glaze::Style ok_style = glaze::style()
-			.foreground(glaze::color_hex("#50fa7b"))
+			.foreground(color::hex("#50fa7b"))
 			.with_bold(true);
 		status_text = status_style.render(
 			string::tformat(" %s", ok_style.render(self.status())));

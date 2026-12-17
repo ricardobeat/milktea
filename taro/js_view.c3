@@ -281,10 +281,10 @@ fn glaze::Style props_to_style(Runtime* rt, void* props) @local {
 	if (!props || rt.is_null(props)) return s;
 
 	String fg = get_prop_string(rt, props, "fg");
-	if (fg.len > 0) s = s.foreground(glaze::color_hex(fg));
+	if (fg.len > 0) s = s.foreground(color::hex(fg));
 
 	String bg = get_prop_string(rt, props, "bg");
-	if (bg.len > 0) s = s.background(glaze::color_hex(bg));
+	if (bg.len > 0) s = s.background(color::hex(bg));
 
 	if (get_prop_bool(rt, props, "bold")) s = s.with_bold(true);
 	if (get_prop_bool(rt, props, "italic")) s = s.with_italic(true);
@@ -307,7 +307,7 @@ fn glaze::Style props_to_style(Runtime* rt, void* props) @local {
 	}
 
 	String border_color = get_prop_string(rt, props, "borderColor");
-	if (border_color.len > 0) s = s.border_fg(glaze::color_hex(border_color));
+	if (border_color.len > 0) s = s.border_fg(color::hex(border_color));
 
 	String border_anim = get_prop_string(rt, props, "borderAnimation");
 	if (border_anim == "pulse") {
@@ -821,7 +821,7 @@ fn void render_vnode(Runtime* rt, void* vnode, xray::ScreenBuffer* screen, xray:
 		glaze::Color fg = { };
 		if (props) {
 			String fg_str = get_prop_string(rt, props, "fg");
-			if (fg_str.len > 0) fg = glaze::color_hex(fg_str);
+			if (fg_str.len > 0) fg = color::hex(fg_str);
 		}
 
 		boba::SpinnerFrames fs = boba::spinner_frames(kind);
@@ -868,7 +868,7 @@ fn void render_vnode(Runtime* rt, void* vnode, xray::ScreenBuffer* screen, xray:
 
 				String fg_str = get_prop_string(rt, props, "fg");
 				if (fg_str.len > 0) {
-					glaze::Color fg_col = glaze::color_hex(fg_str);
+					glaze::Color fg_col = color::hex(fg_str);
 					ta.focused_style = glaze::style().foreground(fg_col);
 					ta.prompt_style = glaze::style().foreground(fg_col);
 				}
@@ -878,8 +878,8 @@ fn void render_vnode(Runtime* rt, void* vnode, xray::ScreenBuffer* screen, xray:
 				String cursor_fg = get_prop_string(rt, props, "cursorFg");
 				if (cursor_bg.len > 0 || cursor_fg.len > 0) {
 					glaze::Style cs = glaze::style();
-					if (cursor_bg.len > 0) cs = cs.background(glaze::color_hex(cursor_bg));
-					if (cursor_fg.len > 0) cs = cs.foreground(glaze::color_hex(cursor_fg));
+					if (cursor_bg.len > 0) cs = cs.background(color::hex(cursor_bg));
+					if (cursor_fg.len > 0) cs = cs.foreground(color::hex(cursor_fg));
 					ta.cursor_style = cs;
 				}
 			}
@@ -1128,7 +1128,7 @@ fn void render_vnode(Runtime* rt, void* vnode, xray::ScreenBuffer* screen, xray:
 				glaze::Style line_style = glaze::style();
 				if (props) {
 					String fg_str = get_prop_string(rt, props, "fg");
-					if (fg_str.len > 0) line_style = line_style.foreground(glaze::color_hex(fg_str));
+					if (fg_str.len > 0) line_style = line_style.foreground(color::hex(fg_str));
 				}
 				line_style = line_style.with_width(inner_w);
 				String rendered_line = line_style.render(line);

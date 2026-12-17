@@ -2,6 +2,7 @@
 // glyphs then blanks out, staggered so the word decays raggedly.
 module nanobots;
 
+import milktea::color;
 import xray;
 
 fn void dissolve_setup(void* raw) {
@@ -56,12 +57,12 @@ fn void dissolve_render(void* raw) {
 			sz ni = (step + (sz)p.noise_seed) % 5;
 			g = noise[ni];
 			float f = 1.0f - (float)step / (float)DISSOLVE_FLICKERS;
-			base = xray::color_rgb(
+			base = color::rgb(
 				(char)((float)base.r * f),
 				(char)((float)base.g * f),
 				(char)((float)base.b * f));
 		}
-		xray::Style ds = xray::default_style().set_fg(base).set_bg(xray::color_transparent());
+		xray::Style ds = xray::default_style().set_fg(base).set_bg(color::transparent());
 		sb.set_cell((sz)p.col, (sz)p.row, xray::new_cell(g, 1, ds));
 	}
 }

@@ -74,11 +74,11 @@ fn void Model.on_destroy(Model* self) @dynamic {
 }
 
 fn milktea::Node* Model.view(Model* self) @dynamic {
-	glaze::Style title_style = glaze::style().foreground(glaze::color_hex("#00d7ff")).with_bold(true);
+	glaze::Style title_style = glaze::style().foreground(color::hex("#00d7ff")).with_bold(true);
 
-	glaze::Style info_style = glaze::style().foreground(glaze::color_hex("#ff00ff"));
+	glaze::Style info_style = glaze::style().foreground(color::hex("#ff00ff"));
 
-	glaze::Style hint_style = glaze::style().foreground(glaze::color_hex("#666666"));
+	glaze::Style hint_style = glaze::style().foreground(color::hex("#666666"));
 
 	DString out = dstring::temp();
 	out.append_string(title_style.render("Mouse Event Viewer"));

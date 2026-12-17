@@ -64,12 +64,12 @@ fn String lorem_line(sz i) {
 }
 
 fn milktea::Node* ViewportModel.view(ViewportModel* self) @dynamic {
-	glaze::Style title_style = glaze::style().foreground(glaze::color_hex("#00d7ff")).with_bold(true)
+	glaze::Style title_style = glaze::style().foreground(color::hex("#00d7ff")).with_bold(true)
 		.padding(0, 2, 0, 0);
-	glaze::Style line_style = glaze::style().foreground(glaze::color_hex("#cccccc"));
-	glaze::Style dim_style  = glaze::style().foreground(glaze::color_hex("#444444"));
-	glaze::Style highlight_style = glaze::style().background(glaze::color_hex("#333355"))
-		.foreground(glaze::color_hex("#ffffff"));
+	glaze::Style line_style = glaze::style().foreground(color::hex("#cccccc"));
+	glaze::Style dim_style  = glaze::style().foreground(color::hex("#444444"));
+	glaze::Style highlight_style = glaze::style().background(color::hex("#333355"))
+		.foreground(color::hex("#ffffff"));
 	glaze::Style box_style = glaze::style().with_border(glaze::ROUNDED).padding(0, 1, 0, 1);
 
 	DString out = dstring::temp();
@@ -104,8 +104,8 @@ fn milktea::Node* ViewportModel.view(ViewportModel* self) @dynamic {
 		pct,
 		"█",
 		"░",
-		glaze::color_hex("#00d7ff"),
-		glaze::color_hex("#333333")
+		color::hex("#00d7ff"),
+		color::hex("#333333")
 	);
 	out.append_char('\n');
 	out.append_string(

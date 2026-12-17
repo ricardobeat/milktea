@@ -144,7 +144,7 @@ fn void FlappyModel.spawn_feathers(&self, float x, float y, sz count) {
 		float speed = rnd_float(1.5f, 5.0f);
 		float vx = math::cos(angle) * speed;
 		float vy = math::sin(angle) * speed - 1.0f;
-		xray::Color c = (i % 2 == 0) ? xray::color_rgb(255, 215, 0) : xray::color_rgb(255, 90, 30);
+		xray::Color c = (i % 2 == 0) ? color::rgb(255, 215, 0) : color::rgb(255, 90, 30);
 		self.spawn_particle(x, y, vx, vy, rnd_int(15, 30), c);
 	}
 }
@@ -153,7 +153,7 @@ fn void FlappyModel.spawn_score_sparkles(&self, float x, float y) {
 	for (sz i = 0; i < 14; i++) {
 		float angle = rnd_float(0.0f, 6.28318f);
 		float speed = rnd_float(1.0f, 4.0f);
-		xray::Color c = (i % 3 == 0) ? xray::color_rgb(255, 255, 100) : (i % 3 == 1 ? xray::color_rgb(100, 255, 255) : xray::color_rgb(255, 255, 255));
+		xray::Color c = (i % 3 == 0) ? color::rgb(255, 255, 100) : (i % 3 == 1 ? color::rgb(100, 255, 255) : color::rgb(255, 255, 255));
 		self.spawn_particle(x, y, math::cos(angle) * speed, math::sin(angle) * speed, rnd_int(12, 22), c);
 	}
 }
@@ -244,7 +244,7 @@ fn milktea::Cmd FlappyModel.update(FlappyModel* self, milktea::Msg msg) @dynamic
 		self.term_h = msg.window_size.height;
 		if (self.vbuf != null) { self.vbuf.destroy(); mem::free(self.vbuf); }
 		self.vbuf = xray::new_pixel_buffer((sz)self.term_w, (sz)(self.term_h * 2));
-		self.vbuf.clear(xray::color_rgb(20, 24, 40));
+		self.vbuf.clear(color::rgb(20, 24, 40));
 
 		if (self.screen == null) {
 			self.screen = xray::new_screen_buffer(self.term_w, self.term_h);
@@ -476,15 +476,15 @@ fn void FlappyModel.draw_background(&self) {
 	sz ground_y = ph - 8;
 
 	// Sky gradient (day to sunset tones based on difficulty/mode)
-	xray::Color sky_top = (self.difficulty == HARD) ? xray::color_rgb(30, 20, 60) : xray::color_rgb(35, 75, 150);
-	xray::Color sky_bot = (self.difficulty == HARD) ? xray::color_rgb(180, 70, 60) : xray::color_rgb(140, 210, 245);
+	xray::Color sky_top = (self.difficulty == HARD) ? color::rgb(30, 20, 60) : color::rgb(35, 75, 150);
+	xray::Color sky_bot = (self.difficulty == HARD) ? color::rgb(180, 70, 60) : color::rgb(140, 210, 245);
 
 	for (sz y = 0; y < ground_y; y++) {
 		float t = (float)y / (float)ground_y;
 		sz r = (sz)((float)sky_top.r * (1.0f - t) + (float)sky_bot.r * t);
 		sz g = (sz)((float)sky_top.g * (1.0f - t) + (float)sky_bot.g * t);
 		sz b = (sz)((float)sky_top.b * (1.0f - t) + (float)sky_bot.b * t);
-		xray::Color sky_line = xray::color_rgb((char)r, (char)g, (char)b);
+		xray::Color sky_line = color::rgb((char)r, (char)g, (char)b);
 
 		sz row_off = (sz)y * (sz)pw;
 		for (sz x = 0; x < pw; x++) {
@@ -494,7 +494,7 @@ fn void FlappyModel.draw_background(&self) {
 
 	// Distant Clouds (Parallax 0.15x)
 	float cloud_scroll = self.world_scroll * 0.15f;
-	xray::Color cloud_c = xray::color_rgba(255, 255, 255, 170);
+	xray::Color cloud_c = color::rgba(255, 255, 255, 170);
 	for (sz i = 0; i < 5; i++) {
 		sz cx = (sz)((float)(i * 45 + 10) - cloud_scroll) % (pw + 50);
 		if (cx < -40) cx += pw + 50;
@@ -511,8 +511,8 @@ fn void FlappyModel.draw_background(&self) {
 
 	// Distant Skyline / Mountain silhouettes (Parallax 0.35x)
 	float sky_scroll = self.world_scroll * 0.35f;
-	xray::Color bldg_c = (self.difficulty == HARD) ? xray::color_rgb(50, 30, 65) : xray::color_rgb(60, 110, 155);
-	xray::Color win_c = xray::color_rgb(255, 230, 120);
+	xray::Color bldg_c = (self.difficulty == HARD) ? color::rgb(50, 30, 65) : color::rgb(60, 110, 155);
+	xray::Color win_c = color::rgb(255, 230, 120);
 
 	for (sz b = 0; b < 15; b++) {
 		sz bw = 10 + (b * 7) % 11;
@@ -536,7 +536,7 @@ fn void FlappyModel.draw_background(&self) {
 
 	// Green Hills (Parallax 0.6x)
 	float hill_scroll = self.world_scroll * 0.6f;
-	xray::Color hill_c = (self.difficulty == HARD) ? xray::color_rgb(45, 80, 50) : xray::color_rgb(75, 175, 80);
+	xray::Color hill_c = (self.difficulty == HARD) ? color::rgb(45, 80, 50) : color::rgb(75, 175, 80);
 	for (sz x = 0; x < pw; x++) {
 		float hx = (float)x + hill_scroll;
 		sz hy = ground_y - 6 - (sz)(math::sin(hx * 0.04f) * 5.0f + math::cos(hx * 0.09f) * 3.0f);
@@ -546,9 +546,9 @@ fn void FlappyModel.draw_background(&self) {
 	}
 
 	// Ground / Grass & Dirt (Parallax 1.0x)
-	xray::Color grass_c = xray::color_rgb(115, 200, 55);
-	xray::Color dirt_c = xray::color_rgb(190, 130, 70);
-	xray::Color dirt_dark = xray::color_rgb(140, 90, 45);
+	xray::Color grass_c = color::rgb(115, 200, 55);
+	xray::Color dirt_c = color::rgb(190, 130, 70);
+	xray::Color dirt_dark = color::rgb(140, 90, 45);
 
 	self.vbuf.fill_rect(xray::new_rect(0, ground_y, pw, 2), grass_c);
 	self.vbuf.fill_rect(xray::new_rect(0, ground_y + 2, pw, ph - (ground_y + 2)), dirt_c);
@@ -574,10 +574,10 @@ fn void FlappyModel.draw_pipe(&self, Pipe* p) {
 	sz pw = PIPE_WIDTH;
 	sz ground_y = (sz)self.vbuf.height - 8;
 
-	xray::Color c_dark = xray::color_rgb(25, 100, 30);
-	xray::Color c_mid = xray::color_rgb(60, 185, 45);
-	xray::Color c_light = xray::color_rgb(140, 240, 85);
-	xray::Color c_rim_dark = xray::color_rgb(15, 70, 20);
+	xray::Color c_dark = color::rgb(25, 100, 30);
+	xray::Color c_mid = color::rgb(60, 185, 45);
+	xray::Color c_light = color::rgb(140, 240, 85);
+	xray::Color c_rim_dark = color::rgb(15, 70, 20);
 
 	// Top Pipe (pointing downwards)
 	if (top_bottom > 0) {
@@ -639,13 +639,13 @@ fn void FlappyModel.draw_bird(&self, float bx, float by, float angle, sz frame) 
 	sz cx = (sz)bx;
 	sz cy = (sz)by;
 
-	xray::Color c_body = xray::color_rgb(255, 215, 0);     // Golden Yellow
-	xray::Color c_belly = xray::color_rgb(255, 245, 170);   // Pale Yellow
-	xray::Color c_outline = xray::color_rgb(40, 20, 10);    // Dark Brown
-	xray::Color c_beak = xray::color_rgb(255, 95, 25);      // Orange
-	xray::Color c_eye = xray::color_rgb(255, 255, 255);     // White
-	xray::Color c_pupil = xray::color_rgb(0, 0, 0);         // Black
-	xray::Color c_wing = xray::color_rgb(240, 170, 20);     // Wing Orange
+	xray::Color c_body = color::rgb(255, 215, 0);     // Golden Yellow
+	xray::Color c_belly = color::rgb(255, 245, 170);   // Pale Yellow
+	xray::Color c_outline = color::rgb(40, 20, 10);    // Dark Brown
+	xray::Color c_beak = color::rgb(255, 95, 25);      // Orange
+	xray::Color c_eye = color::rgb(255, 255, 255);     // White
+	xray::Color c_pupil = color::rgb(0, 0, 0);         // Black
+	xray::Color c_wing = color::rgb(240, 170, 20);     // Wing Orange
 
 	// Pixel sprite definition: 6 cols x 5 rows
 	// Frame 0: Wing up, Frame 1: Wing mid, Frame 2: Wing down
@@ -722,7 +722,7 @@ fn void FlappyModel.draw_score_digit(&self, sz digit, sz x, sz y, xray::Color fg
 		default: g = { false, false, false, false, false, false, false, false, false, false, false, false, false, false, false };
 	}
 
-	xray::Color shadow = xray::color_rgb(20, 20, 20);
+	xray::Color shadow = color::rgb(20, 20, 20);
 	for (sz dy = 0; dy < 5; dy++) {
 		for (sz dx = 0; dx < 3; dx++) {
 			if (g[dy * 3 + dx]) {
@@ -751,7 +751,7 @@ fn void FlappyModel.draw_score_hud(&self) {
 	sz start_x = ((sz)self.vbuf.width - total_w) / 2;
 	sz y = 4;
 
-	xray::Color fg = xray::color_rgb(255, 255, 255);
+	xray::Color fg = color::rgb(255, 255, 255);
 	for (sz i = 0; i < count; i++) {
 		sz d = digits[count - 1 - i];
 		self.draw_score_digit(d, start_x + i * 4, y, fg);
@@ -790,7 +790,7 @@ fn milktea::Node* FlappyModel.view(FlappyModel* self) @dynamic {
 
 	// Hit flash effect
 	if (self.flash_timer > 0) {
-		xray::Color flash_c = xray::color_rgba(255, 255, 255, 200);
+		xray::Color flash_c = color::rgba(255, 255, 255, 200);
 		for (sz i = 0; i < (sz)self.vbuf.width * (sz)self.vbuf.height; i++) {
 			self.vbuf.pixels[i] = flash_c.blend_over(self.vbuf.pixels[i]);
 		}
@@ -974,7 +974,7 @@ fn milktea::Node* FlappyModel.panel(&self, sz slot, sz width, xray::Color tint,
 		// The outline's images carry the tint, so the edge cells under them
 		// keep the game's colors, made plain by blank_edge.
 		box.border = glaze::HIDDEN;
-		box.border_bg = xray::color_transparent();
+		box.border_bg = color::transparent();
 	}
 
 	milktea::Node* n = milktea::vstack().style(box);
@@ -1018,8 +1018,8 @@ const String[6] LOGO = {
 fn milktea::Node* FlappyModel.intro_dialog(&self) {
 	// Animated glowing title
 	float pulse = (math::sin((float)self.ticks * 0.15f) + 1.0f) * 0.5f;
-	xray::Color c_start = xray::color_rgb(255, (char)(120 + pulse * 100), 20);
-	xray::Color c_end = xray::color_rgb((char)(255 - pulse * 50), 230, 50);
+	xray::Color c_start = color::rgb(255, (char)(120 + pulse * 100), 20);
+	xray::Color c_end = color::rgb((char)(255 - pulse * 50), 230, 50);
 
 	milktea::Node* logo = milktea::vstack();
 	foreach (l : LOGO) logo.add(milktea::text(glaze::gradient_text(l, c_start, c_end, true)));
@@ -1040,11 +1040,11 @@ fn milktea::Node* FlappyModel.intro_dialog(&self) {
 		.with_align(milktea::ALIGN_CENTER)
 		.with_gap(1)
 		.add(lane)
-		.add(backdrop(xray::color_rgba(10, 14, 28, 215))
+		.add(backdrop(color::rgba(10, 14, 28, 215))
 			.shadow(xray::shadow(1, 1, 160))
 			.add(logo)
-			.add(line("░▒▓ RETRO ARCADE EDITION ▓▒░", xray::color_rgb(220, 240, 255), bold: true))
-			.add(line("Press any key to enter...", xray::color_rgb(255, 230, 100))
+			.add(line("░▒▓ RETRO ARCADE EDITION ▓▒░", color::rgb(220, 240, 255), bold: true))
+			.add(line("Press any key to enter...", color::rgb(255, 230, 100))
 				.alpha(blink_on ? 255 : 0)));
 }
 
@@ -1064,47 +1064,47 @@ fn milktea::Node* FlappyModel.menu_dialog(&self) {
 	foreach (i, opt : options) {
 		bool sel = i == self.menu_selected;
 		glaze::Style s = sel
-			? glaze::style().foreground(xray::color_rgb(255, 255, 80)).with_bold(true)
-				.background(xray::color_rgba(60, 40, 90, 200))
-			: glaze::style().foreground(xray::color_rgb(180, 190, 210));
+			? glaze::style().foreground(color::rgb(255, 255, 80)).with_bold(true)
+				.background(color::rgba(60, 40, 90, 200))
+			: glaze::style().foreground(color::rgb(180, 190, 210));
 		items.add(milktea::text(string::tformat(sel ? "▶ %s ◀" : "  %s  ", opt), s));
 	}
 
-	return self.panel(OUTLINE_MENU, 44, xray::color_rgba(10, 14, 28, 178),
-			xray::color_rgb(255, 200, 50), xray::color_rgb(255, 90, 30))
+	return self.panel(OUTLINE_MENU, 44, color::rgba(10, 14, 28, 178),
+			color::rgb(255, 200, 50), color::rgb(255, 90, 30))
 		.offset(0, -1)
 		.add(milktea::text(glaze::gradient_text(" ★ FLAPPY BIRD ★ ",
-			xray::color_rgb(255, 240, 100), xray::color_rgb(255, 120, 40), true)))
+			color::rgb(255, 240, 100), color::rgb(255, 120, 40), true)))
 		.add(items)
-		.add(line(string::tformat("🏆 Best Score: %d", self.high_score), xray::color_rgb(255, 215, 0)));
+		.add(line(string::tformat("🏆 Best Score: %d", self.high_score), color::rgb(255, 215, 0)));
 }
 
 fn milktea::Node* FlappyModel.game_over_dialog(&self) {
 	String medal = "🥉 Bronze";
-	xray::Color medal_c = xray::color_rgb(205, 127, 50);
+	xray::Color medal_c = color::rgb(205, 127, 50);
 	if (self.score >= 20) {
 		medal = "🥇 Platinum";
-		medal_c = xray::color_rgb(220, 245, 255);
+		medal_c = color::rgb(220, 245, 255);
 	} else if (self.score >= 10) {
 		medal = "🥇 Gold";
-		medal_c = xray::color_rgb(255, 215, 0);
+		medal_c = color::rgb(255, 215, 0);
 	} else if (self.score >= 5) {
 		medal = "🥈 Silver";
-		medal_c = xray::color_rgb(192, 192, 192);
+		medal_c = color::rgb(192, 192, 192);
 	}
 
 	// The stats are one left-aligned block, centred as a whole.
 	milktea::Node* stats = milktea::vstack().with_gap(1)
-		.add(line(string::tformat("Score: %d", self.score), xray::color_rgb(255, 255, 255), bold: true))
-		.add(line(string::tformat("Best:  %d", self.high_score), xray::color_rgb(255, 215, 0), bold: true))
+		.add(line(string::tformat("Score: %d", self.score), color::rgb(255, 255, 255), bold: true))
+		.add(line(string::tformat("Best:  %d", self.high_score), color::rgb(255, 215, 0), bold: true))
 		.add(line(string::tformat("Medal: %s", medal), medal_c, bold: true));
 
-	return self.panel(OUTLINE_GAME_OVER, 40, xray::color_rgba(20, 10, 15, 178),
-			xray::color_rgb(255, 60, 60), xray::color_rgb(255, 140, 40))
+	return self.panel(OUTLINE_GAME_OVER, 40, color::rgba(20, 10, 15, 178),
+			color::rgb(255, 60, 60), color::rgb(255, 140, 40))
 		.offset(0, -1)
-		.add(line("💀 GAME OVER 💀", xray::color_rgb(255, 70, 70), bold: true))
+		.add(line("💀 GAME OVER 💀", color::rgb(255, 70, 70), bold: true))
 		.add(stats)
-		.add(line("[SPACE] Play Again  |  [M] Menu", xray::color_rgb(200, 220, 240)));
+		.add(line("[SPACE] Play Again  |  [M] Menu", color::rgb(200, 220, 240)));
 }
 
 const String[5] HOW_TO_PLAY = {
@@ -1116,12 +1116,12 @@ const String[5] HOW_TO_PLAY = {
 };
 
 fn milktea::Node* FlappyModel.help_dialog(&self) {
-	return self.panel(OUTLINE_HELP, 0, xray::color_rgba(12, 16, 28, 178),
-			xray::color_rgb(80, 200, 255), xray::color_rgb(140, 100, 255))
+	return self.panel(OUTLINE_HELP, 0, color::rgba(12, 16, 28, 178),
+			color::rgb(80, 200, 255), color::rgb(140, 100, 255))
 		.add(milktea::text(glaze::gradient_text(" HOW TO PLAY ",
-			xray::color_rgb(100, 220, 255), xray::color_rgb(200, 150, 255), true)))
-		.add(lines(HOW_TO_PLAY[..], xray::color_rgb(220, 230, 245)))
-		.add(line("[Press SPACE or ESC to Return]", xray::color_rgb(255, 215, 100)));
+			color::rgb(100, 220, 255), color::rgb(200, 150, 255), true)))
+		.add(lines(HOW_TO_PLAY[..], color::rgb(220, 230, 245)))
+		.add(line("[Press SPACE or ESC to Return]", color::rgb(255, 215, 100)));
 }
 
 // ── Main Entry Point ──────────────────────────────────────────────────────────

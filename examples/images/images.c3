@@ -44,8 +44,8 @@ fn milktea::Cmd Model.update(&self, milktea::Msg msg) @dynamic {
 }
 
 fn milktea::Node* Model.view(&self) @dynamic {
-	glaze::Style dim = glaze::style().foreground(xray::color_hex("#8b92a3"));
-	glaze::Style bold = glaze::style().foreground(xray::color_hex("#ffffff")).with_bold(true);
+	glaze::Style dim = glaze::style().foreground(color::hex("#8b92a3"));
+	glaze::Style bold = glaze::style().foreground(color::hex("#ffffff")).with_bold(true);
 
 	milktea::Node* row = milktea::hstack().with_gap(2);
 	xray::ImageFit[3] fits = { COVER, CONTAIN, STRETCH };
@@ -53,7 +53,7 @@ fn milktea::Node* Model.view(&self) @dynamic {
 	for (int i = 0; i < 3; i++) {
 		row.add(milktea::vstack().fill(1)
 			.add(xray::image(self.pic, fits[i]).height(milktea::cells(10))
-				.decorate(xray::solid(xray::color_hex("#1c1f27")).round(10)))
+				.decorate(xray::solid(color::hex("#1c1f27")).round(10)))
 			.add(milktea::text(names[i], dim)));
 	}
 

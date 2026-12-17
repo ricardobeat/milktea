@@ -122,7 +122,7 @@ fn bool paint_image(xray::Image* img, xray::ImageFit fit, xray::ScreenBuffer* ds
 	s.seen = g_image_frame;
 	// The image id rides in the foreground colour.
 	uint id = s.glyph.base_id;
-	xray::Style style = { .fg = xray::color_rgb((char)(id >> 16), (char)(id >> 8), (char)id) };
+	xray::Style style = { .fg = color::rgb((char)(id >> 16), (char)(id >> 8), (char)id) };
 	for (sz row = 0; row < r.h; row++) {
 		for (sz col = 0; col < r.w; col++) {
 			DString d = dstring::temp();

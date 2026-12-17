@@ -1,5 +1,6 @@
 module nanobots;
 
+import milktea::color;
 import xray;
 import std::math;
 
@@ -39,7 +40,7 @@ fn void fx_draw_moving(Model* self, float fade) {
 		self.half_mask[idx] |= (char)(half_row % 2 == 0 ? 1 : 2);
 		xray::Color pc = gradient_color(self, p.col);
 		if (fade < 1.0f) {
-			pc = xray::color_rgb(
+			pc = color::rgb(
 				(char)((float)pc.r * fade),
 				(char)((float)pc.g * fade),
 				(char)((float)pc.b * fade));
@@ -55,7 +56,7 @@ fn void fx_draw_moving(Model* self, float fade) {
 			String g = "\u2588";              // both halves
 			if (mask == 1) g = "\u2580";      // upper half
 			if (mask == 2) g = "\u2584";      // lower half
-			xray::Style s2 = xray::default_style().set_fg(self.half_col[idx]).set_bg(xray::color_transparent());
+			xray::Style s2 = xray::default_style().set_fg(self.half_col[idx]).set_bg(color::transparent());
 			sb.set_cell((sz)col, (sz)row, xray::new_cell(g, 1, s2));
 		}
 	}

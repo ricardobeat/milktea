@@ -78,7 +78,7 @@ struct FireModel {
 fn void init_fire_cells() {
 	for (sz i = 0; i < FIRE_MAX; i++) {
 		FireColor c   = fire_palette[i];
-		xray::Style s = xray::default_style().set_fg(xray::color_rgb(c.r, c.g, c.b));
+		xray::Style s = xray::default_style().set_fg(color::rgb(c.r, c.g, c.b));
 		fire_cells[i] = xray::new_cell("\xe2\x96\x80", 1, s);
 	}
 }
@@ -185,7 +185,7 @@ fn milktea::Node* FireModel.view(FireModel* self) @dynamic {
 			// Set the bg to the bottom pixel's color.
 			xray::Cell c        = fire_cells[top_val];
 			FireColor bot_color = fire_palette[bot_val];
-			c.style = c.style.set_bg(xray::color_rgb(bot_color.r, bot_color.g, bot_color.b));
+			c.style = c.style.set_bg(color::rgb(bot_color.r, bot_color.g, bot_color.b));
 			self.view_cells[row_offset + vx] = c;
 		}
 	}

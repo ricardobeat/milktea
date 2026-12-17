@@ -250,8 +250,8 @@ fn void render_debug_overlay(xray::ScreenBuffer* screen, sz screen_w, sz screen_
 	String content = body.str_view();
 	glaze::Style panel = glaze::style()
 		.with_border(glaze::ROUNDED)
-		.border_fg(glaze::color_hex("#444444"))
-		.foreground(glaze::color_hex("#aaaaaa"))
+		.border_fg(color::hex("#444444"))
+		.foreground(color::hex("#aaaaaa"))
 		.with_width(26);
 	String rendered = panel.render(content);
 
@@ -464,8 +464,8 @@ fn milktea::Node* JsModel.view(&self) @dynamic {
 	if (err) {
 		String err_str = err.str_view();
 		glaze::Style err_style = glaze::style().with_border(glaze::ROUNDED)
-			.border_fg(glaze::color_hex("#ff0000"))
-			.foreground(glaze::color_hex("#ff6666"))
+			.border_fg(color::hex("#ff0000"))
+			.foreground(color::hex("#ff6666"))
 			.with_width(w - 2);
 		String rendered = err_style.render(err_str);
 		sz line_count  = 1;

@@ -41,11 +41,11 @@ fn Viewport new_viewport(sz width, sz height) {
 	v.width = width;
 	v.height = height;
 	v.lines.init(mem);
-	v.content_style = glaze::style().foreground(glaze::color_hex("#cccccc"));
-	v.track_style = glaze::style().foreground(glaze::color_hex("#333344"));
-	v.thumb_style = glaze::style().foreground(glaze::color_hex("#888888"));
+	v.content_style = glaze::style().foreground(color::hex("#cccccc"));
+	v.track_style = glaze::style().foreground(color::hex("#333344"));
+	v.thumb_style = glaze::style().foreground(color::hex("#888888"));
 	// Default selection style: inverted (white bg, black fg)
-	v.selection_style = glaze::style().foreground(glaze::color_hex("#000000")).background(glaze::color_hex("#ffffff"));
+	v.selection_style = glaze::style().foreground(color::hex("#000000")).background(color::hex("#ffffff"));
 	v.sel_end_row = -1;
 	v.sel_end_col = -1;
 	return v;

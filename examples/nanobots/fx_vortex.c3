@@ -2,6 +2,7 @@
 // ring irises open, feeds, then pinches shut once the last block is gone.
 module nanobots;
 
+import milktea::color;
 import xray;
 import std::math;
 
@@ -83,9 +84,9 @@ fn void vortex_render(void* raw) {
 	// The disc, drawn after the blocks so anything still spiralling passes
 	// behind it. The ellipse is squashed 2:1 for the cell aspect.
 	if (s.hole_r > 0.05f) {
-		xray::Color ring = xray::color_rgb(255, 64, 160);
-		xray::Style ring_s = xray::default_style().set_fg(ring).set_bg(xray::color_transparent());
-		xray::Style void_s = xray::default_style().set_fg(xray::color_rgb(10, 4, 14)).set_bg(xray::color_transparent());
+		xray::Color ring = color::rgb(255, 64, 160);
+		xray::Style ring_s = xray::default_style().set_fg(ring).set_bg(color::transparent());
+		xray::Style void_s = xray::default_style().set_fg(color::rgb(10, 4, 14)).set_bg(color::transparent());
 		sz span = (sz)s.hole_r + 2;
 		for (sz dy = -span; dy <= span; dy++) {
 			for (sz dx = -span * 2; dx <= span * 2; dx++) {

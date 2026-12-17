@@ -332,7 +332,7 @@ fn milktea::Node* Fire3DModel.view(Fire3DModel* self) @dynamic {
 		if (dz < self.depth[idx]) {
 			self.depth[idx] = dz;
 			FireColor fc      = fire_palette[fi];
-			xray::Style style = xray::default_style().set_fg(xray::color_rgb(fc.r, fc.g, fc.b));
+			xray::Style style = xray::default_style().set_fg(color::rgb(fc.r, fc.g, fc.b));
 			self.cells[idx] = xray::new_cell("\xe2\x96\x88", 1, style);
 		}
 	}
@@ -368,7 +368,7 @@ fn milktea::Node* Fire3DModel.view(Fire3DModel* self) @dynamic {
 			char r               = (char)(sum_r / (float)count);
 			char g               = (char)(sum_g / (float)count);
 			char b               = (char)(sum_b / (float)count);
-			xray::Style aa_style = xray::default_style().set_fg(xray::color_rgb(r, g, b));
+			xray::Style aa_style = xray::default_style().set_fg(color::rgb(r, g, b));
 
 			String glyph;
 			switch (count) {

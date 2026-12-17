@@ -1,5 +1,7 @@
 module glaze;
 
+import dye;
+
 import std::core::dstring;
 import utf8;
 
@@ -281,11 +283,11 @@ fn Style Style.align_vertical(self, Position v) {
 }
 
 fn Style Style.with_fg(self, String hex) {
-	return self.foreground(color_hex(hex));
+	return self.foreground(dye::color_hex(hex));
 }
 
 fn Style Style.with_bg(self, String hex) {
-	return self.background(color_hex(hex));
+	return self.background(dye::color_hex(hex));
 }
 
 // measure_height renders content at the given outer width and counts the output lines.
@@ -614,7 +616,7 @@ fn String apply_bg_gradient(String block, Color from, Color to) @local {
 		if (row > 0) out.append_char('\n');
 		// A one-row block has no span to interpolate over.
 		double t = rows > 1 ? (double)row / (double)(rows - 1) : 0.0;
-		Color bg = blend_luv(from, to, t);
+		Color bg = dye::blend_luv(from, to, t);
 		replace_bg(&out, block[start:i - start], bg);
 
 		row++;

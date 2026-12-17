@@ -71,19 +71,19 @@ fn milktea::Node* Model.view(Model* self) @dynamic {
 	String[8] frames = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧" };
 	String spin      = frames[self.spin_frame % 8];
 
-	glaze::Style spin_style = glaze::style().foreground(glaze::color_hex("#00d7ff")).with_bold(true)
+	glaze::Style spin_style = glaze::style().foreground(color::hex("#00d7ff")).with_bold(true)
 		.padding(1, 2, 1, 2)
 		.with_border(glaze::ROUNDED);
 
-	glaze::Style timer_style = glaze::style().foreground(glaze::color_hex("#ff00ff")).with_bold(true)
+	glaze::Style timer_style = glaze::style().foreground(color::hex("#ff00ff")).with_bold(true)
 		.padding(1, 2, 1, 2)
 		.with_border(glaze::ROUNDED);
 
-	glaze::Style step_style = glaze::style().foreground(glaze::color_hex("#00ff88")).with_bold(true)
+	glaze::Style step_style = glaze::style().foreground(color::hex("#00ff88")).with_bold(true)
 		.padding(1, 2, 1, 2)
 		.with_border(glaze::ROUNDED);
 
-	glaze::Style hint = glaze::style().foreground(glaze::color_hex("#666666"));
+	glaze::Style hint = glaze::style().foreground(color::hex("#666666"));
 
 	String spin_view  = spin_style.render(string::tformat("%s Spinning...", spin));
 	String timer_view = timer_style.render(string::tformat("Timer (every 1s)\n%02d seconds", self.seconds));

@@ -9,9 +9,9 @@ fn milktea::Cmd Probe.init(&self) @dynamic => null;
 fn milktea::Cmd Probe.update(&self, milktea::Msg msg) @dynamic => null;
 fn milktea::Node* Probe.view(&self) @dynamic {
 	glaze::Style card_a = glaze::style().with_width(20).with_height(10)
-		.with_border(glaze::ROUNDED).border_fg(glaze::color_hex("#ff0000"));
+		.with_border(glaze::ROUNDED).border_fg(color::hex("#ff0000"));
 	glaze::Style card_b = glaze::style().with_width(20).with_height(10)
-		.with_border(glaze::ROUNDED).border_fg(glaze::color_hex("#00ff00"));
+		.with_border(glaze::ROUNDED).border_fg(color::hex("#00ff00"));
 	milktea::Node* screen = milktea::root()
 		.add(milktea::text("footer").at(0, 20));
 	if (self.flip) {

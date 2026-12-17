@@ -170,8 +170,8 @@ fn milktea::Node* Model.view(Model* self) @dynamic {
 				bb = d_bot.b;
 			}
 
-			xray::Style s = xray::default_style().set_fg(xray::color_rgb(tr, tg, tb))
-				.set_bg(xray::color_rgb(br, bg, bb));
+			xray::Style s = xray::default_style().set_fg(color::rgb(tr, tg, tb))
+				.set_bg(color::rgb(br, bg, bb));
 			self.cells[row_off + vx] = xray::new_cell("\xe2\x96\x80", 1, s);
 		}
 	}

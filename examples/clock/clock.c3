@@ -196,9 +196,9 @@ fn void draw_cloud(
 	xray::ScreenBuffer* sb,
 	Cloud* c
 ) @local {
-	xray::Color c_white = xray::color_rgb(255, 255, 255);
-	xray::Color c_light = xray::color_rgb(210, 218, 240);
-	xray::Color c_mid   = xray::color_rgb(160, 172, 210);
+	xray::Color c_white = color::rgb(255, 255, 255);
+	xray::Color c_light = color::rgb(210, 218, 240);
+	xray::Color c_mid   = color::rgb(160, 172, 210);
 
 	sz n_bumps = 5;
 	sz[5] bro = {
@@ -292,10 +292,10 @@ fn void draw_cloud(
 					sb.set_cell((sz)x, (sz)screen_row, xray::new_cell(HBLK, 1, s));
 				}
 			} else if (top_in) {
-				xray::Style s = xray::default_style().set_fg(tc).set_bg(xray::color_transparent());
+				xray::Style s = xray::default_style().set_fg(tc).set_bg(color::transparent());
 				sb.set_cell((sz)x, (sz)screen_row, xray::new_cell(HBLK, 1, s));
 			} else {
-				xray::Style s = xray::default_style().set_fg(bc).set_bg(xray::color_transparent());
+				xray::Style s = xray::default_style().set_fg(bc).set_bg(color::transparent());
 				sb.set_cell((sz)x, (sz)screen_row, xray::new_cell(LHB, 1, s));
 			}
 		}
@@ -354,13 +354,13 @@ fn milktea::Node* ClockModel.view(ClockModel* self) @dynamic {
 	sb.clear();
 
 	xray::Rect full = xray::new_rect(0, 0, self.w, self.h);
-	sb.fill_gradient_v(full, xray::color_rgb(8, 8, 36), xray::color_rgb(28, 18, 62));
+	sb.fill_gradient_v(full, color::rgb(8, 8, 36), color::rgb(28, 18, 62));
 
-	xray::Style star_s = xray::default_style().set_fg(xray::color_rgb(255, 255, 200)).set_bg(xray::color_transparent());
-	xray::Style star_dim = xray::default_style().set_fg(xray::color_rgb(180, 180, 220))
-		.set_bg(xray::color_transparent());
-	xray::Style star_bright = xray::default_style().set_fg(xray::color_rgb(255, 255, 255))
-		.set_bg(xray::color_transparent());
+	xray::Style star_s = xray::default_style().set_fg(color::rgb(255, 255, 200)).set_bg(color::transparent());
+	xray::Style star_dim = xray::default_style().set_fg(color::rgb(180, 180, 220))
+		.set_bg(color::transparent());
+	xray::Style star_bright = xray::default_style().set_fg(color::rgb(255, 255, 255))
+		.set_bg(color::transparent());
 
 	for (sz row = 1; row < self.h; row++) {
 		for (sz col = 0; col < self.w; col++) {
@@ -401,9 +401,9 @@ fn milktea::Node* ClockModel.view(ClockModel* self) @dynamic {
 	sz time_x = (self.w - total_w) / 2;
 	sz time_y = (self.h - GLYPH_ROWS) / 2 - 1;
 
-	xray::Color fg_color     = xray::color_rgb(255, 255, 255);
-	xray::Color shadow_color = xray::color_rgb(255, 90, 180);
-	xray::Color colon_color  = xray::color_rgb(255, 200, 100);
+	xray::Color fg_color     = color::rgb(255, 255, 255);
+	xray::Color shadow_color = color::rgb(255, 90, 180);
+	xray::Color colon_color  = color::rgb(255, 200, 100);
 
 	draw_glyph(sb, h0_c, time_x, time_y, fg_color, shadow_color);
 	draw_glyph(sb, h1_c, time_x + digit_w, time_y, fg_color, shadow_color);

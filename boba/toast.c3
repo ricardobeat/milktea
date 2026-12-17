@@ -26,8 +26,8 @@ struct Toast {
 fn Toast new_toast() {
 	Toast t = { };
 	t.style = glaze::style()
-		.foreground(glaze::color_hex("#ffffff"))
-		.background(glaze::color_hex("#874bfc"))
+		.foreground(color::hex("#ffffff"))
+		.background(color::hex("#874bfc"))
 		.padding(1, 2, 1, 2);
 	return t;
 }

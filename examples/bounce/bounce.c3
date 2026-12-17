@@ -111,7 +111,7 @@ fn milktea::Node* BounceModel.view(BounceModel* self) @dynamic {
 	out.append_string(border.render(content.str_view()));
 	out.append_char('\n');
 
-	glaze::Style hint = glaze::style().foreground(glaze::color_hex("#666666"));
+	glaze::Style hint = glaze::style().foreground(color::hex("#666666"));
 	out.append_string(hint.render("Bouncing ball  |  q/ESC quit"));
 
 	return milktea::text(out.str_view());

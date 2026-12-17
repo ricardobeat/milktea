@@ -3,6 +3,7 @@
 // strings and returns strings, so it is reusable and testable on its own.
 module md;
 
+import milktea::color;
 import glaze;
 import std::core::dstring;
 import std::core::mem;
@@ -56,10 +57,10 @@ struct Theme {
 
 fn Theme default_theme() {
 	return {
-		.base   = glaze::style().foreground(glaze::color_hex("#aaaaaa")),
-		.header = glaze::style().foreground(glaze::color_hex("#00ffcc")).with_bold(true),
-		.code   = glaze::style().foreground(glaze::color_hex("#ffcc00")),
-		.quote  = glaze::style().foreground(glaze::color_hex("#7f7f7f")),
+		.base   = glaze::style().foreground(color::hex("#aaaaaa")),
+		.header = glaze::style().foreground(color::hex("#00ffcc")).with_bold(true),
+		.code   = glaze::style().foreground(color::hex("#ffcc00")),
+		.quote  = glaze::style().foreground(color::hex("#7f7f7f")),
 	};
 }
 

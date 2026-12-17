@@ -38,7 +38,7 @@ fn void test_pixel_padding_sizes_fixed_bar_and_fill_sibling() @test {
 	xray::Node* body = xray::vstack().fill(1);
 	xray::Node* text = milktea::text("bar", {}).height(xray::cells(1));
 	xray::Node* bar = xray::vstack().height(xray::cells(1))
-		.decorate(xray::solid(xray::color_rgb(255, 0, 0)).padding(4, 4, 4, 4)).add(text);
+		.decorate(xray::solid(color::rgb(255, 0, 0)).padding(4, 4, 4, 4)).add(text);
 	xray::Node* root = xray::vstack().add(body).add(bar);
 	root.solve({ .w = 203, .h = 107 }, test_pixels());
 	expect_rect(body.rect(), xray::new_rect(0, 0, 203, 79));
@@ -53,9 +53,9 @@ fn void test_pixel_padding_sizes_fixed_bar_and_fill_sibling() @test {
 
 fn void test_pixel_fit_asymmetric_nested_padding_and_font_metrics() @test {
 	xray::Node* leaf = milktea::text("abc", {}).fit_width().fit_height()
-		.decorate(xray::solid(xray::color_rgb(255, 0, 0)).padding(1, 2, 3, 4));
+		.decorate(xray::solid(color::rgb(255, 0, 0)).padding(1, 2, 3, 4));
 	xray::Node* box = xray::vstack().fit_width().fit_height().add(leaf)
-		.decorate(xray::solid(xray::color_rgb(0, 0, 0)).padding(5, 6, 7, 8));
+		.decorate(xray::solid(color::rgb(0, 0, 0)).padding(5, 6, 7, 8));
 	xray::Node* root = xray::root().add(box);
 	root.solve({ .w = 200, .h = 200 }, test_pixels());
 	expect_rect(box.rect(), xray::new_rect(0, 0, 50, 36));
@@ -81,8 +81,8 @@ fn void test_pixel_percentage_fill_gap_and_pinned_offsets() @test {
 }
 
 fn void test_pixel_bounded_fit_and_wrapping() @test {
-	xray::Node* text = milktea::text("abcdefghij", { .fg = glaze::color_hex("#ffffff") }).max_width(4).fit_height()
-		.decorate(xray::solid(xray::color_rgb(0, 0, 0)).padding(3, 4, 5, 6));
+	xray::Node* text = milktea::text("abcdefghij", { .fg = color::hex("#ffffff") }).max_width(4).fit_height()
+		.decorate(xray::solid(color::rgb(0, 0, 0)).padding(3, 4, 5, 6));
 	xray::Node* root = xray::root().add(text);
 	root.solve({ .w = 200, .h = 200 }, test_pixels());
 	assert(text.rect().w == 50);
@@ -104,7 +104,7 @@ fn void test_pixel_hit_boundaries_and_content_local_cells() @test {
 	Hit hit;
 	xray::Node* child = milktea::text("abc", {}).width(xray::cells(3)).height(xray::cells(1))
 		.ref(&hit).on_click(&clicked).on_hover_in(&entered).on_hover_out(&left);
-	xray::Node* root = xray::root().decorate(xray::solid(xray::color_rgb(0, 0, 0)).padding(3, 2, 1, 4)).add(child);
+	xray::Node* root = xray::root().decorate(xray::solid(color::rgb(0, 0, 0)).padding(3, 2, 1, 4)).add(child);
 	root.solve({ .w = 200, .h = 100 }, test_pixels());
 	vec::Vec{xray::ClickTarget} list;
 	list.init(tmem);
@@ -126,7 +126,7 @@ fn void test_pixel_hit_boundaries_and_content_local_cells() @test {
 	xray::dispatch_hover(targets[:count], 4, 3, {}, 0, 3, 3);
 	xray::dispatch_hover(targets[:count], 3, 3, {}, 0, 4, 3);
 	assert(hit.entered == 1 && hit.left == 1);
-	child.decorate(xray::solid(xray::color_rgb(0, 0, 0)).padding(1, 2, 3, 4));
+	child.decorate(xray::solid(color::rgb(0, 0, 0)).padding(1, 2, 3, 4));
 	root.solve({ .w = 200, .h = 100 }, test_pixels());
 	list.clear();
 	xray::collect_click_targets(root, &list);
@@ -165,7 +165,7 @@ fn void test_drag_keeps_its_pointer_until_release() @test {
 struct CursorText (xray::Content) { bool unused; }
 fn String CursorText.render(&self, xray::Rect r) @dynamic => "ab";
 fn xray::ContentCursor CursorText.cursor(&self, xray::Rect r) @dynamic {
-	return xray::place_cursor(r, 1, 0, { .draw = &draw_cursor, .draw_style = { .bg = xray::color_rgb(137, 180, 250) } });
+	return xray::place_cursor(r, 1, 0, { .draw = &draw_cursor, .draw_style = { .bg = color::rgb(137, 180, 250) } });
 }
 fn String draw_cursor(sz x, sz y, bool blink, String under) => "_";
 
@@ -173,7 +173,7 @@ fn void test_pixel_paint_and_cursor_origins_are_not_cell_snapped() @test {
 	CursorText content;
 	xray::Node* child = xray::content_node(&content).width(xray::cells(2)).height(xray::cells(1));
 	xray::Node* root = xray::root()
-		.decorate(xray::solid(xray::color_rgb(0, 0, 0)).padding(3, 2, 1, 4)).add(child);
+		.decorate(xray::solid(color::rgb(0, 0, 0)).padding(3, 2, 1, 4)).add(child);
 	root.solve({ .w = 103, .h = 61 }, test_pixels());
 	xray::ScreenBuffer* buf = xray::new_screen_buffer(11, 4);
 	defer { buf.destroy(); mem::free(buf); }
@@ -191,7 +191,7 @@ fn void test_pixel_paint_and_cursor_origins_are_not_cell_snapped() @test {
 fn void test_pixel_padding_does_not_change_terminal_cells() @test {
 	xray::Node* plain = milktea::text("hello", {}).fit_width().fit_height();
 	xray::Node* decorated = milktea::text("hello", {}).fit_width().fit_height()
-		.decorate(xray::solid(xray::color_rgb(255, 0, 0)).padding(7, 3, 5, 1));
+		.decorate(xray::solid(color::rgb(255, 0, 0)).padding(7, 3, 5, 1));
 	xray::Node* a = xray::root().add(plain);
 	xray::Node* b = xray::root().add(decorated);
 	a.solve({ .w = 10, .h = 5 });
@@ -219,7 +219,7 @@ fn void test_pixel_custom_fit_retains_cell_units() @test {
 	sz measured_width = -1;
 	xray::Node* child = xray::vstack()
 		.height(xray::measured(&custom_height, &measured_width))
-		.decorate(xray::solid(xray::color_rgb(0, 0, 0)).padding(3, 4, 5, 6));
+		.decorate(xray::solid(color::rgb(0, 0, 0)).padding(3, 4, 5, 6));
 	xray::Node* root = xray::root().add(child);
 	root.solve({ .w = 129, .h = 200 }, test_pixels());
 	assert(measured_width == 11);
@@ -230,7 +230,7 @@ fn void test_pixel_custom_fit_retains_cell_units() @test {
 }
 
 fn void test_pixel_partial_cell_background_reaches_box_edge() @test {
-	xray::Node* root = milktea::text("", { .bg = glaze::color_hex("#204060") });
+	xray::Node* root = milktea::text("", { .bg = color::hex("#204060") });
 	root.solve({ .w = 23, .h = 47 }, test_pixels());
 	xray::ScreenBuffer* buf = xray::new_screen_buffer(3, 3);
 	defer { buf.destroy(); mem::free(buf); }
@@ -244,7 +244,7 @@ fn void test_pixel_partial_cell_background_reaches_box_edge() @test {
 
 fn void test_pixel_tiny_padded_box_has_no_text_or_negative_extent() @test {
 	xray::Node* leaf = milktea::text("abc", {})
-		.decorate(xray::solid(xray::color_rgb(0, 0, 0)).padding(4, 4, 4, 4));
+		.decorate(xray::solid(color::rgb(0, 0, 0)).padding(4, 4, 4, 4));
 	xray::Node* root = xray::root().add(leaf);
 	root.solve({ .w = 3, .h = 2 }, test_pixels());
 	assert(leaf.content_cell_rect().w == 0 && leaf.content_cell_rect().h == 0);
@@ -259,7 +259,7 @@ fn void test_pixel_overlap_does_not_repaint_wide_neighbour_at_wrong_origin() @te
 	xray::Node* root = xray::root()
 		.add(milktea::text("界", {}).width(xray::cells(2)).height(xray::cells(1)))
 		.add(milktea::text("B", {}).at(1, 0).width(xray::cells(1)).height(xray::cells(1))
-			.decorate(xray::solid(xray::color_rgb(0, 0, 0)).padding(0, 0, 0, 4)));
+			.decorate(xray::solid(color::rgb(0, 0, 0)).padding(0, 0, 0, 4)));
 	root.solve({ .w = 100, .h = 40 }, test_pixels());
 	xray::ScreenBuffer* buf = xray::new_screen_buffer(10, 2);
 	defer { buf.destroy(); mem::free(buf); }
@@ -279,7 +279,7 @@ fn void test_pixel_overlap_does_not_repaint_wide_neighbour_at_wrong_origin() @te
 
 fn void test_pixel_partial_offscreen_cell_is_recorded_for_framebuffer_clipping() @test {
 	xray::Node* root = xray::root()
-		.decorate(xray::solid(xray::color_rgb(0, 0, 0)).padding(3, 0, 0, 4))
+		.decorate(xray::solid(color::rgb(0, 0, 0)).padding(3, 0, 0, 4))
 		.add(milktea::text("ab", {}).at(-1, -1).width(xray::cells(2)).height(xray::cells(1)));
 	root.solve({ .w = 100, .h = 40 }, test_pixels());
 	xray::ScreenBuffer* buf = xray::new_screen_buffer(10, 2);
@@ -352,8 +352,8 @@ fn void test_decoration_overrides_only_explicit_dimensions_in_pixels() @test {
 }
 
 fn void test_fractional_transition_moves_and_fades_descendants() @test {
-	xray::Node* label = milktea::text("A", { .fg = xray::color_rgb(100, 145, 210) });
-	xray::Node* panel = xray::vstack().add(label).decorate(xray::solid(xray::color_rgb(40, 50, 60)));
+	xray::Node* label = milktea::text("A", { .fg = color::rgb(100, 145, 210) });
+	xray::Node* panel = xray::vstack().add(label).decorate(xray::solid(color::rgb(40, 50, 60)));
 	panel.transition(milktea::slide_up(1).fade(), milktea::tween(0.5, 120));
 	xray::Node* root = xray::root().add(panel);
 	root.solve({ .w = 80, .h = 60 }, test_pixels());

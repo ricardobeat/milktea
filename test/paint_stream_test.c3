@@ -29,7 +29,7 @@ fn void test_paint_stream_preserves_parent_child_sibling_order() @test {
 	Text child = { "\e[44mC\e[0m" };
 	Text popup = { "\e[42mZ\e[0m" };
 	xray::Node* panel = xray::content_node(&parent)
-		.decorate(xray::solid(xray::color_rgb(255, 0, 0)).round(3.0f))
+		.decorate(xray::solid(color::rgb(255, 0, 0)).round(3.0f))
 		.add(xray::content_node(&child).at(0, 0).width(xray::cells(1)).height(xray::cells(1)));
 	xray::Node* root = xray::root().add(panel)
 		.add(xray::content_node(&popup).at(0, 0).width(xray::cells(1)).height(xray::cells(1)));
@@ -72,7 +72,7 @@ fn void test_paint_stream_records_equal_overwrites_and_clips_to_screen() @test {
 fn void test_paint_stream_does_not_change_terminal_cells() @test {
 	Text text = { "\e[41mTest\e[0m" };
 	xray::Node* root = xray::content_node(&text)
-		.decorate(xray::linear(xray::color_rgb(0, 0, 0), xray::color_rgb(255, 255, 255)));
+		.decorate(xray::linear(color::rgb(0, 0, 0), color::rgb(255, 255, 255)));
 	root.solve(xray::new_rect(0, 0, 4, 2));
 	xray::ScreenBuffer* terminal = xray::new_screen_buffer(4, 2);
 	xray::ScreenBuffer* gui = xray::new_screen_buffer(4, 2);
@@ -89,7 +89,7 @@ fn void test_shadow_stream_follows_tree_order() @test {
 	xray::Node* root = xray::content_node(&text)
 		.at(1, 1).width(xray::cells(1)).height(xray::cells(1))
 		.shadow(xray::shadow(1, 0))
-		.decorate(xray::solid(xray::color_rgb(255, 0, 0)));
+		.decorate(xray::solid(color::rgb(255, 0, 0)));
 	root = xray::root().add(root);
 	root.solve(xray::new_rect(0, 0, 4, 3));
 	xray::ScreenBuffer* sb = xray::new_screen_buffer(4, 3);

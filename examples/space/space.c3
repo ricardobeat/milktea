@@ -127,7 +127,7 @@ fn milktea::Node* SpaceModel.view(SpaceModel* self) @dynamic {
 				bb = tb;
 			}
 
-			self.view_cells[row_offset + vx] = xray::half_block(xray::color_rgb(tr, tg, tb), xray::color_rgb(br, bg, bb));
+			self.view_cells[row_offset + vx] = xray::half_block(color::rgb(tr, tg, tb), color::rgb(br, bg, bb));
 		}
 	}
 

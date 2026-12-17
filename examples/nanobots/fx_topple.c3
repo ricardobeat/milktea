@@ -2,6 +2,7 @@
 // then shatters into a pile on landing.
 module nanobots;
 
+import milktea::color;
 import xray;
 import std::math;
 
@@ -149,7 +150,7 @@ fn void topple_render(void* raw) {
 		sz row = (sz)ry;
 		if (col < 0 || col >= self.w) continue;
 		if (row < 0 || row >= self.h) continue;
-		xray::Style ts = xray::default_style().set_fg(gradient_color(self, p.col)).set_bg(xray::color_transparent());
+		xray::Style ts = xray::default_style().set_fg(gradient_color(self, p.col)).set_bg(color::transparent());
 		sb.set_cell((sz)col, (sz)row, xray::new_cell("\u2588", 1, ts));
 	}
 }

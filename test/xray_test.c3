@@ -1,5 +1,6 @@
 module xray @test;
 
+import milktea::color;
 import std::core::dstring;
 import std::io;
 import glaze;
@@ -10,66 +11,66 @@ import utf8;
 // ============================================================
 
 fn void test_color_ansi_fg() @test {
-	Color c    = color_ansi(1); // red
+	Color c    = color::ansi(1); // red
 	String sgr = c.to_sgr_fg();
 	assert(sgr == "\x1b[31m");
 }
 
 fn void test_color_ansi_bg() @test {
-	Color c    = color_ansi(4); // blue
+	Color c    = color::ansi(4); // blue
 	String sgr = c.to_sgr_bg();
 	assert(sgr == "\x1b[44m");
 }
 
 fn void test_color_bright_fg() @test {
-	Color c    = color_ansi(9); // bright red
+	Color c    = color::ansi(9); // bright red
 	String sgr = c.to_sgr_fg();
 	assert(sgr == "\x1b[91m");
 }
 
 fn void test_color_256_fg() @test {
-	Color c    = color_256(196);
+	Color c    = color::ansi256(196);
 	String sgr = c.to_sgr_fg();
 	assert(sgr == "\x1b[38;5;196m");
 }
 
 fn void test_color_truecolor_fg() @test {
-	Color c    = color_rgb(255, 128, 0);
+	Color c    = color::rgb(255, 128, 0);
 	String sgr = c.to_sgr_fg();
 	assert(sgr == "\x1b[38;2;255;128;0m");
 }
 
 fn void test_color_truecolor_bg() @test {
-	Color c    = color_rgb(0, 0, 0);
+	Color c    = color::rgb(0, 0, 0);
 	String sgr = c.to_sgr_bg();
 	assert(sgr == "\x1b[48;2;0;0;0m");
 }
 
 fn void test_color_none_sgr() @test {
-	Color c = color_none();
+	Color c = color::none();
 	assert(c.to_sgr_fg() == "");
 	assert(c.to_sgr_bg() == "");
 }
 
 fn void test_color_underline_sgr() @test {
-	assert(color_rgb(1, 2, 3).to_sgr_underline() == "\x1b[58;2;1;2;3m");
-	assert(color_ansi(9).to_sgr_underline() == "\x1b[58;5;9m");
-	assert(color_256(196).to_sgr_underline() == "\x1b[58;5;196m");
-	assert(color_none().to_sgr_underline() == "");
+	assert(color::rgb(1, 2, 3).to_sgr_underline() == "\x1b[58;2;1;2;3m");
+	assert(color::ansi(9).to_sgr_underline() == "\x1b[58;5;9m");
+	assert(color::ansi256(196).to_sgr_underline() == "\x1b[58;5;196m");
+	assert(color::none().to_sgr_underline() == "");
 }
 
 fn void test_write_sgr_params_skips_unset_colors() @test {
 	DString out = dstring::temp();
 
-	glaze::color_none().write_sgr_params(&out, true);
+	color::none().write_sgr_params(&out, true);
 	assert(out.str_view() == "", "NONE writes nothing, got %s", out.str_view());
 
 	out.clear();
-	xray::color_transparent().write_sgr_params(&out, false);
+	color::transparent().write_sgr_params(&out, false);
 	assert(out.str_view() == "", "TRANSPARENT writes nothing, got %s", out.str_view());
 
 	out.clear();
-	glaze::color_ansi(1).write_sgr_params(&out, true);
+	color::ansi(1).write_sgr_params(&out, true);
 	assert(out.str_view() == "31");
 }
 
@@ -97,17 +98,17 @@ fn void test_pixel_buffer_in_bounds_checks_both_ends() @test {
 }
 
 fn void test_style_emits_underline_color() @test {
-	Style s = default_style().set_underline_color(color_rgb(1, 2, 3));
+	Style s = default_style().set_underline_color(color::rgb(1, 2, 3));
 	assert(!s.is_empty());
 	assert(s.to_sgr().ends_with("\x1b[58;2;1;2;3m"));
 
-	Style from = default_style().set_fg(color_rgb(0, 0, 0));
+	Style from = default_style().set_fg(color::rgb(0, 0, 0));
 	assert(s.diff_sgr(from).ends_with("\x1b[58;2;1;2;3m"));
 	assert(from.diff_sgr(s) != "");
 }
 
 fn void test_color_hex() @test {
-	Color c = color_hex("#ff8000");
+	Color c = color::hex("#ff8000");
 	assert(c.r == 255);
 	assert(c.g == 128);
 	assert(c.b == 0);
@@ -115,10 +116,10 @@ fn void test_color_hex() @test {
 }
 
 fn void test_color_eq() @test {
-	assert(color_ansi(1).eq(color_ansi(1)));
-	assert(!color_ansi(1).eq(color_ansi(2)));
-	assert(color_rgb(100, 200, 50).eq(color_rgb(100, 200, 50)));
-	assert(!color_rgb(100, 200, 50).eq(color_rgb(100, 200, 51)));
+	assert(color::ansi(1).eq(color::ansi(1)));
+	assert(!color::ansi(1).eq(color::ansi(2)));
+	assert(color::rgb(100, 200, 50).eq(color::rgb(100, 200, 50)));
+	assert(!color::rgb(100, 200, 50).eq(color::rgb(100, 200, 51)));
 }
 
 fn void test_palette_256() @test {
@@ -155,14 +156,14 @@ fn void test_style_default_is_empty() @test {
 }
 
 fn void test_style_set_fg() @test {
-	Style s = default_style().set_fg(color_ansi(1));
+	Style s = default_style().set_fg(color::ansi(1));
 	assert(!s.is_empty());
 	assert(s.fg.kind == ColorKind.ANSI);
 	assert(s.fg.index == 1);
 }
 
 fn void test_style_full_sgr() @test {
-	Style s    = default_style().set_fg(color_ansi(1)).set_bg(color_ansi(4)).with_bold(true);
+	Style s    = default_style().set_fg(color::ansi(1)).set_bg(color::ansi(4)).with_bold(true);
 	String sgr = s.to_sgr();
 	// Should contain reset, bold, red fg, blue bg
 
@@ -179,8 +180,8 @@ fn void test_style_diff_no_change() @test {
 }
 
 fn void test_style_diff_fg_change() @test {
-	Style prev = default_style().set_fg(color_ansi(1));
-	Style next = default_style().set_fg(color_ansi(4));
+	Style prev = default_style().set_fg(color::ansi(1));
+	Style next = default_style().set_fg(color::ansi(4));
 	String sgr = next.diff_sgr(prev);
 	// Should emit reset + new fg color
 
@@ -212,7 +213,7 @@ fn void test_empty_cell() @test {
 }
 
 fn void test_new_cell() @test {
-	Style s = default_style().set_fg(color_ansi(2));
+	Style s = default_style().set_fg(color::ansi(2));
 	Cell c  = new_cell("A", 1, s);
 	assert(c.width == 1);
 	assert(c.content_len == 1);
@@ -266,7 +267,7 @@ fn void test_screen_buffer_set_cell() @test {
 	}
 	sb.swap(); // clear full_redraw for this test
 
-	Cell red = new_cell("X", 1, default_style().set_fg(color_ansi(1)));
+	Cell red = new_cell("X", 1, default_style().set_fg(color::ansi(1)));
 	sb.set_cell(3, 2, red);
 
 	assert(sb.dirty_lines[2]);
@@ -900,10 +901,10 @@ fn void test_blit_transparent() @test {
 	}
 
 	// Fill dst with blue background
-	dst.fill_rect(new_rect(0, 0, 5, 3), default_style().set_bg(color_ansi(4)));
+	dst.fill_rect(new_rect(0, 0, 5, 3), default_style().set_bg(color::ansi(4)));
 
 	// Set 'X' with red background at (1, 1) in src
-	Cell red_x = new_cell("X", 1, default_style().set_bg(color_ansi(1)));
+	Cell red_x = new_cell("X", 1, default_style().set_bg(color::ansi(1)));
 	src.set_cell(1, 1, red_x);
 
 	// Blit transparent: non-empty cells overwrite, empty cells skip
@@ -1438,7 +1439,7 @@ fn void test_translucent_overlay_tints_and_keeps_the_characters() @test {
 		sb.destroy();
 		mem::free(sb);
 	}
-	sb.set_string(0, 0, "abcdefghij", default_style().set_bg(color_rgb(0, 0, 0)));
+	sb.set_string(0, 0, "abcdefghij", default_style().set_bg(color::rgb(0, 0, 0)));
 
 	// A white background at half alpha, over black.
 	sb.overlay(-1, 0, 4, 1, "\x1b[48;2;255;255;255mXXXX\x1b[0m", alpha: 128);
@@ -1609,7 +1610,7 @@ fn void test_pixel_buffer_set_get() @test {
 		pb.destroy();
 		mem::free(pb);
 	}
-	Color red = color_rgb(200, 30, 40);
+	Color red = color::rgb(200, 30, 40);
 	pb.set_pixel(1, 2, red);
 	assert(pb.get_pixel(1, 2).eq(red));
 
@@ -1625,11 +1626,11 @@ fn void test_pixel_buffer_clear() @test {
 		pb.destroy();
 		mem::free(pb);
 	}
-	Color c = color_rgb(10, 20, 30);
+	Color c = color::rgb(10, 20, 30);
 	pb.set_pixel(1, 1, c);
-	pb.clear(color_rgb(1, 2, 3));
-	assert(pb.get_pixel(1, 1).eq(color_rgb(1, 2, 3)));
-	assert(pb.get_pixel(3, 2).eq(color_rgb(1, 2, 3)));
+	pb.clear(color::rgb(1, 2, 3));
+	assert(pb.get_pixel(1, 1).eq(color::rgb(1, 2, 3)));
+	assert(pb.get_pixel(3, 2).eq(color::rgb(1, 2, 3)));
 }
 
 fn void test_pixel_buffer_fill_rect() @test {
@@ -1638,7 +1639,7 @@ fn void test_pixel_buffer_fill_rect() @test {
 		pb.destroy();
 		mem::free(pb);
 	}
-	Color c = color_rgb(10, 20, 30);
+	Color c = color::rgb(10, 20, 30);
 	pb.fill_rect(new_rect(2, 1, 3, 2), c);
 	assert(pb.get_pixel(2, 1).eq(c));
 	assert(pb.get_pixel(4, 2).eq(c));
@@ -1659,13 +1660,13 @@ fn void test_pixel_buffer_blend() @test {
 		mem::free(pb);
 	}
 	// color_rgba with a=0 is opaque (effective alpha 255).
-	pb.set_pixel(0, 0, color_rgb(0, 0, 0));
-	pb.blend_pixel(0, 0, color_rgba(255, 255, 255, 0));
-	assert(pb.get_pixel(0, 0).eq(color_rgb(255, 255, 255)));
+	pb.set_pixel(0, 0, color::rgb(0, 0, 0));
+	pb.blend_pixel(0, 0, color::rgba(255, 255, 255, 0));
+	assert(pb.get_pixel(0, 0).eq(color::rgb(255, 255, 255)));
 
 	// Half-transparent white over black stays halfway.
-	Color half = color_rgba(200, 0, 0, 128);
-	pb.set_pixel(1, 0, color_rgb(0, 0, 0));
+	Color half = color::rgba(200, 0, 0, 128);
+	pb.set_pixel(1, 0, color::rgb(0, 0, 0));
 	pb.blend_pixel(1, 0, half);
 	Color got = pb.get_pixel(1, 0);
 	assert(got.r == 100);
@@ -1679,8 +1680,8 @@ fn void test_pixel_buffer_to_cells() @test {
 		pb.destroy();
 		mem::free(pb);
 	}
-	Color red = color_rgb(255, 0, 0);
-	Color blue = color_rgb(0, 0, 255);
+	Color red = color::rgb(255, 0, 0);
+	Color blue = color::rgb(0, 0, 255);
 	pb.set_pixel(0, 0, red);
 	pb.set_pixel(2, 1, blue);
 
@@ -1701,7 +1702,7 @@ fn void test_pixel_buffer_to_cells_clips() @test {
 		pb.destroy();
 		mem::free(pb);
 	}
-	Color c = color_rgb(9, 9, 9);
+	Color c = color::rgb(9, 9, 9);
 	pb.set_pixel(4, 3, c);
 	pb.set_pixel(0, 0, c);
 
@@ -1722,7 +1723,7 @@ fn void test_pixel_buffer_fill_ellipse() @test {
 		pb.destroy();
 		mem::free(pb);
 	}
-	Color c = color_rgb(200, 200, 200);
+	Color c = color::rgb(200, 200, 200);
 	pb.fill_ellipse(5, 4, 3, 2, c);
 
 	assert(pb.get_pixel(5, 4).eq(c));  // centre
@@ -1741,7 +1742,7 @@ fn void test_pixel_buffer_fill_ellipse_clips() @test {
 		pb.destroy();
 		mem::free(pb);
 	}
-	Color c = color_rgb(10, 90, 10);
+	Color c = color::rgb(10, 90, 10);
 	// Ellipse hangs off all four edges of the 8x6 grid.
 	pb.fill_ellipse(4, 3, 10, 8, c);
 
@@ -1758,10 +1759,10 @@ fn void test_pixel_buffer_fill_rect_gradient() @test {
 		pb.destroy();
 		mem::free(pb);
 	}
-	pb.fill_rect(new_rect(0, 0, 3, 3), color_rgb(0, 0, 0), to: color_rgb(255, 255, 255));
+	pb.fill_rect(new_rect(0, 0, 3, 3), color::rgb(0, 0, 0), to: color::rgb(255, 255, 255));
 
-	assert(pb.get_pixel(0, 0).eq(color_rgb(0, 0, 0)));
-	assert(pb.get_pixel(0, 2).eq(color_rgb(255, 255, 255)));
+	assert(pb.get_pixel(0, 0).eq(color::rgb(0, 0, 0)));
+	assert(pb.get_pixel(0, 2).eq(color::rgb(255, 255, 255)));
 	sz mr = (sz)pb.get_pixel(0, 1).r;
 	assert(mr > 0 && mr < 255);
 }
@@ -1772,7 +1773,7 @@ fn void test_pixel_buffer_fill_ellipse_gradient() @test {
 		pb.destroy();
 		mem::free(pb);
 	}
-	pb.fill_ellipse(4, 2, 3, 2, color_rgb(255, 0, 0), to: color_rgb(0, 0, 255));
+	pb.fill_ellipse(4, 2, 3, 2, color::rgb(255, 0, 0), to: color::rgb(0, 0, 255));
 
 	Color center = pb.get_pixel(4, 2);
 	assert(center.r == 255 && center.b == 0);
@@ -1789,7 +1790,7 @@ fn void test_pixel_buffer_draw_line_gradient() @test {
 		pb.destroy();
 		mem::free(pb);
 	}
-	pb.draw_line(0, 0, 5, 0, color_rgb(0, 0, 0), to: color_rgb(255, 255, 255));
+	pb.draw_line(0, 0, 5, 0, color::rgb(0, 0, 0), to: color::rgb(255, 255, 255));
 
 	assert(pb.get_pixel(0, 0).r == 0);
 	assert(pb.get_pixel(5, 0).r == 255);
@@ -1805,7 +1806,7 @@ fn void test_pixel_buffer_gradient_hcl_space() @test {
 		mem::free(pb);
 	}
 	// HCL path should produce a gradient — top and bottom differ.
-	pb.fill_rect(new_rect(0, 0, 1, 5), color_rgb(255, 0, 0), to: color_rgb(0, 0, 255), space: BlendSpace.HCL);
+	pb.fill_rect(new_rect(0, 0, 1, 5), color::rgb(255, 0, 0), to: color::rgb(0, 0, 255), space: BlendSpace.HCL);
 
 	Color top = pb.get_pixel(0, 0);
 	Color bottom = pb.get_pixel(0, 4);
@@ -1816,26 +1817,26 @@ fn void test_pixel_buffer_gradient_hcl_space() @test {
 }
 
 fn void test_half_block_stacks_two_pixels() @test {
-	xray::Cell c = xray::half_block(color_rgb(1, 2, 3), color_rgb(4, 5, 6));
+	xray::Cell c = xray::half_block(color::rgb(1, 2, 3), color::rgb(4, 5, 6));
 	assert(c.content[:c.content_len] == "▀");
 	assert(c.width == 1);
-	assert(c.style.fg.eq(color_rgb(1, 2, 3)) && c.style.bg.eq(color_rgb(4, 5, 6)));
+	assert(c.style.fg.eq(color::rgb(1, 2, 3)) && c.style.bg.eq(color::rgb(4, 5, 6)));
 }
 
 fn void test_to_half_blocks_fits_two_pixel_rows_in_each_cell() @test {
 	xray::PixelBuffer* pb = xray::new_pixel_buffer(2, 3);
 	defer { pb.destroy(); mem::free(pb); }
-	pb.set_pixel(1, 0, color_rgb(10, 0, 0));
-	pb.set_pixel(1, 1, color_rgb(20, 0, 0));
-	pb.set_pixel(0, 2, color_rgb(30, 0, 0));
+	pb.set_pixel(1, 0, color::rgb(10, 0, 0));
+	pb.set_pixel(1, 1, color::rgb(20, 0, 0));
+	pb.set_pixel(0, 2, color::rgb(30, 0, 0));
 
 	xray::ScreenBuffer* sb = xray::new_screen_buffer(3, 3);
 	defer { sb.destroy(); mem::free(sb); }
 	pb.to_half_blocks(sb);
 
-	assert(sb.cell_at(1, 0).style.fg.eq(color_rgb(10, 0, 0)));
-	assert(sb.cell_at(1, 0).style.bg.eq(color_rgb(20, 0, 0)));
-	assert(sb.cell_at(0, 1).style.fg.eq(color_rgb(30, 0, 0)), "odd last row fills the top half");
+	assert(sb.cell_at(1, 0).style.fg.eq(color::rgb(10, 0, 0)));
+	assert(sb.cell_at(1, 0).style.bg.eq(color::rgb(20, 0, 0)));
+	assert(sb.cell_at(0, 1).style.fg.eq(color::rgb(30, 0, 0)), "odd last row fills the top half");
 	assert(sb.cell_at(0, 1).style.bg.is_none());
 	assert(sb.cell_at(2, 0).content[0] == ' ', "columns past the buffer are left alone");
 	assert(sb.cell_at(0, 2).content[0] == ' ', "rows past the buffer are left alone");

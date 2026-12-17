@@ -105,7 +105,7 @@ struct FireModel {
 fn void init_fire_cells() {
 	for (sz i = 0; i < FIRE_MAX; i++) {
 		FireColor c   = fire_palette[i];
-		xray::Style s = xray::default_style().set_fg(xray::color_rgb(c.r, c.g, c.b));
+		xray::Style s = xray::default_style().set_fg(color::rgb(c.r, c.g, c.b));
 		fire_cells[i] = xray::new_cell("\xe2\x96\x80", 1, s);
 	}
 }
@@ -113,16 +113,16 @@ fn void init_fire_cells() {
 fn void init_tea_mask() {
 	// Gray upper half, red-to-amber gradient lower half
 	xray::Color[8] fg = {
-		xray::color_rgb(160, 160, 160),
-		xray::color_rgb(160, 160, 160),
-		xray::color_rgb(160, 160, 160),
-		xray::color_rgb(160, 160, 160),
-		xray::color_rgb(200, 30, 0),
-		xray::color_rgb(220, 90, 0),
-		xray::color_rgb(240, 150, 0),
-		xray::color_rgb(255, 200, 0),
+		color::rgb(160, 160, 160),
+		color::rgb(160, 160, 160),
+		color::rgb(160, 160, 160),
+		color::rgb(160, 160, 160),
+		color::rgb(200, 30, 0),
+		color::rgb(220, 90, 0),
+		color::rgb(240, 150, 0),
+		color::rgb(255, 200, 0),
 	};
-	xray::Color bg = xray::color_rgb(0, 0, 0);
+	xray::Color bg = color::rgb(0, 0, 0);
 
 	for (sz row = 0; row < MASK_H; row++) {
 		for (sz col = 0; col < MASK_W; col++) {
@@ -283,7 +283,7 @@ fn milktea::Node* FireModel.view(FireModel* self) @dynamic {
 			// Set the bg to the bottom pixel's color.
 			xray::Cell c        = fire_cells[top_val];
 			FireColor bot_color = fire_palette[bot_val];
-			c.style = c.style.set_bg(xray::color_rgb(bot_color.r, bot_color.g, bot_color.b));
+			c.style = c.style.set_bg(color::rgb(bot_color.r, bot_color.g, bot_color.b));
 			self.view_cells[row_offset + vx] = c;
 		}
 	}
@@ -329,7 +329,7 @@ fn milktea::Node* FireModel.view(FireModel* self) @dynamic {
 					if (bg < cb.g) bg = 255;
 					char bb = cb.b + mb;
 					if (bb < cb.b) bb = 255;
-					c.style = c.style.set_fg(xray::color_rgb(fr, fg, fb)).set_bg(xray::color_rgb(br, bg, bb));
+					c.style = c.style.set_fg(color::rgb(fr, fg, fb)).set_bg(color::rgb(br, bg, bb));
 					self.view_cells[idx] = c;
 				}
 			}

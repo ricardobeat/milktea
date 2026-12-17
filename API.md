@@ -81,7 +81,7 @@ fn milktea::Cmd Counter.update(Counter* self, milktea::Msg msg) @dynamic {
 
 fn milktea::Node* Counter.view(Counter* self) @dynamic {
     glaze::Style box = glaze::style()
-        .foreground(glaze::color_hex("#00d7ff"))
+        .foreground(color::hex("#00d7ff"))
         .padding(1, 3, 1, 3)
         .with_border(glaze::ROUNDED);
     return milktea::text(box.render(string::tformat("Counter: %d", self.value)));
@@ -452,8 +452,8 @@ teardown and on fatal signals.
 
 ```c3
 glaze::Style s = glaze::style()
-    .foreground(glaze::color_hex("#ff6600"))
-    .background(glaze::color_hex("#1a1a2e"))
+    .foreground(color::hex("#ff6600"))
+    .background(color::hex("#1a1a2e"))
     .with_bold(true).with_italic(true).with_underline(true)
     .padding(1, 2, 1, 2)
     .with_border(glaze::ROUNDED);
@@ -476,9 +476,7 @@ Borders: `NONE`, `NORMAL`, `SQUARE`, `ROUNDED`, `HIDDEN`, `THICK`, `DOUBLE`.
 `Border.wrap(s)`, `.wrap_with_color(s, fg, bg, corner_fg)`, and
 `.wrap_animated(w, h, anim, style, time_ms)` are available directly.
 
-Colors (re-exported from `dye`): `color_none`, `color_ansi(code)`,
-`color_256(idx)`, `color_hex("#rrggbb")`, `hsl(h,s,l)`, `hcl(h,c,l)`,
-`blend_hsl/blend_hcl/blend_luv(a, b, t)`, `color_ramp(a, b, out[])`.
+Styles take a `Color`; build one with `milktea::color` (see `dye` below).
 
 Joining and placement:
 
@@ -624,7 +622,7 @@ glaze's `.border()` when you just want a box around a string.
 
 ### TRANSPARENT
 
-`xray::color_transparent()` is the compositing primitive. `set_cell` resolves a
+`color::transparent()` is the compositing primitive. `set_cell` resolves a
 transparent background by inheriting the existing cell's; for block characters
 (U+2580–U+259F) whose background is `NONE`, the cell's foreground is used
 instead, since block glyphs fill the cell with their foreground. `blit` skips
@@ -660,8 +658,16 @@ such cell, for colours computed some other way.
 
 # `dye` — color
 
+Applications use the short names in `milktea::color`; `import milktea;` (or
+just `import milktea::color;`) brings them in. Inside glaze and xray, call
+`dye::` directly.
+
 ```c3
-Color c = dye::color_rgb(255, 100, 0);
+Color c = color::rgb(255, 100, 0);   // also color::hex, ansi, ansi256, rgba, none, transparent
+color::hsl(h, s, l); color::hcl(h, c, l); color::blend_luv(a, b, t); color::ramp(a, b, out);
+
+// the same functions, under dye:
+c = dye::color_rgb(255, 100, 0);
 dye::color_none(); dye::color_transparent(); dye::color_ansi(code);
 dye::color_256(idx); dye::color_rgba(r, g, b, a); dye::color_hex("#ff6600");
 c.is_none(); c.eq(other); c.effective_alpha(); c.blend_over(dst);

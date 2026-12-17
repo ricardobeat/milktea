@@ -5,6 +5,7 @@
 // cells fade out again, in the same top-left-first order.
 module nanobots;
 
+import milktea::color;
 import xray;
 
 const sz RAINBOW_LEN = 8;          // distinct hues in the wave palette
@@ -14,14 +15,14 @@ const sz RAINBOW_FADE = @dur(40);  // ticks a cell takes to fade out
 
 fn xray::Color rainbow_color(sz h) {
 	switch (h) {
-		case 0: return xray::color_rgb(255, 45, 45);    // red
-		case 1: return xray::color_rgb(255, 140, 20);   // orange
-		case 2: return xray::color_rgb(255, 245, 15);   // yellow
-		case 3: return xray::color_rgb(35, 255, 90);    // green
-		case 4: return xray::color_rgb(0, 235, 255);    // cyan
-		case 5: return xray::color_rgb(65, 110, 255);   // blue
-		case 6: return xray::color_rgb(165, 75, 255);   // violet
-		default: return xray::color_rgb(255, 50, 225);  // magenta
+		case 0: return color::rgb(255, 45, 45);    // red
+		case 1: return color::rgb(255, 140, 20);   // orange
+		case 2: return color::rgb(255, 245, 15);   // yellow
+		case 3: return color::rgb(35, 255, 90);    // green
+		case 4: return color::rgb(0, 235, 255);    // cyan
+		case 5: return color::rgb(65, 110, 255);   // blue
+		case 6: return color::rgb(165, 75, 255);   // violet
+		default: return color::rgb(255, 50, 225);  // magenta
 	}
 }
 
@@ -29,7 +30,7 @@ fn xray::Color rainbow_color(sz h) {
 // the right backdrop (no black) and the fade melts into the scene.
 fn xray::Color rainbow_bg(Model* self, sz row) {
 	float b = self.h > 1 ? (float)row / (float)(self.h - 1) : 0.0f;
-	return xray::color_rgb(
+	return color::rgb(
 		(char)(6.0f + 12.0f * b),
 		(char)(8.0f + 14.0f * b),
 		(char)(22.0f + 16.0f * b));
@@ -100,7 +101,7 @@ fn void rainbow_render(void* raw) {
 			// melts into the scene as it goes.
 			float t = (float)(age - fade_start) / (float)RAINBOW_FADE;
 			if (t > 1.0f) t = 1.0f;
-			c = xray::color_rgb(
+			c = color::rgb(
 				(char)((float)c.r * (1.0f - t) + (float)bg.r * t),
 				(char)((float)c.g * (1.0f - t) + (float)bg.g * t),
 				(char)((float)c.b * (1.0f - t) + (float)bg.b * t));

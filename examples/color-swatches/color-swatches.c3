@@ -59,7 +59,7 @@ fn milktea::Cmd Model.update(&self, milktea::Msg msg) @dynamic {
 				sz idx = self.spawn_idx % MAX_GLITTER;
 				self.glitter[idx].col = msg.mouse.col + (j - 1);
 				self.glitter[idx].row = msg.mouse.row;
-				self.glitter[idx].color = glaze::hcl((double)(self.color_phase % 360), 100.0, 65.0);
+				self.glitter[idx].color = color::hcl((double)(self.color_phase % 360), 100.0, 65.0);
 				self.glitter[idx].life = 15 + j * 5;
 				self.glitter[idx].active = true;
 				self.spawn_idx++;
@@ -75,13 +75,13 @@ fn milktea::Node* Model.view(&self) @dynamic {
 	sz w = milktea::screen_width();
 	sz h = milktea::screen_height();
 
-	glaze::Style title_s = glaze::style().foreground(glaze::color_hex("#ffffff")).with_bold(true);
-	glaze::Style label_s = glaze::style().foreground(glaze::color_hex("#888888"));
-	glaze::Style label_hi = glaze::style().foreground(glaze::color_hex("#cccccc")).with_bold(true);
+	glaze::Style title_s = glaze::style().foreground(color::hex("#ffffff")).with_bold(true);
+	glaze::Style label_s = glaze::style().foreground(color::hex("#888888"));
+	glaze::Style label_hi = glaze::style().foreground(color::hex("#cccccc")).with_bold(true);
 
-	glaze::Color red  = glaze::color_hex("#ff0000");
-	glaze::Color blue = glaze::color_hex("#0000ff");
-	glaze::Color grn  = glaze::color_hex("#00ff00");
+	glaze::Color red  = color::hex("#ff0000");
+	glaze::Color blue = color::hex("#0000ff");
+	glaze::Color grn  = color::hex("#00ff00");
 
 	sz cols = w - 4;
 	if (cols < 10) cols = 10;
@@ -92,7 +92,7 @@ fn milktea::Node* Model.view(&self) @dynamic {
 	for (sz pass = 0; pass < 2; pass++) {
 		if (pass == 1) row1.append_string("\n  ");
 		for (sz i = 0; i < cols; i++) {
-			row1.append_string(glaze::style().foreground(glaze::blend_luv(red, blue, (double)i / (double)(cols - 1))).render("█"));
+			row1.append_string(glaze::style().foreground(color::blend_luv(red, blue, (double)i / (double)(cols - 1))).render("█"));
 		}
 	}
 
@@ -100,7 +100,7 @@ fn milktea::Node* Model.view(&self) @dynamic {
 	for (sz pass = 0; pass < 2; pass++) {
 		if (pass == 1) row2.append_string("\n  ");
 		for (sz i = 0; i < cols; i++) {
-			row2.append_string(glaze::style().foreground(glaze::blend_hsl(red, blue, (double)i / (double)(cols - 1))).render("█"));
+			row2.append_string(glaze::style().foreground(color::blend_hsl(red, blue, (double)i / (double)(cols - 1))).render("█"));
 		}
 	}
 
@@ -108,7 +108,7 @@ fn milktea::Node* Model.view(&self) @dynamic {
 	for (sz pass = 0; pass < 2; pass++) {
 		if (pass == 1) row3.append_string("\n  ");
 		for (sz i = 0; i < cols; i++) {
-			row3.append_string(glaze::style().foreground(glaze::blend_hcl(red, blue, (double)i / (double)(cols - 1))).render("█"));
+			row3.append_string(glaze::style().foreground(color::blend_hcl(red, blue, (double)i / (double)(cols - 1))).render("█"));
 		}
 	}
 
@@ -119,11 +119,11 @@ fn milktea::Node* Model.view(&self) @dynamic {
 		for (sz i = 0; i < cols; i++) {
 			glaze::Color c;
 			if (i < third) {
-				c = glaze::blend_luv(red, grn, (double)i / (double)third);
+				c = color::blend_luv(red, grn, (double)i / (double)third);
 			} else if (i < third * 2) {
-				c = glaze::blend_luv(grn, blue, (double)(i - third) / (double)third);
+				c = color::blend_luv(grn, blue, (double)(i - third) / (double)third);
 			} else {
-				c = glaze::blend_luv(blue, red, (double)(i - third * 2) / (double)(cols - third * 2));
+				c = color::blend_luv(blue, red, (double)(i - third * 2) / (double)(cols - third * 2));
 			}
 			row4.append_string(glaze::style().foreground(c).render("█"));
 		}
@@ -133,7 +133,7 @@ fn milktea::Node* Model.view(&self) @dynamic {
 	for (sz pass = 0; pass < 2; pass++) {
 		if (pass == 1) row5.append_string("\n  ");
 		for (sz i = 0; i < cols; i++) {
-			row5.append_string(glaze::style().foreground(glaze::hsl((double)i / (double)cols, 1.0, 0.5)).render("█"));
+			row5.append_string(glaze::style().foreground(color::hsl((double)i / (double)cols, 1.0, 0.5)).render("█"));
 		}
 	}
 
@@ -141,7 +141,7 @@ fn milktea::Node* Model.view(&self) @dynamic {
 	for (sz pass = 0; pass < 2; pass++) {
 		if (pass == 1) row6.append_string("\n  ");
 		for (sz i = 0; i < cols; i++) {
-			row6.append_string(glaze::style().foreground(glaze::hcl((double)i / (double)cols * 360.0, 100.0, 60.0)).render("█"));
+			row6.append_string(glaze::style().foreground(color::hcl((double)i / (double)cols * 360.0, 100.0, 60.0)).render("█"));
 		}
 	}
 
@@ -150,7 +150,7 @@ fn milktea::Node* Model.view(&self) @dynamic {
 	for (sz pass = 0; pass < 2; pass++) {
 		if (pass == 1) row7.append_string("\n  ");
 		for (sz i = 0; i < 8; i++) {
-			row7.append_string(glaze::style().foreground(glaze::color_hex(hex_colors[i])).render("████"));
+			row7.append_string(glaze::style().foreground(color::hex(hex_colors[i])).render("████"));
 		}
 	}
 
@@ -282,8 +282,8 @@ fn milktea::Node* Model.view(&self) @dynamic {
 
 		String ch = SPARKLES[i % 6];
 		xray::Style s = xray::default_style()
-			.set_fg(xray::color_rgb(pr, pg, pb))
-			.set_bg(xray::color_transparent());
+			.set_fg(color::rgb(pr, pg, pb))
+			.set_bg(color::transparent());
 		screen.set_cell((sz)p.col, (sz)p.row, xray::new_cell(ch, 1, s));
 	}
 

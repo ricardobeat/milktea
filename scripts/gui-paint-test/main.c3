@@ -26,13 +26,13 @@ fn milktea::Cmd Scene.update(&self, milktea::Msg msg) @dynamic {
 }
 
 fn milktea::Node* Scene.view(&self) @dynamic {
-	glaze::Style base = { .bg = glaze::color_hex("#204060") };
-	glaze::Style green = { .bg = glaze::color_hex("#00ff00") };
-	glaze::Style blue = { .bg = glaze::color_hex("#0000ff") };
-	xray::Color fill = self.changed ? xray::color_rgb(255, 255, 0) : xray::color_rgb(255, 0, 0);
+	glaze::Style base = { .bg = color::hex("#204060") };
+	glaze::Style green = { .bg = color::hex("#00ff00") };
+	glaze::Style blue = { .bg = color::hex("#0000ff") };
+	xray::Color fill = self.changed ? color::rgb(255, 255, 0) : color::rgb(255, 0, 0);
 	xray::Node* panel = milktea::vstack().style(base)
 		.at(2, 2).width(milktea::cells(10)).height(milktea::cells(8))
-		.decorate(xray::linear(fill, xray::color_rgb(128, 0, 0)).round(15.0f))
+		.decorate(xray::linear(fill, color::rgb(128, 0, 0)).round(15.0f))
 		.add(milktea::text("", green).at(2, 2)
 			.width(milktea::cells(2)).height(milktea::cells(2)));
 	milktea::Node* root = milktea::root()
@@ -42,14 +42,14 @@ fn milktea::Node* Scene.view(&self) @dynamic {
 			.width(milktea::cells(6)).height(milktea::cells(3)))
 		.add(milktea::text("", base).at(3, 7)
 			.width(milktea::cells(2)).height(milktea::cells(2))
-			.decorate(xray::solid(xray::color_rgb(255, 0, 255))))
+			.decorate(xray::solid(color::rgb(255, 0, 255))))
 		.add(milktea::vstack().style(base).at(18, 2)
 			.width(milktea::cells(8)).height(milktea::cells(3))
-			.decorate(xray::solid(xray::color_rgb(255, 0, 0)).padding(3, 5, 7, 4))
+			.decorate(xray::solid(color::rgb(255, 0, 0)).padding(3, 5, 7, 4))
 			.add(milktea::text("", green).ref(self).on_click(&padded_click)))
-		.add(milktea::text("█", { .fg = glaze::color_hex("#00ff00") }).at(18, 10)
+		.add(milktea::text("█", { .fg = color::hex("#00ff00") }).at(18, 10)
 			.width(milktea::cells(8)).height(milktea::cells(1))
-			.decorate(xray::solid(xray::color_rgb(255, 0, 0)).padding(4, 4, 4, 4)));
+			.decorate(xray::solid(color::rgb(255, 0, 0)).padding(4, 4, 4, 4)));
 	if (!self.checked_padding) {
 		milktea::draw(root);
 		milktea::dispatch_click(183, 23);

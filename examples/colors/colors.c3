@@ -45,7 +45,7 @@ fn milktea::Node* ColorsModel.view(ColorsModel* self) @dynamic {
 	for (sz row = 0; row < 4; row++) {
 		milktea::Node* r = milktea::hstack();
 		for (sz col = 0; col < 4; col++) {
-			glaze::Style block = glaze::style().background(glaze::color_hex(colors[row * 4 + col]));
+			glaze::Style block = glaze::style().background(color::hex(colors[row * 4 + col]));
 			r.add(milktea::text("", block).width(milktea::cells(SWATCH_COLS)));
 		}
 		grid.add(r);

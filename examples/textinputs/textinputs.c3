@@ -73,9 +73,9 @@ const sz SECTION_GAP = 1;
 const sz LABEL_GAP = 1;
 
 fn milktea::Node* InputsModel.view(InputsModel* self) @dynamic {
-	glaze::Style title_s = glaze::style().foreground(glaze::color_hex("#00d7ff")).with_bold(true);
+	glaze::Style title_s = glaze::style().foreground(color::hex("#00d7ff")).with_bold(true);
 	glaze::Style label_s = glaze::style().align(LEFT, TOP);
-	glaze::Style hint_s  = glaze::style().foreground(glaze::color_hex("#666666"));
+	glaze::Style hint_s  = glaze::style().foreground(color::hex("#666666"));
 
 	milktea::Node* form = milktea::vstack();
 	for (sz i = 0; i < 3; i++) {
@@ -88,9 +88,9 @@ fn milktea::Node* InputsModel.view(InputsModel* self) @dynamic {
 	}
 
 	glaze::Style btn_s = self.focus == 2
-		? glaze::style().foreground(glaze::color_hex("#ffffff"))
-			.background(glaze::color_hex("#00d7ff")).with_bold(true)
-		: glaze::style().foreground(glaze::color_hex("#888888"));
+		? glaze::style().foreground(color::hex("#ffffff"))
+			.background(color::hex("#00d7ff")).with_bold(true)
+		: glaze::style().foreground(color::hex("#888888"));
 
 	return milktea::root()
 		.add(milktea::vstack()

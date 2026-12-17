@@ -45,7 +45,7 @@ fn String Editor.text(Editor* self) {
 
 fn String Editor.view(Editor* self, sz height, sz pane_width, bool show_cursor) {
 	glaze::Style focused = glaze::style().with_border(glaze::ROUNDED)
-		.border_fg(glaze::color_hex("#3b82f6"))
+		.border_fg(color::hex("#3b82f6"))
 		.with_width(pane_width)
 		.padding(0, 1, 0, 1);
 	glaze::Style unfocused = glaze::style().with_border(glaze::HIDDEN).with_width(pane_width)
@@ -58,9 +58,9 @@ fn String Editor.view(Editor* self, sz height, sz pane_width, bool show_cursor) 
 	if (content_width < 1) content_width = 1;
 
 	// Cursor line highlight styles
-	glaze::Style cline_style = glaze::style().background(glaze::color_256(57))
-		.foreground(glaze::color_256(230));
-	glaze::Style placeholder_style = glaze::style().foreground(glaze::color_256(242));
+	glaze::Style cline_style = glaze::style().background(color::ansi256(57))
+		.foreground(color::ansi256(230));
+	glaze::Style placeholder_style = glaze::style().foreground(color::ansi256(242));
 	String cursor_block               = milktea::CURSOR_BLOCK;
 
 	DString content = dstring::temp();
@@ -255,7 +255,7 @@ fn milktea::Cmd SplitModel.update(SplitModel* self, milktea::Msg msg) @dynamic {
 }
 
 fn milktea::Node* SplitModel.view(SplitModel* self) @dynamic {
-	glaze::Style hint = glaze::style().foreground(glaze::color_hex("#666666"));
+	glaze::Style hint = glaze::style().foreground(color::hex("#666666"));
 	bool show_cursor     = self.cursor_blink != 0;
 
 	sz edit_h = milktea::screen_height() - 3;

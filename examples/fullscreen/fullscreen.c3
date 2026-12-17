@@ -41,9 +41,9 @@ fn milktea::Cmd FullscreenModel.update(FullscreenModel* self, milktea::Msg msg) 
 }
 
 fn milktea::Node* FullscreenModel.view(FullscreenModel* self) @dynamic {
-	glaze::Style number = glaze::style().foreground(glaze::color_hex("#ff5555")).with_bold(true);
+	glaze::Style number = glaze::style().foreground(color::hex("#ff5555")).with_bold(true);
 
-	glaze::Style label = glaze::style().foreground(glaze::color_hex("#888888"));
+	glaze::Style label = glaze::style().foreground(color::hex("#888888"));
 
 	DString out    = dstring::temp();
 	String num_str = string::tformat("%d", self.countdown);

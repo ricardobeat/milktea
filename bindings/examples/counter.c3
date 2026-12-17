@@ -20,9 +20,9 @@ fn void increment(void* data, String name, sz x, sz y) {
 }
 
 fn xray::Node* Counter.view(&self) @dynamic {
-	glaze::Style title = glaze::style().foreground(glaze::color_hex("#b9bfe0"));
-	glaze::Style button = glaze::style().foreground(glaze::color_hex("#182238"))
-		.background(glaze::color_hex("#94e4cc"));
+	glaze::Style title = glaze::style().foreground(color::hex("#b9bfe0"));
+	glaze::Style button = glaze::style().foreground(color::hex("#182238"))
+		.background(color::hex("#94e4cc"));
 	xray::Node* panel = xray::vstack().with_gap(1).with_padding(0, 0, 0, 3);
 	panel.add(milktea::text("MILKTEA   /   EMBEDDED UI", title).height(xray::cells(1)));
 	panel.add(milktea::text(string::tformat("Count   %d", self.count)).height(xray::cells(1)));

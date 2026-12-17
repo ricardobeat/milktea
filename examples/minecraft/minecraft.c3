@@ -1100,15 +1100,15 @@ fn milktea::Node* Minecraft.view(Minecraft* self) @dynamic {
 			sz bot_idx = (sz)((ty * 2 + 1) * w + tx);
 			Pixel top  = self.pixels[top_idx];
 			Pixel bot  = self.pixels[bot_idx];
-			xray::Style style = xray::default_style().set_fg(xray::color_rgb(top.r, top.g, top.b))
-				.set_bg(xray::color_rgb(bot.r, bot.g, bot.b));
+			xray::Style style = xray::default_style().set_fg(color::rgb(top.r, top.g, top.b))
+				.set_bg(color::rgb(bot.r, bot.g, bot.b));
 			self.cells[ty * w + tx] = xray::new_cell("\xe2\x96\x80", 1, style);
 		}
 	}
 
 	// Crosshair at center
 	self.cells[(h / 2) * w + (w / 2)] = xray::new_cell("+", 1, xray::default_style()
-		.set_fg(xray::color_rgb(255, 255, 255)));
+		.set_fg(color::rgb(255, 255, 255)));
 
 	// Pickaxe HUD
 	if (self.swing_frame > 0) {
@@ -1116,16 +1116,16 @@ fn milktea::Node* Minecraft.view(Minecraft* self) @dynamic {
 		sz py = h - 5 - (10 - self.swing_frame);
 		if (px >= 0 && px < w && py >= 0 && py < h) {
 			self.cells[py * w + px] = xray::new_cell("/", 1, xray::default_style()
-				.set_fg(xray::color_rgb(200, 200, 200)));
+				.set_fg(color::rgb(200, 200, 200)));
 		}
 	} else {
 		self.cells[(h - 2) * w + (w - 10)] = xray::new_cell("\\", 1, xray::default_style()
-			.set_fg(xray::color_rgb(150, 150, 150)));
+			.set_fg(color::rgb(150, 150, 150)));
 	}
 
 	// HUD status line — rendered directly into the cell grid, bottom-left
 	// Kept subtle (gray) so it doesn't compete with the 3D view
-	xray::Style hud_style = xray::default_style().set_fg(xray::color_rgb(160, 160, 160));
+	xray::Style hud_style = xray::default_style().set_fg(color::rgb(160, 160, 160));
 	String hud_label = "blocks:";
 	for (usz ci = 0; ci < hud_label.len && (sz)ci < w; ci++) {
 		char ch = hud_label[ci];

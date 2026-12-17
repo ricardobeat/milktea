@@ -22,8 +22,8 @@ fn String TextSelection.text(&self, String source) {
 }
 
 fn glaze::Style TextSelection.style(&self) {
-	return { .fg = self.fg.kind == NONE ? glaze::color_hex("#14181f") : self.fg,
-		.bg = self.bg.kind == NONE ? glaze::color_hex("#8eb8f9") : self.bg };
+	return { .fg = self.fg.kind == NONE ? color::hex("#14181f") : self.fg,
+		.bg = self.bg.kind == NONE ? color::hex("#8eb8f9") : self.bg };
 }
 
 fn String TextSelection.paint(&self, String text, sz offset) {

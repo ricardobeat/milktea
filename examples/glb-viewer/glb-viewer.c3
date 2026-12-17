@@ -70,8 +70,8 @@ fn milktea::Node* glb::GlbModel.view(glb::GlbModel* self) @dynamic {
 			}
 			if (count == 0) continue;
 			xray::Style style = xray::default_style()
-				.set_fg(xray::color_rgb(gamma[r / count], gamma[g / count], gamma[b / count]))
-				.set_bg(xray::color_none());
+				.set_fg(color::rgb(gamma[r / count], gamma[g / count], gamma[b / count]))
+				.set_bg(color::none());
 			char[4] glyph;
 			sz len = utf8::encode(0x2800 + mask, glyph[..]);
 			cells[ty * w + tx] = xray::new_cell((String)glyph[:len], 1, style);
@@ -452,12 +452,12 @@ fn milktea::Node* App.view(App* self) @dynamic {
 	}
 
 	DString out = dstring::temp();
-	glaze::Style title_style = glaze::style().foreground(glaze::color_hex("#00d7ff")).with_bold(true);
-	glaze::Style cursor_style = glaze::style().foreground(glaze::color_hex("#ffffff")).with_bold(true)
-		.background(glaze::color_hex("#444444"));
-	glaze::Style normal_style = glaze::style().foreground(glaze::color_hex("#aaaaaa"));
-	glaze::Style error_style  = glaze::style().foreground(glaze::color_hex("#ff5555"));
-	glaze::Style hint_style   = glaze::style().foreground(glaze::color_hex("#555555"));
+	glaze::Style title_style = glaze::style().foreground(color::hex("#00d7ff")).with_bold(true);
+	glaze::Style cursor_style = glaze::style().foreground(color::hex("#ffffff")).with_bold(true)
+		.background(color::hex("#444444"));
+	glaze::Style normal_style = glaze::style().foreground(color::hex("#aaaaaa"));
+	glaze::Style error_style  = glaze::style().foreground(color::hex("#ff5555"));
+	glaze::Style hint_style   = glaze::style().foreground(color::hex("#555555"));
 
 	out.append_string(title_style.render("GLB Viewer — select a file"));
 	out.append_char('\n');

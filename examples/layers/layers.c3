@@ -34,9 +34,9 @@ fn milktea::Cmd LayersModel.update(LayersModel* self, milktea::Msg msg) @dynamic
 fn milktea::Node* LayersModel.view(LayersModel* self) @dynamic {
 	glaze::Style card_style = glaze::style().with_width(20).with_height(10)
 		.with_border(glaze::ROUNDED)
-		.border_fg(glaze::color_hex("#7c3aed"))
-		.foreground(glaze::color_hex("#ffffff"))
-		.background(glaze::color_hex("#000000"))
+		.border_fg(color::hex("#7c3aed"))
+		.foreground(color::hex("#ffffff"))
+		.background(color::hex("#000000"))
 		.with_bold(true);
 
 	String a = card_style.render(
@@ -44,7 +44,7 @@ fn milktea::Node* LayersModel.view(LayersModel* self) @dynamic {
 	String b = card_style.render(
 		glaze::place_pos(16, 6, glaze::Position.CENTER, glaze::Position.CENTER, "good evening"));
 
-	glaze::Style footer_style = glaze::style().foreground(glaze::color_hex("#a0a0a0"));
+	glaze::Style footer_style = glaze::style().foreground(color::hex("#a0a0a0"));
 	sz last_row = milktea::screen_height() > 1 ? milktea::screen_height() - 1 : 0;
 	sz x = (milktea::screen_width() - 40) / 2;
 	sz y = (milktea::screen_height() - 14) / 2;
@@ -54,14 +54,14 @@ fn milktea::Node* LayersModel.view(LayersModel* self) @dynamic {
 	milktea::Node* screen = milktea::root()
 		.add(milktea::text("Press any key to focus the next card, or q to quit.", footer_style).at(0, last_row));
 
-	glaze::Style third_style = card_style.background(xray::color_rgba(24, 24, 24, 180));
+	glaze::Style third_style = card_style.background(color::rgba(24, 24, 24, 180));
 	milktea::Node*[3] cards = {
 		milktea::text(a).at(x + 20, y + 4),
 		milktea::text(b).at(x + 10, y + 2),
 		milktea::root()
 			.style(third_style).width(xray::cells(20)).height(xray::cells(10)).at(x, y)
 			.add(milktea::text("good night",
-				glaze::style().foreground(glaze::color_hex("#ffffff")).with_bold(true)).center()),
+				glaze::style().foreground(color::hex("#ffffff")).with_bold(true)).center()),
 	};
 	foreach (i : self.order) screen.add(cards[i]);
 

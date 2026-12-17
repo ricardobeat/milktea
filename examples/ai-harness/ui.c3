@@ -30,25 +30,25 @@ const String ACCENT     = "#00ffcc";
 fn Theme theme() {
 	glaze::Style boxed = glaze::style()
 		.with_border(glaze::SQUARE).padding(0, 1, 0, 1)
-		.border_fg(glaze::color_hex("#444444"))
-		.corner_fg(glaze::color_hex(ACCENT));
-	glaze::Style on_sidebar = glaze::style().background(glaze::color_hex(SIDEBAR_BG));
+		.border_fg(color::hex("#444444"))
+		.corner_fg(color::hex(ACCENT));
+	glaze::Style on_sidebar = glaze::style().background(color::hex(SIDEBAR_BG));
 	return {
-		.title  = glaze::style().foreground(glaze::color_hex(ACCENT)).with_bold(true),
-		.output = boxed.foreground(glaze::color_hex("#aaaaaa")),
-		.input  = boxed.foreground(glaze::color_hex("#ffff00")),
-		.hint   = glaze::style().foreground(glaze::color_hex("#555555")),
-		.sidebar = on_sidebar.foreground(glaze::color_hex("#cccccc")),
-		.sidebar_header = on_sidebar.foreground(glaze::color_hex(ACCENT)).with_bold(true),
-		.row_ok    = on_sidebar.foreground(glaze::color_hex("#00ff88")),
-		.row_error = on_sidebar.foreground(glaze::color_hex("#ff5555")),
+		.title  = glaze::style().foreground(color::hex(ACCENT)).with_bold(true),
+		.output = boxed.foreground(color::hex("#aaaaaa")),
+		.input  = boxed.foreground(color::hex("#ffff00")),
+		.hint   = glaze::style().foreground(color::hex("#555555")),
+		.sidebar = on_sidebar.foreground(color::hex("#cccccc")),
+		.sidebar_header = on_sidebar.foreground(color::hex(ACCENT)).with_bold(true),
+		.row_ok    = on_sidebar.foreground(color::hex("#00ff88")),
+		.row_error = on_sidebar.foreground(color::hex("#ff5555")),
 		.dialog = glaze::style()
-			.foreground(glaze::color_hex("#ff7777"))
-			.background(glaze::color_hex("#1a1a1a"))
+			.foreground(color::hex("#ff7777"))
+			.background(color::hex("#1a1a1a"))
 			.with_border(glaze::ROUNDED).padding(1, 2, 1, 2),
 		.bash_prompt = glaze::style()
-			.foreground(glaze::color_hex("#ffcc00"))
-			.background(glaze::color_hex("#3d2f00"))
+			.foreground(color::hex("#ffcc00"))
+			.background(color::hex("#3d2f00"))
 			.with_bold(true),
 	};
 }

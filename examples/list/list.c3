@@ -56,8 +56,8 @@ fn milktea::Cmd ListModel.update(ListModel* self, milktea::Msg msg) @dynamic {
 }
 
 fn milktea::Node* ListModel.view(ListModel* self) @dynamic {
-	glaze::Style title_style = glaze::style().foreground(glaze::color_hex("#00d7ff")).with_bold(true);
-	glaze::Style hint_style  = glaze::style().foreground(glaze::color_hex("#666666"));
+	glaze::Style title_style = glaze::style().foreground(color::hex("#00d7ff")).with_bold(true);
+	glaze::Style hint_style  = glaze::style().foreground(color::hex("#666666"));
 
 	DString out = dstring::temp();
 	out.append_string(title_style.render("Select an item:"));

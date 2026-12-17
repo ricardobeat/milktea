@@ -20,7 +20,7 @@ fn milktea::Cmd Counter.update(&self, milktea::Msg msg) @dynamic {
 
 fn milktea::Node* Counter.view(&self) @dynamic {
   glaze::Style box = glaze::style()
-    .foreground(glaze::color_hex("#00d7ff"))
+    .foreground(color::hex("#00d7ff"))
     .with_bold(true).padding(1, 3, 1, 3)
     .with_border(glaze::ROUNDED);
   String content = string::tformat("Counter: %d", self.value);

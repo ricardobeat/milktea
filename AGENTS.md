@@ -100,7 +100,7 @@ canvas.draw_border(rect, rounded_border(), style);  // draws border, returns inn
 ```c3
 xray::Style s = xray::default_style()
     .set_fg(sparkle_color)
-    .set_bg(xray::color_transparent());
+    .set_bg(color::transparent());
 canvas.set_cell(col, row, xray::new_cell(ch, 1, s));
 ```
 

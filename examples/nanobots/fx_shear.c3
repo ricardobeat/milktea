@@ -2,6 +2,7 @@
 // column, so they streak and flutter rather than fly clean.
 module nanobots;
 
+import milktea::color;
 import xray;
 import std::math;
 
@@ -65,7 +66,7 @@ fn void shear_render(void* raw) {
 		sz row = (sz)p.y;
 		if (col < 0 || col >= self.w) continue;
 		if (row < 0 || row >= self.h) continue;
-		xray::Style ss = xray::default_style().set_fg(gradient_color(self, p.col)).set_bg(xray::color_transparent());
+		xray::Style ss = xray::default_style().set_fg(gradient_color(self, p.col)).set_bg(color::transparent());
 		String g = glyph_at(self.rows, p.row_src, p.byte_off, p.byte_len);
 		sb.set_cell((sz)col, (sz)row, xray::new_cell(g, 1, ss));
 	}

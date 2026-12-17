@@ -110,7 +110,7 @@ fn String Border.wrap_animated(self, sz content_w, sz content_h, BorderAnimation
 	sz total_perim = 2 * (cw + ch) + 4;
 	if (total_perim <= 0) total_perim = 1;
 
-	Color base  = style.border_color.kind != ColorKind.NONE ? style.border_color : color_hex("#ffffff");
+	Color base  = style.border_color.kind != ColorKind.NONE ? style.border_color : dye::color_hex("#ffffff");
 	// The same background and corner colour wrap_with_color gives an
 	// unanimated border, so switching an animation on does not lose them.
 	Color bbg    = style.border_bg.kind != ColorKind.NONE ? style.border_bg : style.bg;

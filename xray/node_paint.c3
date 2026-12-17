@@ -1,5 +1,7 @@
 module xray;
 
+import dye;
+
 // PaintResult is what a tree walk reports back to the caller beyond the
 // pixels themselves.
 struct PaintResult {
@@ -380,7 +382,7 @@ fn void ScreenBuffer.paint_translucent_box(&self, Rect r, Box box, char alpha, S
 		for (sz x = 0; x < r.w; x++) {
 			if (y >= top && y < bottom && x >= left && x < right) continue;
 			Cell c = tmp.cells[y * tmp.width + x];
-			if (c.style.bg.kind == ColorKind.NONE) c.style.bg = color_transparent();
+			if (c.style.bg.kind == ColorKind.NONE) c.style.bg = dye::color_transparent();
 			self.set_cell(r.x + x, r.y + y, c);
 		}
 	}
@@ -412,7 +414,7 @@ fn void ScreenBuffer.paint_string(&self, Rect r, String s, char alpha, ScreenBuf
 // it sets one, as in CSS, so what is painted beneath shows around its glyphs;
 // and fg, the colour inherited from the tree, when there is one.
 fn Style see_through(Color fg) @local {
-	Style base = default_style().set_bg(color_transparent());
+	Style base = default_style().set_bg(dye::color_transparent());
 	if (fg.kind != ColorKind.NONE) base.fg = fg;
 	return base;
 }
@@ -520,7 +522,7 @@ fn void ScreenBuffer.paint_string_scrolled(&self, Rect r, Rect area, String s, s
 // the string never reached shows what is beneath it.
 fn void ScreenBuffer.record_scratch_cell(&self, ScreenBuffer* tmp, sz x, sz y, sz col, sz row) {
 	Cell c = tmp.cells[y * tmp.width + x];
-	if (c.style.bg.kind == ColorKind.NONE) c.style.bg = color_transparent();
+	if (c.style.bg.kind == ColorKind.NONE) c.style.bg = dye::color_transparent();
 	self.record_cell(col, row, c);
 }
 

@@ -2,6 +2,7 @@
 // line, burns, collapses to a dot that flares and fades.
 module nanobots;
 
+import milktea::color;
 import xray;
 
 struct FxImplode {
@@ -145,11 +146,11 @@ fn void implode_render(void* raw) {
 		} else {
 			heat = 0.85f;
 		}
-		c = xray::color_rgb(
+		c = color::rgb(
 			(char)((float)c.r + (255.0f - (float)c.r) * heat),
 			(char)((float)c.g + (255.0f - (float)c.g) * heat),
 			(char)((float)c.b + (255.0f - (float)c.b) * heat));
-		xray::Style is = xray::default_style().set_fg(c).set_bg(xray::color_transparent());
+		xray::Style is = xray::default_style().set_fg(c).set_bg(color::transparent());
 		String g = s.crt_stage >= 2 ? "\u2580" : "\u2588";
 		sb.set_cell((sz)col, (sz)row, xray::new_cell(g, 1, is));
 	}
@@ -158,9 +159,9 @@ fn void implode_render(void* raw) {
 		sz dr = (sz)s.line_y;
 		if (dc >= 0 && dc < self.w && dr >= 0 && dr < self.h) {
 			float v = s.crt_dot;
-			xray::Color dcol = xray::color_rgb(
+			xray::Color dcol = color::rgb(
 				(char)(255.0f * v), (char)(255.0f * v), (char)(235.0f * v));
-			xray::Style ds2 = xray::default_style().set_fg(dcol).set_bg(xray::color_transparent());
+			xray::Style ds2 = xray::default_style().set_fg(dcol).set_bg(color::transparent());
 			sb.set_cell((sz)dc, (sz)dr, xray::new_cell("\u25AA", 1, ds2));
 		}
 	}

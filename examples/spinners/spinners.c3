@@ -147,9 +147,9 @@ fn milktea::Node* SpinnersModel.view(SpinnersModel* self) @dynamic {
 		.count = 5
 	};
 
-	glaze::Style title = glaze::style().foreground(glaze::color_hex("#00d7ff")).with_bold(true);
-	glaze::Style label = glaze::style().foreground(glaze::color_hex("#888888"));
-	glaze::Style active = glaze::style().foreground(glaze::color_hex("#ff00ff")).with_bold(true);
+	glaze::Style title = glaze::style().foreground(color::hex("#00d7ff")).with_bold(true);
+	glaze::Style label = glaze::style().foreground(color::hex("#888888"));
+	glaze::Style active = glaze::style().foreground(color::hex("#ff00ff")).with_bold(true);
 	glaze::Style border = glaze::style().with_border(glaze::ROUNDED);
 
 	// Every slot has the same width, and each glyph gets four cells.

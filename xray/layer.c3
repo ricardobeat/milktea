@@ -1,5 +1,7 @@
 module xray;
 
+import dye;
+
 struct Shadow {
 	// Offsets are in square units rather than cells, so one unit covers the
 	// same distance on each axis: a terminal cell is about twice as tall as it
@@ -42,7 +44,7 @@ fn Shadow shadow(sz offset_x = 1, sz offset_y = 1, char opacity = 128, sz blur =
 		.offset_x = offset_x,
 		.offset_y = half_blocks ? offset_y : offset_y * 2,
 		.opacity = opacity,
-		.color = color_rgb(0, 0, 0),
+		.color = dye::color_rgb(0, 0, 0),
 		.enabled = true,
 		.blur = blur,
 		.half_blocks = half_blocks,
@@ -72,7 +74,7 @@ fn InnerShadow inner_shadow(sz top = 0, sz right = 0, sz bottom = 0, sz left = 0
 		.bottom = bottom,
 		.left = left,
 		.opacity = opacity,
-		.color = color_rgb(0, 0, 0),
+		.color = dye::color_rgb(0, 0, 0),
 		.enabled = true,
 	};
 }

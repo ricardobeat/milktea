@@ -35,13 +35,13 @@ fn milktea::Cmd Model.update(Model* self, milktea::Msg msg) @dynamic {
 }
 
 fn milktea::Node* Model.view(Model* self) @dynamic {
-	glaze::Style backdrop = { .bg = glaze::color_hex("#1b2a4a"), .bg_gradient = glaze::color_hex("#4a2b52"), };
-	glaze::Style hint     = { .fg = glaze::color_hex("#8a8aa0"), .bg = glaze::color_hex("#4a2b52") };
+	glaze::Style backdrop = { .bg = color::hex("#1b2a4a"), .bg_gradient = color::hex("#4a2b52"), };
+	glaze::Style hint     = { .fg = color::hex("#8a8aa0"), .bg = color::hex("#4a2b52") };
 	glaze::Style panel = {
-		.bg = glaze::color_hex("#1e1e2e"),
-		.fg = glaze::color_hex("#e8e8f0"),
+		.bg = color::hex("#1e1e2e"),
+		.fg = color::hex("#e8e8f0"),
 		.border = glaze::ROUNDED,
-		.border_color = glaze::color_hex("#7aa2f7"),
+		.border_color = color::hex("#7aa2f7"),
 		.pad_top = 1,
 		.pad_right = 3,
 		.pad_bottom = 1,
@@ -52,7 +52,7 @@ fn milktea::Node* Model.view(Model* self) @dynamic {
 	if (self.anim.showing()) {
 		dialog = milktea::text("Animated Modal\n\nfade + slide, driven by a Tween", panel).center()
 			.shadow(milktea::shadow(1, 1, 160, blur: 2, half_blocks: true)
-				.with_color(glaze::color_hex("#05050c")))
+				.with_color(color::hex("#05050c")))
 			.transition(milktea::slide_down(5).fade(), self.anim);
 	}
 

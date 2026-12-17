@@ -5,6 +5,7 @@
 // fades back to the original background, and the cycle restarts.
 module nanobots;
 
+import milktea::color;
 import xray;
 import glaze;
 import std::math;
@@ -36,14 +37,14 @@ fn float scene_t(Model* self, sz col, sz row, float cx, float cy, float rxi, flo
 fn xray::Color scene_bg(Model* self, float t) {
 	if (t > 1.0f) t = 1.0f;
 	if (t < 0.0f) t = 0.0f;
-	xray::Color top = xray::color_rgb(4, 4, 10);
-	xray::Color bot = xray::color_rgb(38, 16, 54);
+	xray::Color top = color::rgb(4, 4, 10);
+	xray::Color bot = color::rgb(38, 16, 54);
 	// Blend in CIE LUV, not sRGB: a straight sRGB lerp dips in lightness mid
 	// ramp and reads as a seam, especially between close dark hues.
 	glaze::Color from = to_glaze(bot);
 	glaze::Color to = to_glaze(top);
-	glaze::Color mixed = glaze::blend_luv(from, to, (double)t);
-	return xray::color_rgb(mixed.r, mixed.g, mixed.b);
+	glaze::Color mixed = color::blend_luv(from, to, (double)t);
+	return color::rgb(mixed.r, mixed.g, mixed.b);
 }
 
 // Full-saturation rainbow in HSV terms: h in [0,1) goes round the wheel and
@@ -66,7 +67,7 @@ fn xray::Color rainbow_tint(float h, float val) {
 		case 4: r = u;   g = 0.0f; b = 1.0f;
 		default: r = 1.0f; g = 0.0f; b = x;
 	}
-	return xray::color_rgb(
+	return color::rgb(
 		(char)(r * val * 255.0f),
 		(char)(g * val * 255.0f),
 		(char)(b * val * 255.0f));
@@ -140,7 +141,7 @@ fn void gradient_render(void* raw) {
 				if (val > 1.0f) val = 1.0f;
 				xray::Color rb = rainbow_tint(hue, val);
 				if (fade_t > 0.0f && fade_t < 1.0f) {
-					bgc = xray::color_rgb(
+					bgc = color::rgb(
 						(char)((float)rb.r + ((float)base.r - (float)rb.r) * fade_t),
 						(char)((float)rb.g + ((float)base.g - (float)rb.g) * fade_t),
 						(char)((float)rb.b + ((float)base.b - (float)rb.b) * fade_t));
@@ -167,7 +168,7 @@ fn void gradient_render(void* raw) {
 			String g = glyph_at(self.rows, p.row_src, p.byte_off, p.byte_len);
 			xray::Style s2 = xray::default_style()
 				.set_fg(gradient_color(self, p.col))
-				.set_bg(xray::color_transparent());
+				.set_bg(color::transparent());
 			sb.set_cell((sz)p.col, (sz)p.row, xray::new_cell(g, 1, s2));
 		}
 	}

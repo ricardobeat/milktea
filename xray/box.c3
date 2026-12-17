@@ -1,5 +1,7 @@
 module xray;
 
+import dye;
+
 // Box is the paint half of a node's style — a background, a border and the
 // padding they add — kept as plain xray values so a node can carry one
 // without xray depending on glaze. See Node.with_box.
@@ -98,7 +100,7 @@ fn void ScreenBuffer.paint_box_native(&self, Rect r, Box box) {
 	bool bordered = b.top.len > 0 || b.bottom.len > 0 || b.left.len > 0 || b.right.len > 0;
 	if (!bordered) return;
 
-	Color edge_bg = box.border_bg.kind != ColorKind.NONE ? box.border_bg : color_transparent();
+	Color edge_bg = box.border_bg.kind != ColorKind.NONE ? box.border_bg : dye::color_transparent();
 	Style edge_style = { .fg = box.border_color, .bg = edge_bg };
 	self.draw_border(r, b, edge_style);
 

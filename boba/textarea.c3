@@ -77,12 +77,12 @@ fn Textarea new_textarea(sz width, sz height) {
 	t.show_cursor = true;
 	t.cursor_blink = true;
 	t.cursor_visible = true;
-	t.focused_style = glaze::style().foreground(glaze::color_hex("#ffffff"));
-	t.blurred_style = glaze::style().foreground(glaze::color_hex("#888888"));
-	t.cursor_style = glaze::style().background(glaze::color_hex("#ffffff")).foreground(glaze::color_hex("#000000"));
-	t.placeholder_style = glaze::style().foreground(glaze::color_hex("#555555"));
-	t.line_number_style = glaze::style().foreground(glaze::color_hex("#555555"));
-	t.prompt_style = glaze::style().foreground(glaze::color_hex("#555555"));
+	t.focused_style = glaze::style().foreground(color::hex("#ffffff"));
+	t.blurred_style = glaze::style().foreground(color::hex("#888888"));
+	t.cursor_style = glaze::style().background(color::hex("#ffffff")).foreground(color::hex("#000000"));
+	t.placeholder_style = glaze::style().foreground(color::hex("#555555"));
+	t.line_number_style = glaze::style().foreground(color::hex("#555555"));
+	t.prompt_style = glaze::style().foreground(color::hex("#555555"));
 	return t;
 }
 

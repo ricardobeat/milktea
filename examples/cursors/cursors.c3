@@ -41,7 +41,7 @@ fn String cursor_snake(sz x, sz y, bool blink, String under) {
 fn String cursor_rainbow(sz x, sz y, bool blink, String under) {
 	sz now = milktea::frame_ms();
 	double t = ((double)(now % 1500)) / 1500.0;
-	return glaze::style().foreground(glaze::hcl(t * 360.0, 100.0, 60.0)).render("█");
+	return glaze::style().foreground(color::hcl(t * 360.0, 100.0, 60.0)).render("█");
 }
 
 fn String cursor_matrix(sz x, sz y, bool blink, String under) {
@@ -80,9 +80,9 @@ struct Entry {
 fn glaze::Style style_input(String bc, bool focused) {
 	glaze::Style s = glaze::style()
 		.with_border(glaze::ROUNDED)
-		.border_fg(glaze::color_hex(bc))
+		.border_fg(color::hex(bc))
 		.align(LEFT, CENTER);
-	return focused ? s.foreground(glaze::color_hex("#ffffff")) : s.foreground(glaze::color_hex("#555555"));
+	return focused ? s.foreground(color::hex("#ffffff")) : s.foreground(color::hex("#555555"));
 }
 
 // ── model ─────────────────────────────────────────────────────────────────────
@@ -205,7 +205,7 @@ fn milktea::Node* Model.entry_row(&self, sz i) {
 	bool focused = i == self.focused;
 
 	glaze::Style name_s = glaze::style()
-		.foreground(glaze::color_hex(focused ? "#ffffff" : "#555555"))
+		.foreground(color::hex(focused ? "#ffffff" : "#555555"))
 		.align(RIGHT, CENTER);
 
 	e.input.focused = focused;

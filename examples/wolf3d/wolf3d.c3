@@ -265,8 +265,8 @@ fn milktea::Node* Wolf3D.view(Wolf3D* self) @dynamic {
 			sz bot_idx = (sz)((ty * 2 + 1) * w + tx);
 			Pixel top  = self.pixels[top_idx];
 			Pixel bot  = self.pixels[bot_idx];
-			xray::Style style = xray::default_style().set_fg(xray::color_rgb(top.r, top.g, top.b))
-				.set_bg(xray::color_rgb(bot.r, bot.g, bot.b));
+			xray::Style style = xray::default_style().set_fg(color::rgb(top.r, top.g, top.b))
+				.set_bg(color::rgb(bot.r, bot.g, bot.b));
 			self.cells[ty * w + tx] = xray::new_cell("\xe2\x96\x80", 1, style);
 		}
 	}

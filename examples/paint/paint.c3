@@ -263,8 +263,8 @@ fn String build_palette_column(Model* self) {
 		String cell_bg = PALETTE_HEX[color_idx];
 		String fg      = (color_idx == 7) ? "#000000" : "#ffffff";
 
-		glaze::Style s = glaze::style().foreground(glaze::color_hex(fg))
-			.background(glaze::color_hex(cell_bg));
+		glaze::Style s = glaze::style().foreground(color::hex(fg))
+			.background(color::hex(cell_bg));
 
 		for (sz row = 0; row < 3; row++) {
 			String content = (selected && row == 1) ? "  ✓  " : "     ";
@@ -273,8 +273,8 @@ fn String build_palette_column(Model* self) {
 		}
 	}
 
-	glaze::Style s = glaze::style().foreground(glaze::color_hex("#888888"))
-		.background(glaze::color_hex(bg_empty));
+	glaze::Style s = glaze::style().foreground(color::hex("#888888"))
+		.background(color::hex(bg_empty));
 	out.append_string(s.render(string::tformat("W:%d", self.stroke_width)));
 
 	return out.str_view();
@@ -287,8 +287,8 @@ fn String build_tools_toolbar(Model* self) {
 	out.append_string(" | ");
 	for (sz w = 1; w <= 3; w++) {
 		bool active = (self.tool == PAINT && w == self.stroke_width);
-		glaze::Style s = glaze::style().foreground(glaze::color_hex(active ? "#000000" : "#888888"))
-			.background(glaze::color_hex(active ? "#55ffff" : "#222222"));
+		glaze::Style s = glaze::style().foreground(color::hex(active ? "#000000" : "#888888"))
+			.background(color::hex(active ? "#55ffff" : "#222222"));
 		out.append_string(s.render(string::tformat("%d", w)));
 	}
 	out.append_string(" | ");
@@ -316,8 +316,8 @@ fn String build_canvas_view(Canvas* c) {
 
 	// Two canvas pixel rows per terminal row via half-block characters.
 	for (sz py = 0; py < c.height; py += 2) {
-		glaze::Style sep = glaze::style().foreground(glaze::color_hex("#444444"))
-			.background(glaze::color_hex(bg_empty));
+		glaze::Style sep = glaze::style().foreground(color::hex("#444444"))
+			.background(color::hex(bg_empty));
 		out.append_string(sep.render("|"));
 
 		for (sz px = 0; px < c.width; px++) {
@@ -350,8 +350,8 @@ fn String build_canvas_view(Canvas* c) {
 				bg = bg_empty;
 			}
 
-			glaze::Style s = glaze::style().foreground(glaze::color_hex(fg))
-				.background(glaze::color_hex(bg));
+			glaze::Style s = glaze::style().foreground(color::hex(fg))
+				.background(color::hex(bg));
 			out.append_string(s.render(glyph));
 		}
 		out.append_char('\n');

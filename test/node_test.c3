@@ -1,6 +1,7 @@
 module node_test;
 
 
+import milktea::color;
 import std::core::dstring;
 import std::core::mem;
 import glaze;
@@ -638,7 +639,7 @@ fn void test_shadow_fades_with_node_alpha() @test {
 	for (sz k = 0; k < 2; k++) {
 		Fixed* f = fixed(6, 2);
 		xray::Node* n = xray::content_node(f).width(xray::cells(6)).height(xray::cells(2)).at(1, 1)
-			.shadow(xray::shadow(1, 1, 255, 0).with_color(xray::color_rgb(0, 0, 0)));
+			.shadow(xray::shadow(1, 1, 255, 0).with_color(color::rgb(0, 0, 0)));
 		if (alphas[k] < 255) n.alpha((char)alphas[k]);
 		xray::Node* r = xray::root().add(n);
 		r.solve(xray::new_rect(0, 0, 20, 10));
@@ -652,7 +653,7 @@ fn void test_shadow_fades_with_node_alpha() @test {
 		for (sz y = 0; y < 10; y++) {
 			for (sz x = 0; x < 20; x++) {
 				xray::Cell* c = sb.cell_at(x, y);
-				c.style.bg = xray::color_rgb(255, 255, 255);
+				c.style.bg = color::rgb(255, 255, 255);
 			}
 		}
 		sb.paint(r);
@@ -674,7 +675,7 @@ fn void test_shadow_unaffected_by_unset_alpha() @test {
 	Fixed* f = fixed(6, 2);
 	xray::Node* r = xray::root()
 		.add(xray::content_node(f).width(xray::cells(6)).height(xray::cells(2)).at(1, 1)
-			.shadow(xray::shadow(1, 1, 200, 0).with_color(xray::color_rgb(0, 0, 0))));
+			.shadow(xray::shadow(1, 1, 200, 0).with_color(color::rgb(0, 0, 0))));
 	r.solve(xray::new_rect(0, 0, 20, 10));
 
 	xray::ScreenBuffer* sb = xray::new_screen_buffer(20, 10);
@@ -684,7 +685,7 @@ fn void test_shadow_unaffected_by_unset_alpha() @test {
 	}
 	for (sz y = 0; y < 10; y++) {
 		for (sz x = 0; x < 20; x++) {
-			sb.cell_at(x, y).style.bg = xray::color_rgb(255, 255, 255);
+			sb.cell_at(x, y).style.bg = color::rgb(255, 255, 255);
 		}
 	}
 	sb.paint(r);
@@ -699,7 +700,7 @@ fn void test_blurred_shadow_fades_out() @test {
 	Fixed* f = fixed(8, 2);
 	xray::Node* r = xray::root()
 		.add(xray::content_node(f).width(xray::cells(8)).height(xray::cells(2)).at(2, 2)
-			.shadow(xray::shadow(1, 1, 200, 3).with_color(xray::color_rgb(0, 0, 0))));
+			.shadow(xray::shadow(1, 1, 200, 3).with_color(color::rgb(0, 0, 0))));
 	r.solve(xray::new_rect(0, 0, 20, 14));
 
 	xray::ScreenBuffer* sb = xray::new_screen_buffer(20, 14);
@@ -708,7 +709,7 @@ fn void test_blurred_shadow_fades_out() @test {
 		mem::free(sb);
 	}
 	for (sz y = 0; y < 14; y++) {
-		for (sz x = 0; x < 20; x++) sb.cell_at(x, y).style.bg = xray::color_rgb(200, 200, 200);
+		for (sz x = 0; x < 20; x++) sb.cell_at(x, y).style.bg = color::rgb(200, 200, 200);
 	}
 	sb.paint(r);
 
@@ -730,7 +731,7 @@ fn void test_half_block_shadow_doubles_vertical_resolution() @test {
 	Fixed* f = fixed(8, 2);
 	xray::Node* r = xray::root()
 		.add(xray::content_node(f).width(xray::cells(8)).height(xray::cells(2)).at(2, 2)
-			.shadow(xray::shadow(1, 1, 200, 3, half_blocks: true).with_color(xray::color_rgb(0, 0, 0))));
+			.shadow(xray::shadow(1, 1, 200, 3, half_blocks: true).with_color(color::rgb(0, 0, 0))));
 	r.solve(xray::new_rect(0, 0, 20, 14));
 
 	xray::ScreenBuffer* sb = xray::new_screen_buffer(20, 14);
@@ -739,7 +740,7 @@ fn void test_half_block_shadow_doubles_vertical_resolution() @test {
 		mem::free(sb);
 	}
 	for (sz y = 0; y < 14; y++) {
-		for (sz x = 0; x < 20; x++) sb.cell_at(x, y).style.bg = xray::color_rgb(200, 200, 200);
+		for (sz x = 0; x < 20; x++) sb.cell_at(x, y).style.bg = color::rgb(200, 200, 200);
 	}
 	sb.paint(r);
 
@@ -763,7 +764,7 @@ fn void test_shadow_leaves_glyphs_alone_by_default() @test {
 	Fixed* f = fixed(8, 2);
 	xray::Node* r = xray::root()
 		.add(xray::content_node(f).width(xray::cells(8)).height(xray::cells(2)).at(2, 2)
-			.shadow(xray::shadow(1, 1, 200, 3).with_color(xray::color_rgb(0, 0, 0))));
+			.shadow(xray::shadow(1, 1, 200, 3).with_color(color::rgb(0, 0, 0))));
 	r.solve(xray::new_rect(0, 0, 20, 14));
 
 	xray::ScreenBuffer* sb = xray::new_screen_buffer(20, 14);
@@ -772,7 +773,7 @@ fn void test_shadow_leaves_glyphs_alone_by_default() @test {
 		mem::free(sb);
 	}
 	for (sz y = 0; y < 14; y++) {
-		for (sz x = 0; x < 20; x++) sb.cell_at(x, y).style.bg = xray::color_rgb(200, 200, 200);
+		for (sz x = 0; x < 20; x++) sb.cell_at(x, y).style.bg = color::rgb(200, 200, 200);
 	}
 	sb.render_ansi_string(2, 5, "AB CD", xray::default_style());
 	sb.paint(r);
@@ -788,7 +789,7 @@ fn void test_shadow_corners_are_rounded() @test {
 	Fixed* f = fixed(8, 3);
 	xray::Node* r = xray::root()
 		.add(xray::content_node(f).width(xray::cells(8)).height(xray::cells(3)).at(4, 3)
-			.shadow(xray::shadow(1, 1, 200, 4).with_color(xray::color_rgb(0, 0, 0))));
+			.shadow(xray::shadow(1, 1, 200, 4).with_color(color::rgb(0, 0, 0))));
 	r.solve(xray::new_rect(0, 0, 26, 16));
 
 	xray::ScreenBuffer* sb = xray::new_screen_buffer(26, 16);
@@ -797,7 +798,7 @@ fn void test_shadow_corners_are_rounded() @test {
 		mem::free(sb);
 	}
 	for (sz y = 0; y < 16; y++) {
-		for (sz x = 0; x < 26; x++) sb.cell_at(x, y).style.bg = xray::color_rgb(255, 255, 255);
+		for (sz x = 0; x < 26; x++) sb.cell_at(x, y).style.bg = color::rgb(255, 255, 255);
 	}
 	sb.paint(r);
 
@@ -810,14 +811,14 @@ fn void test_shadow_corners_are_rounded() @test {
 }
 
 fn void test_node_style_calls_compose() @test {
-	glaze::Style bg    = glaze::style().background(xray::color_rgb(1, 1, 1));
-	glaze::Style frame = glaze::style().with_border(glaze::ROUNDED).border_fg(xray::color_rgb(2, 2, 2));
+	glaze::Style bg    = glaze::style().background(color::rgb(1, 1, 1));
+	glaze::Style frame = glaze::style().with_border(glaze::ROUNDED).border_fg(color::rgb(2, 2, 2));
 
 	xray::Node* n = xray::vstack().style(bg).style(frame);
 
-	assert(n.box.bg.eq(xray::color_rgb(1, 1, 1)), "the second style() kept the first one's background");
+	assert(n.box.bg.eq(color::rgb(1, 1, 1)), "the second style() kept the first one's background");
 	assert(n.box.border.top.len > 0, "the second style() set the border");
-	assert(n.box.border_color.eq(xray::color_rgb(2, 2, 2)));
+	assert(n.box.border_color.eq(color::rgb(2, 2, 2)));
 }
 
 fn void test_node_style_padding_adds_to_with_padding() @test {

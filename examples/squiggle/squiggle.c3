@@ -99,8 +99,8 @@ fn milktea::Node* SquiggleModel.view(SquiggleModel* self) @dynamic {
 	DString out = dstring::temp();
 	sz iw = BOX_W - 2;
 
-	glaze::Style title_style = glaze::style().foreground(glaze::color_hex("#00d7ff")).with_bold(true);
-	glaze::Style dim_style = glaze::style().foreground(glaze::color_hex("#888888"));
+	glaze::Style title_style = glaze::style().foreground(color::hex("#00d7ff")).with_bold(true);
+	glaze::Style dim_style = glaze::style().foreground(color::hex("#888888"));
 
 	for (sz cx = 0; cx < BOX_W; cx++) out.append_string(self.cell(cx, 0));
 	out.append_char('\n');

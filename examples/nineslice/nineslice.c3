@@ -484,13 +484,13 @@ fn void append_shadow_at(DString* out, Model* m, sz b, xray::Rect rect) {
 // exactly as built.
 fn void append_box_at(DString* out, Model* m, sz b, xray::Rect rect) {
 	BoxDef d = BOX_DEFS[b];
-	glaze::Color bg = glaze::color_hex(d.bg);
+	glaze::Color bg = color::hex(d.bg);
 	// A text cell always paints an opaque background -- there is no
 	// "transparent" that lets an image show through a glyph cell. So the
 	// label's background is the gradient sampled at its own row, which makes
 	// it indistinguishable from the tile behind it.
-	glaze::Style text_flat = glaze::style().foreground(glaze::color_hex(d.fg)).background(bg);
-	glaze::Style title_flat = glaze::style().foreground(glaze::color_hex(d.line)).background(bg).with_bold(true);
+	glaze::Style text_flat = glaze::style().foreground(color::hex(d.fg)).background(bg);
+	glaze::Style title_flat = glaze::style().foreground(color::hex(d.line)).background(bg).with_bold(true);
 
 	// Same clamp the glyph was built with: see effective_radius.
 	sz rad = effective_radius(m.radius[b], rect.h);
@@ -514,7 +514,7 @@ fn void append_box_at(DString* out, Model* m, sz b, xray::Rect rect) {
 
 	if (!on) {
 		// Text fallback: the same layout in box-drawing characters.
-		glaze::Style line_st = glaze::style().foreground(glaze::color_hex(d.line)).background(bg);
+		glaze::Style line_st = glaze::style().foreground(color::hex(d.line)).background(bg);
 		String rule = repeat_str("─", rect.w - 2);
 		out.append_string(string::tformat("\x1b[%d;%dH", row + 1, rect.x + 1));
 		out.append_string(line_st.render(string::tformat("╭%s╮", rule)));
@@ -571,10 +571,10 @@ fn void append_box_at(DString* out, Model* m, sz b, xray::Rect rect) {
 			// Sample the ramp at this row's centre, matching the tile under it.
 			float t = ((float)(ky + r) + 0.5f) / (float)rect.h;
 			uint packed = gradient_at(style_of(b), t);
-			glaze::Color rowbg = glaze::color_hex(string::tformat("#%06x", packed));
+			glaze::Color rowbg = color::hex(string::tformat("#%06x", packed));
 			glaze::Style st = li == 0
-				? glaze::style().foreground(glaze::color_hex(d.line)).background(rowbg).with_bold(true)
-				: glaze::style().foreground(glaze::color_hex(d.fg)).background(rowbg);
+				? glaze::style().foreground(color::hex(d.line)).background(rowbg).with_bold(true)
+				: glaze::style().foreground(color::hex(d.fg)).background(rowbg);
 			out.append_string(st.render(cut));
 		}
 		row++;
@@ -620,7 +620,7 @@ fn milktea::Node* Model.view(Model* self) @dynamic {
 
 	// Fill the screen with the backdrop first: the shadow tiles blend against
 	// it, and a black terminal would swallow them.
-	glaze::Style screen_st = glaze::style().background(glaze::color_hex(SCREEN_BG));
+	glaze::Style screen_st = glaze::style().background(color::hex(SCREEN_BG));
 	for (sz y = 0; y < sh; y++) {
 		out.append_string(string::tformat("\x1b[%d;1H", y + 1));
 		out.append_string(screen_st.render(repeat_str(" ", sw)));
@@ -629,8 +629,8 @@ fn milktea::Node* Model.view(Model* self) @dynamic {
 	// Header, then the grid below it.
 	out.append_string("\x1b[1;1H");
 	out.append_string(glaze::style()
-		.foreground(glaze::color_hex("#f0f0f0"))
-		.background(glaze::color_hex(SCREEN_BG)).with_bold(true)
+		.foreground(color::hex("#f0f0f0"))
+		.background(color::hex(SCREEN_BG)).with_bold(true)
 		.render("Nine-slice rounded boxes"));
 	out.append_string("\x1b[2;1H");
 	String sub = !self.tgp_ok
@@ -639,8 +639,8 @@ fn milktea::Node* Model.view(Model* self) @dynamic {
 			? "one surface per box, sliced on the cell grid"
 			: "graphics off (t): plain terminal rendering");
 	out.append_string(glaze::style()
-		.foreground(glaze::color_hex("#aaaaaa"))
-		.background(glaze::color_hex(SCREEN_BG))
+		.foreground(color::hex("#aaaaaa"))
+		.background(color::hex(SCREEN_BG))
 		.render(sub));
 
 	sz top = 4;
@@ -682,8 +682,8 @@ fn milktea::Node* Model.view(Model* self) @dynamic {
 	if (foot > sh - 1) foot = sh - 1;
 	out.append_string(string::tformat("\x1b[%d;1H", foot + 1));
 	out.append_string(glaze::style()
-		.foreground(glaze::color_hex("#aaaaaa"))
-		.background(glaze::color_hex(SCREEN_BG))
+		.foreground(color::hex("#aaaaaa"))
+		.background(color::hex(SCREEN_BG))
 		.render("click or arrows select   -/+ radius   t graphics on/off   q quit"));
 
 	return milktea::text(out.str_view());
