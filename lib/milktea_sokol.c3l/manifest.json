@@ -1,15 +1,31 @@
 {
 	"provides": "milktea_sokol",
-	"sources": ["../../sokol/painter.c3"],
-	"c-sources": ["../../sokol/shaders.c"],
-	"dependencies": ["milktea_embed", "milktea", "sokol"],
+	"sources": [
+		"../../milktea/**",
+		"../../glaze/**",
+		"../../xray/**",
+		"../../dye/**",
+		"../../tgp/**",
+		"../../boba/**",
+		"../../src/utf8/**",
+		"../../src/num/**",
+		"../../gui/types.c3",
+		"../../gui/paint.c3",
+		"../../gui/atlas.c3",
+		"../../gui/palette.c3",
+		"../../gui/embed.c3",
+		"../../gui/keys.c3",
+		"../../sokol/painter.c3"
+	],
+	"c-sources": ["../../milktea/tty_winsize.c", "../../sokol/shaders.c"],
+	"dependencies": ["sokol"],
 	"targets": {
-		"macos-aarch64": { "cflags": "-mmacosx-version-min=14.0" },
-		"macos-x64": { "cflags": "-mmacosx-version-min=14.0" },
-		"ios-aarch64": {},
-		"ios-aarch64-sim": {},
-		"ios-x64-sim": {},
-		"linux-x64": {},
-		"linux-aarch64": {}
+		"macos-aarch64": { "cflags": "-mmacosx-version-min=14.0", "c-sources": ["../../gui/fonts_macos.m"] },
+		"macos-x64": { "cflags": "-mmacosx-version-min=14.0", "c-sources": ["../../gui/fonts_macos.m"] },
+		"ios-aarch64": { "c-sources": ["../../gui/fonts_macos.m"] },
+		"ios-aarch64-sim": { "c-sources": ["../../gui/fonts_macos.m"] },
+		"ios-x64-sim": { "c-sources": ["../../gui/fonts_macos.m"] },
+		"linux-x64": { "c-sources": ["../../gui/fonts_linux.c"], "cflags": "-I/usr/include/freetype2" },
+		"linux-aarch64": { "c-sources": ["../../gui/fonts_linux.c"], "cflags": "-I/usr/include/freetype2" }
 	}
 }
