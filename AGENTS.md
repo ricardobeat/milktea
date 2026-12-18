@@ -17,7 +17,8 @@ Five modules. Each has one job.
   the host's own sokol_gfx, inside the host's render pass: for games that
   already use sokol. It speaks the sokol-c3 bindings, so it builds against the
   host's sokol, not `vendor/sokol`. It bundles milktea and the embed
-  painter, so a host lists only `milktea_sokol`.
+  painter, so a host lists only `milktea_sokol`. C hosts
+  use `bindings/milktea_sokol.h`, the same painter as a single C header.
 
 User-facing docs cover the API in depth — this file only adds what they don't:
 

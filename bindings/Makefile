@@ -13,9 +13,13 @@ else
   SOKOL := -lX11 -lXi -lXcursor -lGL
 endif
 
+# GLFW and raylib build when pkg-config finds them, so test checks every
+# host this machine can build.
+HOSTS := sokol $(shell pkg-config --exists glfw3 && echo glfw) $(shell pkg-config --exists raylib && echo raylib)
+
 .PHONY: all test examples sokol glfw raylib FORCE
 all: $(OUT)/milktea.a
-examples: sokol glfw raylib
+examples: $(HOSTS)
 
 $(OUT):
 	mkdir -p $@
@@ -26,7 +30,7 @@ $(OUT)/milktea.a: FORCE | $(OUT)
 $(OUT)/counter.a: FORCE | $(OUT)
 	c3c static-lib embed.c3 examples/counter.c3 $(LIBS) -o $(OUT)/counter
 
-test: $(OUT)/milktea.a
+test: $(OUT)/milktea.a examples
 	c3c compile-run ../test/embed_test.c3 -D EMBED_TEST $(LIBS) -o $(OUT)/embed_test
 	$(CC) $(CPPFLAGS) ../test/embed_host.c $< $(BASE) -o $(OUT)/embed_host
 	$(OUT)/embed_host

@@ -86,13 +86,21 @@ The Makefile shows the platform linker flags.
 The mouse, key, text and focus functions return the same handled flag as C3.
 
 Build a single example with `make -C bindings sokol`, `glfw` or `raylib`.
-Run the matching binary in `build/embed/`. Click **Add one** or press Space.
+Run the matching binary in `build/embed/`. Click **Add one**, or press Space,
+Up, Down or Backspace. `make -C bindings test` builds every host whose
+library pkg-config finds.
 
-- [Sokol](examples/sokol.c) uses the vendored headers and the desktop shader
-  pipelines with Metal on macOS and OpenGL on Linux.
-- [GLFW](examples/glfw.c) uses a compatibility OpenGL context.
-- [raylib](examples/raylib.c) converts the coverage atlas to a gray-alpha texture.
+Each host handles what a renderer has to: glyph quads, decorations, clip
+rects, and keys that are not text.
 
-GLFW and raylib require their respective pkg-config packages. Their small
-renderers handle the counter's atlas quads only. Use the Sokol renderer as a
-reference for clipping and decorations.
+- [Sokol](examples/sokol.c) draws with [milktea_sokol.h](milktea_sokol.h), a
+  single-file painter for any host that uses sokol_gfx. Define
+  `MT_SOKOL_IMPL` in one file, then call `mt_sokol_paint` inside your render
+  pass. It draws everything the GUI backend does, with Metal or GL core.
+- [GLFW](examples/glfw.c) uses a compatibility OpenGL context and draws
+  decorations as flat rectangles.
+- [raylib](examples/raylib.c) widens the coverage atlas to gray-alpha, batches
+  quads through rlgl, and draws decorations as rounded rectangles.
+
+GLFW and raylib leave out gradients, shadows and images. Port the decoration
+shader in `gui/shaders_glsl.h` for those.
