@@ -923,6 +923,7 @@ The `examples/` directory has runnable demos for most features. Here's a few you
 - `c3c run examples/doom-fire`: cell rendering
 - `c3c run examples/spotlight`: cursor movement
 - `c3c run examples/nanobots`: animation and timers
+- `c3c run examples/stir`: fluid simulation you stir with the mouse
 - `c3c run examples/modal`: Tween animation
 - `c3c run examples/dos-app`: DOS-style GUI with mouse support
 - `c3c run examples/avian-assault`: a full game with keyboard & mouse support
@@ -939,6 +940,7 @@ You can run them with `c3c run examples/spinner`
 | `dos-app` | Complex nested layout, modals, menus |
 | `color-swatches` | Color spaces, mouse motion |
 | `doom-fire` | Fullscreen animation, cell-level rendering |
+| `stir` | Fluid simulation, mouse motion, braille and half-block drawing |
 | `wolf3d` | 3D raycaster in a terminal |
 
 Build and run any example:
